@@ -1,0 +1,20 @@
+0: start of frame
+      > loop music 'THEWAIT (3)' 0
+      > player 4: set score (score of player 3 * 4) - (score of player 2 + score of player 1)
+      > [TOTAL MERITS] set counter score of player 4 + global value 12
+      > [TOTAL MERITS] show
+1: any key pressed
+      > player 1: set score 0
+      > player 2: set score 0
+      > player 3: set score 0
+      > set global value #12 [TOTAL MERITS].counter value
+2: any key pressed
+      > next frame
+3: global value #15 < 24
+   & start of frame
+      > [TOTAL MERITS] show
+4: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+5: start of frame
+      > [TOTAL MERITS] set counter score of player 4 + global value 12

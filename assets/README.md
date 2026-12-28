@@ -1,0 +1,34 @@
+# Assets
+
+Everything here was exported from *Triumph! War 2099* by `tools/extract/export.py`. To run it again you need the original
+game:
+
+    python3 tools/extract/export.py ORIGINAL.exe assets docs/original-rules --soundfont FILE.sf2
+
+Building the game does not need the original.
+
+| Files | Contents |
+| --- | --- |
+| `sprites-N.png` | All images, packed together. Transparent where the original drew nothing. |
+| `images.json` | Image number → `[page, x, y, width, height, hotspot x, hotspot y, action point x, action point y]`. |
+| `objects.json` | Units, items, counters and texts: animations, movement, opacity. |
+| `levels/` | The nine missions. |
+| `screens/` | Title, options, briefings and endings, in the same format. |
+| `sounds/`, `music/` | OGG Vorbis. |
+| `midi/` | The original music. Not part of the built game. |
+
+## Levels
+
+- `backdrops` are drawn first, in order. Their `x`, `y` is the top left corner.
+  - A backdrop has either an `image` or a `colour`. With a `size`, the image is repeated to fill it and cut off at the edge.
+  - `solid` means units cannot pass: `box` blocks the whole rectangle, `shape` only the visible pixels.
+- `objects` are drawn on top. Their `x`, `y` is where the image's hotspot goes. Objects outside the level are templates.
+- `blend: "or"` combines the bits of the colour with the picture behind it.
+
+## Objects
+
+- Animations are listed by name, then by direction. Direction 0 is right, 8 is up, 16 is left and 24 is down.
+- An animation's `speed` is `[slowest, fastest]` in percent of one image per tick. There are 50 ticks per second.
+- `repeat` 0 means for ever. When repeating, it goes back to image `backTo`.
+- A movement's `speed` is in eighths of a pixel per tick. `directions` is a bit mask of the possible starting directions.
+- The `steps` of a path are `[speed, x, y, pause]`.

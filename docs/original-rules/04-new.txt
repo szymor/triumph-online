@@ -1,0 +1,7 @@
+0: start of frame
+      > loop music 'THEWAIT (3)' 0
+1: any key pressed
+      > next frame
+2: player 4: control pressed up
+   & run once
+      > player 4: restore controls

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "FAILED: $*" >&2; exit 1; }
 
-unformatted=$(gofmt -l cmd internal)
+unformatted=$(gofmt -l assets cmd internal)
 [ -z "$unformatted" ] || fail "run gofmt on: $unformatted"
 
 # The rules and the server must stay free of graphics code.
@@ -20,6 +20,7 @@ start() { local name=$1; shift; "$@" & jobs[$name]=$!; }
 
 start "vet" go vet ./...
 start "test" go test ./...
+start "extraction test" python3 -m unittest discover -q tools/extract
 start "Linux client" go build -o build/triumph ./cmd/triumph
 start "Windows client" env GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags=-H=windowsgui -o build/triumph.exe ./cmd/triumph
 start "browser client" env GOOS=js GOARCH=wasm go build -o build/triumph.wasm ./cmd/triumph

@@ -1,0 +1,66 @@
+0: start of frame
+      > [granade] set centre 101 103
+      > loop music 'Firehawk' 0
+      > hide mouse pointer
+      > set global value #14 0
+1: always
+      > centre display at (+0, +0) from [Active 2]
+      > [Active] set value #1 random(100)
+2: [Active 2] leaves the play area
+      > [Active 2] destroy
+3: timer equals 2 s
+      > [String] show
+4: timer equals 6 s
+      > [Active 2] start
+      > [String] hide
+5: timer equals 8 s
+      > [String] show paragraph 2
+      > [String] show
+6: timer equals 11 s
+      > [Active] set animation 'Walking' (1)
+7: timer equals 11.25 s
+      > create [granade] at (+0, +0) from [Active]
+      > [granade] set centre 101 103
+8: timer is before 12.75 s
+   & [granade] number of objects > 0
+      > [granade] set angle [granade].angle + 6
+9: timer is before 12.75 s
+   & [granade] number of objects > 0
+   & every 0.03 s
+      > [granade] set size [granade].width + 10 [granade].height + 10
+10: timer equals 12.75 s
+   & only once while true
+      > play sound 'BIGexp'
+      > next frame
+11: [granade] number of objects > 0
+      > [granade] set y position ([granade].y - 20) + [Active].value 0
+      > [Active] add to value #0 1
+12: [Active] value #1 = 1
+   & only once while true
+      > play sound 'A-dead'
+13: [Active] value #1 >= 90
+   & only once while true
+   & every 0.02 s
+      > play sound 'M 162'
+      > [Active 4] show
+      > [Active 4] flash 0.01 s
+14: [Active] value #1 < 90
+   & only once while true
+   & every 0.02 s
+      > [Active 4] hide
+15: [Active] value #1 < 90
+   & [Active] value #1 >= 80
+   & only once while true
+   & every 0.04 s
+      > play sound 'plasma 3'
+16: [Active] value #1 < 90
+   & [Active] value #1 >= 80
+      > [Active 3] show
+      > [Active 3] flash 0.01 s
+17: [Active] value #1 >= 90
+      > [Active 3] hide
+18: [Active] value #1 < 80
+      > [Active 3] hide
+19: player 4: control pressed up
+   & run once
+      > player 4: restore controls

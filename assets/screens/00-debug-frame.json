@@ -1,0 +1,12 @@
+{
+  "name": "Debug Frame",
+  "size": [320, 240],
+  "background": [0, 0, 0],
+  "music": null,
+  "backdrops": [],
+  "objects": [
+    {"object": "String", "x": 126, "y": 115},
+    {"object": "Counter", "x": 111, "y": 137},
+    {"object": "Active", "x": 156, "y": 82}
+  ]
+}

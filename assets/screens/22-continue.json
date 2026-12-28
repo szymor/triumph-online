@@ -1,0 +1,18 @@
+{
+  "name": "continue?",
+  "size": [1024, 768],
+  "background": [0, 0, 0],
+  "music": null,
+  "backdrops": [
+    {"x": 0, "y": 0, "image": 261}
+  ],
+  "objects": [
+    {"object": "String (12)", "x": 140, "y": 165},
+    {"object": "String 2 (2)", "x": 394, "y": 60},
+    {"object": "String 8", "x": 120, "y": 660},
+    {"object": "String 3 (3)", "x": 481, "y": 390},
+    {"object": "TOTAL MERITS", "x": 444, "y": 681},
+    {"object": "LAST LEVEL", "x": 324, "y": 241},
+    {"object": "Active (5)", "x": 292, "y": -87}
+  ]
+}

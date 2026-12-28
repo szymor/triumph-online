@@ -1,0 +1,25 @@
+{
+  "name": "End02",
+  "size": [1024, 768],
+  "background": [0, 0, 0],
+  "music": null,
+  "backdrops": [
+    {"x": 0, "y": 0, "image": 998},
+    {"x": 108, "y": 138, "image": 999}
+  ],
+  "objects": [
+    {"object": "String 2 (3)", "x": 210, "y": 390},
+    {"object": "String 3 (2)", "x": 330, "y": 585},
+    {"object": "String 5", "x": 330, "y": 615},
+    {"object": "String 6", "x": 330, "y": 645},
+    {"object": "String 7", "x": 330, "y": 675},
+    {"object": "String 8", "x": 330, "y": 705},
+    {"object": "smallship", "x": 0, "y": 0},
+    {"object": "Active (5)", "x": 375, "y": 307},
+    {"object": "Score", "x": 517, "y": 604},
+    {"object": "Score 3", "x": 487, "y": 664},
+    {"object": "Score 2", "x": 577, "y": 634},
+    {"object": "Score 4", "x": 592, "y": 694},
+    {"object": "TOTAL MERITS", "x": 639, "y": 728}
+  ]
+}

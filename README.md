@@ -17,11 +17,17 @@ go run ./cmd/triumph
 go run ./cmd/triumph-server
 ```
 
-Before committing, run all checks and build every platform into `build/`:
+Before committing, run all checks and build every platform into `build/`. This also needs Python 3 with numpy and Pillow:
 
 ```bash
 ./scripts/check.sh
 ```
+
+## Where things are
+
+- [`assets/`](assets): graphics, sounds and levels exported from the original, and their file formats
+- [`docs/original-rules.md`](docs/original-rules.md): how the original game behaves
+- [`tools/extract/`](tools/extract): the exporter. It needs the original game, which is not included here
 
 ## Licence
 

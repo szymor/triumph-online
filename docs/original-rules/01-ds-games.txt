@@ -1,0 +1,25 @@
+0: start of frame
+      > play sound 'DS logo'
+      > hide mouse pointer
+      > stop music
+      > [DIFFICULTY VALUES] set value #0 4
+      > [DIFFICULTY VALUES] set value #1 50
+      > [DIFFICULTY VALUES] set value #2 24
+      > [DIFFICULTY VALUES] turn on flag 1
+      > [DIFFICULTY VALUES] turn off flag 2
+1: timer equals 7 s
+      > [Active] destroy
+2: any key pressed
+      > next frame
+      > stop sounds
+3: [Active] none left
+      > next frame
+4: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+5: every 0.1 s
+   & key held key 0xbb
+      > [MAX CHARACTER LIMIT] add to counter 1
+6: every 0.1 s
+   & key held key 0xbd
+      > [MAX CHARACTER LIMIT] subtract from counter 1

@@ -1,0 +1,18 @@
+{
+  "name": "End01",
+  "size": [2048, 768],
+  "background": [0, 0, 0],
+  "music": "firehawk",
+  "backdrops": [
+    {"x": 180, "y": 150, "image": 985},
+    {"x": 1320, "y": 162, "image": 988}
+  ],
+  "objects": [
+    {"object": "String (13)", "x": 224, "y": 630},
+    {"object": "Active 4", "x": 188, "y": 508},
+    {"object": "Active (6)", "x": 1614, "y": 465},
+    {"object": "Active 2", "x": 233, "y": 383},
+    {"object": "granade", "x": 0, "y": 0},
+    {"object": "Active 3", "x": 705, "y": 354}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "briefing",
+  "size": [1024, 768],
+  "background": [0, 0, 0],
+  "music": "thewait-3",
+  "backdrops": [
+    {"x": 0, "y": 0, "image": 261}
+  ],
+  "objects": [
+    {"object": "String (7)", "x": 120, "y": 165},
+    {"object": "String 2", "x": 370, "y": 60},
+    {"object": "String 4", "x": 413, "y": 750},
+    {"object": "String 3 (2)", "x": 120, "y": 420},
+    {"object": "String 5", "x": 120, "y": 480},
+    {"object": "String 6", "x": 120, "y": 540},
+    {"object": "String 7", "x": 120, "y": 600},
+    {"object": "String 8", "x": 120, "y": 660},
+    {"object": "Score", "x": 322, "y": 439},
+    {"object": "Score 2", "x": 382, "y": 499},
+    {"object": "Score 3", "x": 292, "y": 559},
+    {"object": "Score 4", "x": 397, "y": 619},
+    {"object": "TOTAL MERITS", "x": 444, "y": 681}
+  ]
+}

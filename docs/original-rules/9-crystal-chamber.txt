@@ -1,0 +1,3670 @@
+0: start of frame
+      > loop music 'foo' 0
+      > hide mouse pointer
+      > [cannon] turn off flag 0
+      > set global value #11 1
+1: start of frame
+   & global value #0 = 2
+      > player 2: restore controls
+      > [P2A] hide
+      > create [Commander 2] at (735, 367)
+      > create [P2A] at (396, -80)
+2: start of frame
+   & global value #0 = 3
+      > player 3: restore controls
+      > [P2A] hide
+      > [P3A] hide
+      > create [Commander 2] at (735, 367)
+      > create [Commander 3] at (317, 370)
+      > create [P2A] at (396, -80)
+      > create [P3A] at (328, -89)
+3: start of frame
+   & global value #0 = 4
+      > create [Commander 2] at (735, 367)
+      > create [Commander 3] at (317, 370)
+      > create [Commander 4] at (522, 565)
+      > create [P2A] at (396, -80)
+      > create [P3A] at (328, -89)
+      > create [P4A] at (411, -76)
+      > player 4: restore controls
+      > [P2A] hide
+      > [P3A] hide
+      > [P4A] hide
+4: start of frame
+   & [DIFFICULTY VALUES] flag is on 2
+      > [Advanced Krate Bug] destroy
+5: start of frame
+   & [DIFFICULTY VALUES] flag is on 1
+      > [Advanced Krate Bug] destroy
+6: [Troop] leaves the play area
+      > [Troop] bounce
+7: [Crystal] none left
+      > create [Mission Failed] at (356, 320)
+      > stop music
+      > play music 'WRVU23'
+8: timer is after 30 s
+   & [aliens maxer] counter < [MAX CHARACTER LIMIT].counter value
+   & every 0.25 s
+   & [aliens left to go] counter <= 150
+      > create [Krate Ground Bug] at (+0, +0) from [alien spawner]
+9: [aliens maxer] counter < [MAX CHARACTER LIMIT].counter value
+   & every 0.5 s
+   & [aliens left to go] counter >= 150
+   & [aliens left to go 2] counter <= 50
+      > create [Advanced Krate Bug] at (+0, +0) from [alien spawner]
+10: [alien drop] animation finished 'Stopped' (0)
+      > [alien drop] destroy
+11: [alien jump] animation finished 'Stopped' (0)
+   & only once while true
+      > create [alien shadow] at (+0, +0) from [alien jump]
+      > [alien jump] destroy
+12: [Commander 2] number of objects = 0
+   & [Commander1] number of objects = 0
+   & [Commander 3] number of objects = 0
+   & [Commander 4] number of objects = 0
+   & [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Counter] counter <= 0
+   & only once while true
+      > stop music
+      > play music 'WRVU23'
+      > create [Mission Failed] at (356, 320)
+13: [Egg] number of objects = 0
+   & [Advanced Krate Bug] number in zone zone (0, 0)-(1027, 768) = 0
+   & [Krate Ground Bug] number in zone zone (0, 0)-(1027, 768) = 0
+   & [alien shadow] number in zone zone (0, 0)-(1027, 768) = 0
+   & [alien drop] number in zone zone (0, 0)-(1027, 768) = 0
+   & [alien jump] number in zone zone (0, 0)-(1027, 768) = 0
+   & [Crystal] is outside the play area
+   & only once while true
+   & [aliens left to go] counter >= 150
+   & [aliens left to go 2] counter >= 50
+      > stop music
+      > play music 'BLZ_S1'
+      > create [Mission Complete] at (331, 321)
+14: key pressed key 0x1b
+      > create [Question & Answer] at (458, 329)
+      > play sound 'menu3'
+      > [time] stop clock
+15: [Question & Answer] answer is 1
+   & global value #15 > 4
+      > [Question & Answer] destroy
+      > play sound 'menu3'
+      > [time] start clock
+16: [Question & Answer] answer is 2
+   & global value #15 > 4
+      > jump to frame 'Title'
+17: [Question & Answer] answer is 3
+   & global value #15 > 4
+      > end application
+18: group start group 1 'DEBUG (2)' (starts off)
+      > do nothing
+    19: [Krate Ground Bug] value #2 = 15
+       & only once while true
+       & [alien shadow] number of objects <= 3
+          > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [growplant]
+          > [Krate Ground Bug] destroy
+          > create [alien jump] at (+0, +0) from [Krate Ground Bug]
+          > play sound 'A-hurt'
+    20: key pressed key 0x31
+          > [Egg] destroy
+          > create [Tank] at (+0, +0) from [ITEM CREATOR 2]
+          > create [Air Support] at (+0, +0) from [ITEM CREATOR 2]
+          > create [Troop Carrier] at (+0, +0) from [ITEM CREATOR 2]
+          > create [Krate Ground Bug] at (+0, +0) from [ITEM CREATOR 2]
+          > create [Advanced Krate Bug] at (+0, +0) from [ITEM CREATOR 2]
+          > create [BLITZ!] at (+0, +0) from [ITEM CREATOR 2]
+          > create [Ground Support] at (+0, +0) from [ITEM CREATOR 2]
+          > create [Ground Reinforcements] at (0, 0)
+          > create [Airial Reinforcements] at (+0, +0) from [ITEM CREATOR 2]
+          > create [zipline creator] at (562, 366)
+          > create [zipline drop] at (497, 209)
+          > create [alien shadow] at (+306, +58) from [ITEM CREATOR 2]
+          > create [alien drop] at (+0, +10) from [ITEM CREATOR 2]
+          > create [Egg] at (+2, -2) from [ITEM CREATOR 2]
+    21: key pressed key 0xd
+          > [cannon] set animation 'Crouch down' (10)
+    22: key pressed key 0x20
+          > create [Mission Complete] at (331, 321)
+24: [alien drop] is overlapping a backdrop
+      > [Drop troop] set position (+0, +0) from [ITEM CREATOR 2]
+      > [alien drop] bounce
+25: [zipline drop] is overlapping a backdrop
+      > [Drop troop] set position (+0, +0) from [ITEM CREATOR 2]
+      > [zipline drop] set position (+0, +0) from [ITEM CREATOR 2]
+26: [Drop troop] is overlapping a backdrop
+      > [Drop troop] set position (+0, +0) from [ITEM CREATOR 2]
+27: [Ground Support] is overlapping a backdrop
+      > [Ground Support] destroy
+28: [Ground Reinforcements] is overlapping a backdrop
+      > [Ground Reinforcements] destroy
+29: [Airial Reinforcements] is overlapping a backdrop
+      > [Airial Reinforcements] destroy
+30: [Advanced Krate Bug] is overlapping a backdrop
+   & [Advanced Krate Bug] speed = 0
+      > [Advanced Krate Bug] destroy
+31: [Krate Ground Bug] is overlapping a backdrop
+   & [Krate Ground Bug] speed = 0
+      > [Krate Ground Bug] destroy
+32: [aliens left to go] counter >= 150
+   & [aliens left to go 2] counter >= 40
+   & only once while true
+   & [computer area 6] flag is on 0
+   & [computer area 7] flag is on 0
+      > play sound 'energy'
+      > create [tracktor beam] at (510, 241)
+33: timer equals 25 s
+      > [allarm] set animation 'Stand up' (11)
+34: [Mission Failed] none left
+      > jump to frame 'continue?'
+35: [Mission Complete] none left
+   & global value #15 < 22
+      > next frame
+36: [Mission Complete] none left
+   & global value #15 >= 22
+      > jump to frame 'End01'
+37: [Krate Ground Bug] is outside the play area
+      > [Krate Ground Bug] destroy
+38: [Advanced Krate Bug] is outside the play area
+      > [Advanced Krate Bug] destroy
+39: [Egg] is outside the play area
+      > [Egg] destroy
+40: [Krate Ground Bug] leaves the play area
+      > [Krate Ground Bug] wrap around the play area
+41: [Advanced Krate Bug] leaves the play area
+      > [Advanced Krate Bug] wrap around the play area
+42: [Troop] number of objects > 0
+   & start of frame
+      > set global value #15 this frame's number
+43: [Troop] animation is playing 'Disappearing' (4)
+   & only once while true
+      > player 1: add to score 1
+44: [Commander1] animation is playing 'Disappearing' (4)
+   & only once while true
+      > player 2: add to score 1
+45: [Commander 2] animation is playing 'Disappearing' (4)
+   & only once while true
+      > player 2: add to score 1
+46: [Commander 3] animation is playing 'Disappearing' (4)
+   & only once while true
+      > player 2: add to score 1
+47: [Commander 4] animation is playing 'Disappearing' (4)
+   & only once while true
+      > player 2: add to score 1
+48: [Krate Ground Bug] value #0 >= [DIFFICULTY VALUES].value 0
+   & only once while true
+      > player 3: add to score 1
+49: [Advanced Krate Bug] value #0 >= [DIFFICULTY VALUES].value 0
+   & only once while true
+      > player 3: add to score 1
+50: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+51: [Commander 4] animation finished 'Appearing' (3)
+   & global value #2 = 1
+      > create [smac P 4] at (+0, +0) from [Commander 4]
+      > [Commander 4] turn on flag 0
+      > [Commander 4] turn on flag 2
+      > [Commander 4] turn on flag 1
+      > [Commander 4] set maximum speed 15
+      > [SMAC] destroy
+      > [Grenades P 4] set counter 8
+52: [Commander 3] animation finished 'Appearing' (3)
+   & global value #2 = 1
+      > [Commander 3] turn on flag 0
+      > [Commander 3] turn on flag 2
+      > [Commander 3] turn on flag 1
+      > [Commander 3] set maximum speed 15
+      > create [smac P 3] at (+0, +0) from [Commander 3]
+      > [SMAC] destroy
+      > [Grenades P 3] set counter 8
+53: [Commander 2] animation finished 'Appearing' (3)
+   & global value #2 = 1
+      > [Commander 2] turn on flag 0
+      > [Commander 2] turn on flag 2
+      > [Commander 2] turn on flag 1
+      > [Commander 2] set maximum speed 15
+      > create [smac P 2] at (+0, +0) from [Commander 2]
+      > [SMAC] destroy
+      > [Grenades P 2] set counter 8
+54: [Commander1] animation finished 'Appearing' (3)
+   & global value #2 = 1
+      > [Commander1] turn on flag 0
+      > [Commander1] turn on flag 2
+      > [Commander1] turn on flag 1
+      > [Commander1] set maximum speed 15
+      > create [smac P1] at (+0, +0) from [Commander1]
+      > [SMAC] destroy
+      > [Grenades P1] set counter 8
+55: [Commander1] collides with the background
+      > [Commander1] bounce
+56: [Commander1] leaves the play area
+      > [Commander1] bounce
+57: [Commander1] collides with [Advanced Krate Bug]
+      > [Commander1] bounce
+58: [Commander1] collides with [Tank]
+      > [Commander1] bounce
+59: [Commander1] collides with [Egg]
+      > [Commander1] bounce
+60: [Commander1] animation is playing 'Appearing' (3)
+   & timer is after 5 s
+   & only once while true
+      > play sound 'defend (2)'
+61: [Commander1] animation is playing 'Appearing' (3)
+      > [Commander1] turn on flag 0
+      > [Commander1] turn off flag 1
+      > [Commander1] turn off flag 2
+62: [Commander1] collides with [Ground Reinforcements]
+   & only once while true
+   & global value #15 <= 16
+      > [Ground Reinforcements] destroy
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > play sound 'reinforcements'
+63: [Commander1] collides with [Airial Reinforcements]
+   & global value #11 = 0
+   & only once while true
+      > [Airial Reinforcements] destroy
+      > create [Air Support] at (+0, +0) from [Ground spawner]
+      > play sound 'airstrikeapprooved'
+64: [Commander1] collides with [Ground Support]
+   & only once while true
+   & global value #15 < 16
+      > [Ground Support] destroy
+      > play sound 'groundsupport'
+      > create [Tank] at (+35, +0) from [Ground spawner]
+65: [Commander1] collides with [BLITZ!]
+   & only once while true
+      > play sound 'blitzkrieg'
+      > [BLITZ!] destroy
+      > create [Tank] at (+35, +0) from [Ground spawner]
+      > create [Air Support] at (+30, +0) from [Ground spawner]
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > create [Air Support] at (+150, +0) from [Ground spawner]
+66: [Commander1] collides with [Auto Gun]
+   & [Commander1] flag is off 0
+      > [Commander1] turn on flag 0
+      > [Commander1] turn off flag 2
+      > [Commander1] turn off flag 1
+      > [Auto Gun] destroy
+      > play sound 'joint'
+67: [Commander1] collides with [Plasma Gun]
+   & [Commander1] flag is off 1
+      > [Commander1] turn on flag 1
+      > [Commander1] turn off flag 2
+      > [Commander1] turn off flag 0
+      > [Plasma Gun] destroy
+      > play sound 'joint'
+68: [Commander1] collides with [Flame Gun]
+   & [Commander1] flag is off 2
+      > [Commander1] turn on flag 2
+      > [Commander1] turn off flag 1
+      > [Commander1] turn off flag 0
+      > [Flame Gun] destroy
+      > play sound 'joint'
+69: [Commander1] collides with [1 Grenade]
+   & [Grenades P1] counter < 8
+      > play sound 'joint1'
+      > [1 Grenade] destroy
+      > [Grenades P1] add to counter 1
+70: player 1: control held button 1+button 2
+   & [Grenades P1] counter > 0
+   & every 0.33 s
+      > play sound 'GRENADE'
+      > [Grenades P1] subtract from counter 1
+      > create [Trown Grenade] at (+0, +0) from [Commander1] (action point)
+71: [Commander1] flag is on 0
+   & player 1: control held button 1
+   & every 0.25 s
+      > play sound 'M 162'
+      > create [bullet] at (+0, +0) from [Commander1] (action point)
+72: [Commander1] flag is on 1
+   & player 1: control held button 1
+   & every 0.25 s
+      > create [Plasma Ball] at (+0, +0) from [Commander1] (action point)
+      > create [Plasma Flash] at (+0, +0) from [Commander1] (action point)
+      > play sound 'plasma 3'
+73: [Commander1] flag is on 2
+   & player 1: control held button 1
+   & every 0.18 s
+      > create [Flame] at (+0, +0) from [Commander1] (action point)
+      > play sound 'flame (2)'
+74: player 1: control pressed button 2
+   & not player 1: control held button 1
+   & [Word Bubble P1] number of objects = 0
+      > create [Word Bubble P1] at (+10, -10) from [Commander1]
+75: player 1: control pressed button 2
+   & [Word Bubble P1] number of objects = 1
+   & [Word Bubble P1] animation frame > 0
+      > [Word Bubble P1] destroy
+76: [Word Bubble P1] number of objects = 1
+   & player 1: control pressed up
+   & [Word Bubble P1] animation is playing 'Stopped' (0)
+      > [Word Bubble P1] set animation 'Stand up' (11)
+      > play sound 'attack'
+77: [Word Bubble P1] number of objects = 1
+   & player 1: control pressed left
+   & [Word Bubble P1] animation is playing 'Stopped' (0)
+      > [Word Bubble P1] set animation 'Bouncing' (5)
+      > play sound 'caution'
+78: [Word Bubble P1] number of objects = 1
+   & player 1: control pressed down
+   & [Word Bubble P1] animation is playing 'Stopped' (0)
+      > [Word Bubble P1] set animation 'Crouch down' (10)
+      > play sound 'defend'
+79: [Word Bubble P1] number of objects = 1
+   & player 1: control pressed right
+   & [Word Bubble P1] animation is playing 'Stopped' (0)
+      > [Word Bubble P1] set animation 'Climbing' (9)
+      > play sound 'follow'
+80: [Krate attack] collides with [Commander1]
+      > [Commander1] destroy
+      > play sound 'AAAH!'
+      > [Krate attack] destroy
+      > create [blood] at (+0, +0) from [Krate attack]
+81: [Alien Spit] collides with [Commander1]
+      > [Commander1] destroy
+      > play sound 'AAAH!'
+      > [Alien Spit] destroy
+82: [Troop] animation is playing 'Appearing' (3)
+   & only once while true
+      > [Troop] turn on flag 0
+83: [Troop] collides with [Advanced Krate Bug]
+      > [Troop] bounce
+84: [Troop] collides with [Troop Carrier]
+      > [Troop] bounce
+85: [Troop] collides with [Egg]
+      > [Troop] bounce
+86: [Troop] collides with the background
+      > [Troop] bounce
+87: [Troop] leaves the play area
+      > [Troop] bounce
+88: [Troop] is outside the play area
+      > [Direction Calculator] turn [Troop] (640, 480)
+89: every 2 s
+      > [Troop] set value #2 random(30)
+      > [Troop] set value #1 random(15)
+90: [Troop] value #2 < 5
+   & [Troop] value #2 >= 0
+   & [Troop] value #0 <> 4
+      > [Troop] start
+91: [Troop] value #2 < 10
+   & [Troop] value #2 >= 0
+   & [Troop] value #0 = 2
+      > [Troop] start
+92: [Troop] value #2 <= 30
+   & [Troop] value #2 >= 25
+   & [Troop] value #0 <> 3
+      > [Troop] stop
+93: [Troop] is overlapping [Commander1]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 10
+      > [Troop] stop
+94: not [Troop] is overlapping [Commander1]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 10
+      > [Troop] start
+95: [Troop] is overlapping [Commander 2]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 11
+      > [Troop] stop
+96: not [Troop] is overlapping [Commander 2]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 11
+      > [Troop] start
+97: [Troop] is overlapping [Commander 3]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 12
+      > [Troop] stop
+98: not [Troop] is overlapping [Commander 3]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 12
+      > [Troop] start
+99: [Troop] is overlapping [Commander 4]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 13
+      > [Troop] stop
+100: not [Troop] is overlapping [Commander 4]
+   & [Troop] value #0 = 3
+   & [Troop] flag is on 13
+      > [Troop] start
+101: [Troop] value #1 <= 5
+   & [Troop] value #0 <> 3
+   & [Troop] value #0 <> 2
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Krate Ground Bug]
+102: [Troop] value #1 <= 10
+   & [Troop] value #0 = 2
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Krate Ground Bug]
+103: [Troop] value #1 <= 15
+   & [Troop] value #1 > 12
+   & [Troop] value #0 = 2
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Krate Ground Bug]
+104: [Troop] value #1 > 10
+   & [Troop] value #1 <= 12
+   & [Troop] value #0 <> 3
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Egg]
+105: [Troop] value #1 <= 17
+   & [Troop] value #1 >= 16
+   & [Troop] value #0 <> 3
+   & [Troop] value #0 <> 2
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Advanced Krate Bug]
+106: [Troop] value #1 <= 19
+   & [Troop] value #1 >= 16
+   & [Troop] value #0 = 2
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Advanced Krate Bug]
+107: [Troop] value #1 <= 15
+   & [Troop] value #1 > 12
+   & [Troop] value #0 <> 3
+   & [Troop] value #0 <> 2
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [OBJECTIVE1]
+108: [Troop] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Bouncing' (5)
+      > [Troop] set value #0 1
+109: [Troop] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Stand up' (11)
+      > [Troop] set value #0 2
+      > [Troop] start
+      > [Troop] subtract from value #2 7
+110: [Troop] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Climbing' (9)
+      > [Troop] turn on flag 10
+      > [Troop] turn off flag 11
+      > [Troop] turn off flag 12
+      > [Troop] turn off flag 13
+      > [Troop] set value #0 3
+111: [Troop] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Crouch down' (10)
+      > [Troop] set value #0 4
+      > [Troop] stop
+112: [Troop] flag is on 10
+   & [Troop] value #0 = 3
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Commander1]
+113: [Troop] flag is on 11
+   & [Troop] value #0 = 3
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Commander 2]
+114: [Troop] flag is on 12
+   & [Troop] value #0 = 3
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Commander 3]
+115: [Troop] flag is on 13
+   & [Troop] value #0 = 3
+   & every 0.1 s
+      > [Direction Calculator] turn [Troop] (+0, +0) from [Commander 4]
+116: [Troop] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Bouncing' (5)
+      > [Troop] set value #0 1
+117: [Troop] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Stand up' (11)
+      > [Troop] set value #0 2
+      > [Troop] start
+      > [Troop] subtract from value #2 7
+118: [Troop] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Climbing' (9)
+      > [Troop] turn on flag 11
+      > [Troop] turn off flag 10
+      > [Troop] turn off flag 12
+      > [Troop] turn off flag 13
+      > [Troop] set value #0 3
+119: [Troop] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Crouch down' (10)
+      > [Troop] set value #0 4
+      > [Troop] stop
+120: [Troop] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Bouncing' (5)
+      > [Troop] set value #0 1
+121: [Troop] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Stand up' (11)
+      > [Troop] set value #0 2
+      > [Troop] start
+      > [Troop] subtract from value #2 7
+122: [Troop] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Climbing' (9)
+      > [Troop] turn on flag 12
+      > [Troop] turn off flag 10
+      > [Troop] turn off flag 11
+      > [Troop] turn off flag 13
+      > [Troop] set value #0 3
+123: [Troop] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Crouch down' (10)
+      > [Troop] set value #0 4
+      > [Troop] stop
+124: [Troop] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Bouncing' (5)
+      > [Troop] set value #0 1
+125: [Troop] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Stand up' (11)
+      > [Troop] set value #0 2
+      > [Troop] start
+      > [Troop] subtract from value #2 7
+126: [Troop] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Climbing' (9)
+      > [Troop] turn on flag 13
+      > [Troop] turn off flag 10
+      > [Troop] turn off flag 12
+      > [Troop] turn off flag 11
+      > [Troop] set value #0 3
+127: [Troop] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Crouch down' (10)
+      > [Troop] set value #0 4
+      > [Troop] stop
+128: [Troop] collides with [Auto Gun]
+      > [Auto Gun] destroy
+      > play sound 'joint'
+      > [Troop] turn on flag 0
+      > [Troop] turn off flag 1
+      > [Troop] turn off flag 2
+129: [Troop] collides with [Plasma Gun]
+      > play sound 'joint'
+      > [Plasma Gun] destroy
+      > [Troop] turn on flag 1
+      > [Troop] turn off flag 0
+      > [Troop] turn off flag 2
+130: [Troop] collides with [Flame Gun]
+      > play sound 'joint'
+      > [Flame Gun] destroy
+      > [Troop] turn on flag 2
+      > [Troop] turn off flag 0
+      > [Troop] turn off flag 1
+131: [Troop] flag is on 0
+   & [Troop] value #2 <= 10
+   & [Troop] value #2 > 5
+   & [Troop] value #0 <> 4
+   & every 0.4 s
+      > create [bullet] at (+0, +0) from [Troop] (action point)
+      > play sound 'M 162'
+132: [Troop] flag is on 1
+   & [Troop] value #2 <= 10
+   & [Troop] value #2 > 5
+   & every 0.35 s
+   & [Troop] value #0 <> 4
+      > create [Plasma Flash] at (+0, +0) from [Troop] (action point)
+      > create [Plasma Ball] at (+0, +0) from [Troop] (action point)
+      > play sound 'plasma 3'
+133: [Troop] flag is on 2
+   & [Troop] value #2 <= 10
+   & [Troop] value #2 > 5
+   & every 0.25 s
+   & [Troop] value #0 <> 4
+      > create [Flame] at (+0, +0) from [Troop] (action point)
+      > play sound 'flame (2)'
+134: [Troop] flag is on 0
+   & [Troop] value #2 <= 10
+   & [Troop] value #2 > 5
+   & every 0.2 s
+   & [Troop] value #0 = 4
+      > play sound 'M 162'
+      > create [bullet] at (+0, +0) from [Troop] (action point)
+135: [Troop] flag is on 1
+   & [Troop] value #2 <= 10
+   & [Troop] value #2 > 5
+   & every 0.25 s
+   & [Troop] value #0 = 4
+      > create [Plasma Flash] at (+0, +0) from [Troop] (action point)
+      > create [Plasma Ball] at (+0, +0) from [Troop] (action point)
+      > play sound 'plasma 3'
+136: [Troop] flag is on 2
+   & [Troop] value #2 <= 10
+   & [Troop] value #2 > 5
+   & every 0.2 s
+   & [Troop] value #0 = 4
+      > create [Flame] at (+0, +0) from [Troop] (action point)
+      > play sound 'flame (2)'
+137: [Krate attack] is overlapping [Troop]
+      > [Krate attack] destroy
+      > create [blood] at (+0, +0) from [Krate attack]
+      > [Troop] destroy
+      > play sound 'HNA!!'
+138: [Alien Spit] is overlapping [Troop]
+      > [Alien Spit] destroy
+      > play sound 'HNA!!'
+      > [Troop] destroy
+139: [bullet] animation finished 'Walking' (1)
+      > [bullet] destroy
+140: [bullet] collides with the background
+      > [bullet] destroy
+141: [bullet] is outside the play area
+      > [bullet] destroy
+142: [Commander1] number of objects > 0
+      > [P1] set position (+0, +0) from [Commander1]
+143: [Commander1] number of objects = 0
+      > [P1] set position (0, 0)
+144: [P1] collides with [Commander1]
+      > [P1] bring to front
+145: [Commander 2] number of objects > 0
+      > [P 2] set position (+0, +0) from [Commander 2]
+146: [Commander 2] number of objects = 0
+      > [P 2] set position (0, 0)
+147: [P 2] collides with [Commander 2]
+      > [P 2] bring to front
+148: [Commander 3] number of objects > 0
+      > [P 3] set position (+0, +0) from [Commander 3]
+149: [Commander 3] number of objects = 0
+      > [P 3] set position (0, 0)
+150: [P 3] collides with [Commander 3]
+      > [P 3] bring to front
+151: [Commander 4] number of objects > 0
+      > [P 4] set position (+0, +0) from [Commander 4]
+152: [Commander 4] number of objects = 0
+      > [P 4] set position (0, 0)
+153: [P 4] collides with [Commander 4]
+      > [P 4] bring to front
+154: [Flame] speed = 0
+      > [Flame] destroy
+155: [Flame] is outside the play area
+      > [Flame] destroy
+156: [Flame] animation frame = 0
+   & only once while true
+      > [Flame] set direction [Flame].direction + (random(2)) - (random(2))
+157: [Flame] collides with the background
+      > [Flame] destroy
+158: [dust] speed = 0
+      > [dust] destroy
+159: [Commander1] collides with [Airial Reinforcements]
+   & global value #15 >= 16
+   & only once while true
+      > [Airial Reinforcements] destroy
+      > create [zipline creator] at (+0, +0) from [ITEM CREATOR 2]
+      > play sound 'infiltration'
+160: [Commander 2] collides with [Airial Reinforcements]
+   & global value #15 >= 16
+   & only once while true
+      > [Airial Reinforcements] destroy
+      > create [zipline creator] at (+0, +0) from [ITEM CREATOR 2]
+      > play sound 'infiltration'
+161: [Commander 3] collides with [Airial Reinforcements]
+   & global value #15 >= 16
+   & only once while true
+      > [Airial Reinforcements] destroy
+      > create [zipline creator] at (+0, +0) from [ITEM CREATOR 2]
+      > play sound 'infiltration'
+162: [Commander 4] collides with [Airial Reinforcements]
+   & global value #15 >= 16
+   & only once while true
+      > [Airial Reinforcements] destroy
+      > create [zipline creator] at (+0, +0) from [ITEM CREATOR 2]
+      > play sound 'infiltration'
+163: [Smoke] speed = 0
+      > [Smoke] destroy
+164: [Smoke] is outside the play area
+      > [Smoke] destroy
+165: [Grenade Explosion] speed = 0
+      > [Grenade Explosion] destroy
+166: [Plasma Flash] animation finished 'Stopped' (0)
+      > [Plasma Flash] destroy
+167: [Plasma Ball] animation finished 'Walking' (1)
+      > [Plasma Ball] destroy
+168: [Plasma Ball] animation is playing 'Disappearing' (4)
+   & only once while true
+      > create [Plasma Spark] at (+0, +0) from [Plasma Ball]
+169: [Plasma Ball] collides with the background
+      > [Plasma Ball] destroy
+170: every 0.5 s
+      > [Egg] set value #2 random(100)
+171: [Egg] value #2 <= 3
+   & [Krate Ground Bug] number of objects < [MAX CHARACTER LIMIT].counter value
+   & only once while true
+      > play sound 'E-birth'
+      > [Egg] set animation 'Running' (2)
+172: [Egg] animation is playing 'Running' (2)
+   & [Egg] animation frame = 9
+   & only once while true
+      > create [Krate Ground Bug] at (+0, +0) from [Egg]
+      > play sound 'A-born'
+173: [bullet] collides with [Egg]
+      > [bullet] destroy
+      > [Egg] add to value #0 1
+      > create [splat] at (+0, +0) from [bullet]
+174: [Plasma Ball] collides with [Egg]
+      > [Plasma Ball] destroy
+      > [Egg] add to value #0 1
+      > create [splat] at (+0, +0) from [Plasma Ball]
+175: [Flame] collides with [Egg]
+      > [Flame] destroy
+      > [Egg] add to value #0 1
+176: [Grenade Explosion] collides with [Egg]
+      > [Flame] destroy
+      > [Egg] add to value #0 2
+177: [Big Explosion] collides with [Egg]
+      > [Flame] destroy
+      > [Egg] add to value #0 10
+178: [Egg] value #0 >= 50
+      > [Egg] destroy
+179: [Egg] value #0 >= 50
+   & only once while true
+      > play sound 'E-death'
+180: [Egg] animation finished 'Running' (2)
+      > [Egg] restore animation
+181: [Egg] is outside the play area
+      > [Egg] destroy
+182: [Word Bubble P1] animation finished 'Bouncing' (5)
+      > [Word Bubble P1] destroy
+183: [Word Bubble P1] animation finished 'Stand up' (11)
+      > [Word Bubble P1] destroy
+184: [Word Bubble P1] animation finished 'Crouch down' (10)
+      > [Word Bubble P1] destroy
+185: [Word Bubble P1] animation finished 'Climbing' (9)
+      > [Word Bubble P1] destroy
+186: [Word Bubble P1] number of objects > 0
+      > [Word Bubble P1] set position (+10, -15) from [Commander1]
+187: start of frame
+      > [Word Bubble P1] destroy
+188: [Commander1] none left
+      > [Word Bubble P1] destroy
+189: [Krate attack] number of objects > 0
+      > [Krate attack] hide
+190: [Krate attack] animation finished 'Stopped' (0)
+      > [Krate attack] destroy
+191: [player SPAWN shield] is overlapping [Krate attack]
+      > [Krate attack] destroy
+192: always
+      > [P1A] set position (+0, +1) from [Commander1]
+193: [Plasma Spark] speed = 0
+      > [Plasma Spark] destroy
+194: [Alien Spit] animation finished 'Walking' (1)
+      > [Alien Spit] destroy
+195: [Alien Spit] is outside the play area
+      > [Alien Spit] destroy
+196: [player SPAWN shield] is overlapping [Alien Spit]
+      > [Alien Spit] destroy
+197: [Troop Carrier] is overlapping [Alien Spit]
+      > [Alien Spit] destroy
+198: [Big Explosion] is overlapping [Alien Spit]
+      > [Alien Spit] destroy
+199: [Alien Spit] collides with the background
+      > [Alien Spit] destroy
+200: [Big Explosion] animation is playing 'Stopped' (0)
+   & every 0.07 s
+      > create [Smoke] at (+0, +0) from [Big Explosion]
+201: [Big Explosion] animation finished 'Stopped' (0)
+      > [Big Explosion] destroy
+202: [Big Explosion] is outside the play area
+      > [Big Explosion] destroy
+203: [player SPAWN shield] animation finished 'Stopped' (0)
+      > [player SPAWN shield] destroy
+204: [Troop] number of objects > 0
+   & [Commander1] none left
+   & every 10 s
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+205: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Air Support] number of objects > 0
+   & [Commander1] none left
+   & every 10 s
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+206: [Troop] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Commander1] none left
+   & every 10 s
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+207: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects > 0
+   & [Commander1] none left
+   & every 10 s
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+208: [Troop] number of objects > 0
+   & [Commander 2] none left
+   & every 10 s
+   & global value #0 >= 2
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+209: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Air Support] number of objects > 0
+   & [Commander 2] none left
+   & every 10 s
+   & global value #0 >= 2
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+210: [Troop] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Commander 2] none left
+   & every 10 s
+   & global value #0 >= 2
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+211: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects > 0
+   & [Commander 2] none left
+   & every 10 s
+   & global value #0 >= 2
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+212: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Commander 2] none left
+   & [Counter] counter > 0
+   & every 10 s
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+213: [Commander 2] collides with the background
+      > [Commander 2] bounce
+214: [Commander 2] leaves the play area
+      > [Commander 2] bounce
+215: [Commander 2] collides with [Advanced Krate Bug]
+      > [Commander 2] bounce
+216: [Commander 2] collides with [Tank]
+      > [Commander 2] bounce
+217: [Commander 2] collides with [Egg]
+      > [Commander 2] bounce
+218: [Commander 2] animation is playing 'Appearing' (3)
+   & timer is after 5 s
+   & only once while true
+      > play sound 'defend (2)'
+219: [Commander 2] animation is playing 'Appearing' (3)
+   & only once while true
+      > [Commander 2] turn on flag 0
+220: [Commander 2] collides with [Ground Reinforcements]
+   & only once while true
+   & global value #15 <= 16
+      > play sound 'reinforcements'
+      > [Ground Reinforcements] destroy
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+221: [Commander 2] collides with [Airial Reinforcements]
+   & only once while true
+   & global value #11 = 0
+      > play sound 'airstrikeapprooved'
+      > [Airial Reinforcements] destroy
+      > create [Air Support] at (+0, +0) from [Ground spawner]
+222: [Commander 2] collides with [Ground Support]
+   & only once while true
+   & global value #15 < 16
+      > [Ground Support] destroy
+      > play sound 'groundsupport'
+      > create [Tank] at (+35, +0) from [Ground spawner]
+223: [Commander 2] collides with [BLITZ!]
+   & only once while true
+      > create [Tank] at (+35, +0) from [Ground spawner]
+      > play sound 'blitzkrieg'
+      > create [Air Support] at (+30, +0) from [Ground spawner]
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > [BLITZ!] destroy
+      > create [Air Support] at (+150, +0) from [Ground spawner]
+224: [Commander 2] collides with [Auto Gun]
+   & [Commander 2] flag is off 0
+      > [Commander 2] turn on flag 0
+      > [Commander 2] turn off flag 2
+      > [Commander 2] turn off flag 1
+      > [Auto Gun] destroy
+      > play sound 'joint'
+225: [Commander 2] collides with [Plasma Gun]
+   & [Commander 2] flag is off 1
+      > [Commander 2] turn on flag 1
+      > [Commander 2] turn off flag 2
+      > [Commander 2] turn off flag 0
+      > [Plasma Gun] destroy
+      > play sound 'joint'
+226: [Commander 2] collides with [Flame Gun]
+   & [Commander 2] flag is off 2
+      > [Commander 2] turn on flag 2
+      > [Commander 2] turn off flag 1
+      > [Commander 2] turn off flag 0
+      > [Flame Gun] destroy
+      > play sound 'joint'
+227: [Commander 2] collides with [1 Grenade]
+   & [Grenades P 2] counter < 8
+      > play sound 'joint1'
+      > [1 Grenade] destroy
+      > [Grenades P 2] add to counter 1
+228: player 2: control held button 1+button 2
+   & [Grenades P 2] counter > 0
+   & every 0.33 s
+      > play sound 'GRENADE'
+      > [Grenades P 2] subtract from counter 1
+      > create [Trown Grenade] at (+0, +0) from [Commander 2] (action point)
+229: [Commander 2] flag is on 0
+   & player 2: control held button 1
+   & every 0.25 s
+      > play sound 'M 162'
+      > create [bullet] at (+0, +0) from [Commander 2] (action point)
+230: [Commander 2] flag is on 1
+   & player 2: control held button 1
+   & every 0.25 s
+      > create [Plasma Ball] at (+0, +0) from [Commander 2] (action point)
+      > create [Plasma Flash] at (+0, +0) from [Commander 2] (action point)
+      > play sound 'plasma 3'
+231: [Commander 2] flag is on 2
+   & player 2: control held button 1
+   & every 0.18 s
+      > create [Flame] at (+0, +0) from [Commander 2] (action point)
+      > play sound 'flame (2)'
+232: player 2: control pressed button 2
+   & not player 2: control held button 1
+   & [Word Bubble P 2] number of objects = 0
+      > create [Word Bubble P 2] at (+10, -10) from [Commander 2]
+233: player 2: control pressed button 2
+   & [Word Bubble P 2] number of objects = 1
+   & [Word Bubble P 2] animation frame > 0
+      > [Word Bubble P 2] destroy
+234: [Word Bubble P 2] number of objects = 1
+   & player 2: control pressed up
+   & [Word Bubble P 2] animation is playing 'Stopped' (0)
+      > [Word Bubble P 2] set animation 'Stand up' (11)
+      > play sound 'attack'
+235: [Word Bubble P 2] number of objects = 1
+   & player 2: control pressed left
+   & [Word Bubble P 2] animation is playing 'Stopped' (0)
+      > [Word Bubble P 2] set animation 'Bouncing' (5)
+      > play sound 'caution'
+236: [Word Bubble P 2] number of objects = 1
+   & player 2: control pressed down
+   & [Word Bubble P 2] animation is playing 'Stopped' (0)
+      > [Word Bubble P 2] set animation 'Crouch down' (10)
+      > play sound 'defend'
+237: [Word Bubble P 2] number of objects = 1
+   & player 2: control pressed right
+   & [Word Bubble P 2] animation is playing 'Stopped' (0)
+      > [Word Bubble P 2] set animation 'Climbing' (9)
+      > play sound 'follow'
+238: [Krate attack] collides with [Commander 2]
+      > [Commander 2] destroy
+      > play sound 'AAAH!'
+      > [Krate attack] destroy
+      > create [blood] at (+0, +0) from [Krate attack]
+239: [Alien Spit] collides with [Commander 2]
+      > [Commander 2] destroy
+      > play sound 'AAAH!'
+      > [Alien Spit] destroy
+240: [Word Bubble P 2] animation finished 'Bouncing' (5)
+      > [Word Bubble P 2] destroy
+241: [Word Bubble P 2] animation finished 'Stand up' (11)
+      > [Word Bubble P 2] destroy
+242: [Word Bubble P 2] animation finished 'Crouch down' (10)
+      > [Word Bubble P 2] destroy
+243: [Word Bubble P 2] animation finished 'Climbing' (9)
+      > [Word Bubble P 2] destroy
+244: [Word Bubble P 2] number of objects > 0
+      > [Word Bubble P 2] set position (+10, -15) from [Commander 2]
+245: start of frame
+      > [Word Bubble P 2] destroy
+246: [Commander 2] none left
+      > [Word Bubble P 2] destroy
+247: always
+      > [P2A] set position (+0, +1) from [Commander 2]
+248: [splat] animation finished 'Stopped' (0)
+      > [splat] destroy
+249: [splat] is outside the play area
+      > [splat] destroy
+250: [telepad 2] pick one at random
+   & every 0.05 s
+      > [Ground spawner] set position (+16, +16) from [telepad 2]
+251: [blood] animation finished 'Stopped' (0)
+      > [blood] destroy
+252: [blood] is outside the play area
+      > [blood] destroy
+253: [Commander 3] collides with the background
+      > [Commander 3] bounce
+254: [Commander 3] leaves the play area
+      > [Commander 3] bounce
+255: [Commander 3] collides with [Advanced Krate Bug]
+      > [Commander 3] bounce
+256: [Commander 3] collides with [Tank]
+      > [Commander 3] bounce
+257: [Commander 3] collides with [Egg]
+      > [Commander 3] bounce
+258: [Commander 3] animation is playing 'Appearing' (3)
+   & timer is after 5 s
+   & only once while true
+      > play sound 'defend (2)'
+259: [Commander 3] animation is playing 'Appearing' (3)
+   & only once while true
+      > [Commander 3] turn on flag 0
+260: [Commander 3] collides with [Ground Reinforcements]
+   & only once while true
+   & global value #15 <= 16
+      > [Ground Reinforcements] destroy
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > play sound 'reinforcements'
+261: [Commander 3] collides with [Airial Reinforcements]
+   & only once while true
+   & global value #11 = 0
+      > [Airial Reinforcements] destroy
+      > create [Air Support] at (+0, +0) from [Ground spawner]
+      > play sound 'airstrikeapprooved'
+262: [Commander 3] collides with [Ground Support]
+   & only once while true
+   & global value #15 < 16
+      > [Ground Support] destroy
+      > play sound 'groundsupport'
+      > create [Tank] at (+35, +0) from [Ground spawner]
+263: [Commander 3] collides with [BLITZ!]
+   & only once while true
+      > play sound 'blitzkrieg'
+      > [BLITZ!] destroy
+      > create [Tank] at (+35, +0) from [Ground spawner]
+      > create [Air Support] at (+30, +0) from [Ground spawner]
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > create [Air Support] at (+150, +0) from [Ground spawner]
+264: [Commander 3] collides with [Auto Gun]
+   & [Commander 3] flag is off 0
+      > [Commander 3] turn on flag 0
+      > [Commander 3] turn off flag 2
+      > [Commander 3] turn off flag 1
+      > [Auto Gun] destroy
+      > play sound 'joint'
+265: [Commander 3] collides with [Plasma Gun]
+   & [Commander 3] flag is off 1
+      > [Commander 3] turn on flag 1
+      > [Commander 3] turn off flag 2
+      > [Commander 3] turn off flag 0
+      > [Plasma Gun] destroy
+      > play sound 'joint'
+266: [Commander 3] collides with [Flame Gun]
+   & [Commander 3] flag is off 2
+      > [Commander 3] turn on flag 2
+      > [Commander 3] turn off flag 1
+      > [Commander 3] turn off flag 0
+      > [Flame Gun] destroy
+      > play sound 'joint'
+267: [Commander 3] collides with [1 Grenade]
+   & [Grenades P 3] counter < 8
+      > play sound 'joint1'
+      > [1 Grenade] destroy
+      > [Grenades P 3] add to counter 1
+268: player 3: control held button 1+button 2
+   & [Grenades P 3] counter > 0
+   & every 0.33 s
+      > play sound 'GRENADE'
+      > [Grenades P 3] subtract from counter 1
+      > create [Trown Grenade] at (+0, +0) from [Commander 3] (action point)
+269: [Commander 3] flag is on 0
+   & player 3: control held button 1
+   & every 0.25 s
+      > play sound 'M 162'
+      > create [bullet] at (+0, +0) from [Commander 3] (action point)
+270: [Commander 3] flag is on 1
+   & player 3: control held button 1
+   & every 0.25 s
+      > create [Plasma Ball] at (+0, +0) from [Commander 3] (action point)
+      > create [Plasma Flash] at (+0, +0) from [Commander 3] (action point)
+      > play sound 'plasma 3'
+271: [Commander 3] flag is on 2
+   & player 3: control held button 1
+   & every 0.18 s
+      > create [Flame] at (+0, +0) from [Commander 3] (action point)
+      > play sound 'flame (2)'
+272: player 3: control pressed button 2
+   & not player 3: control held button 1
+   & [Word Bubble P 3] number of objects = 0
+      > create [Word Bubble P 3] at (+10, -10) from [Commander 3]
+273: player 3: control pressed button 2
+   & [Word Bubble P 3] number of objects = 1
+   & [Word Bubble P 3] animation frame > 0
+      > [Word Bubble P 3] destroy
+274: [Word Bubble P 3] number of objects = 1
+   & player 3: control pressed up
+   & [Word Bubble P 3] animation is playing 'Stopped' (0)
+      > [Word Bubble P 3] set animation 'Stand up' (11)
+      > play sound 'attack'
+275: [Word Bubble P 3] number of objects = 1
+   & player 3: control pressed left
+   & [Word Bubble P 3] animation is playing 'Stopped' (0)
+      > [Word Bubble P 3] set animation 'Bouncing' (5)
+      > play sound 'caution'
+276: [Word Bubble P 3] number of objects = 1
+   & player 3: control pressed down
+   & [Word Bubble P 3] animation is playing 'Stopped' (0)
+      > [Word Bubble P 3] set animation 'Crouch down' (10)
+      > play sound 'defend'
+277: [Word Bubble P 3] number of objects = 1
+   & player 3: control pressed right
+   & [Word Bubble P 3] animation is playing 'Stopped' (0)
+      > [Word Bubble P 3] set animation 'Climbing' (9)
+      > play sound 'follow'
+278: [Krate attack] collides with [Commander 3]
+      > [Commander 3] destroy
+      > play sound 'AAAH!'
+      > [Krate attack] destroy
+      > create [blood] at (+0, +0) from [Krate attack]
+279: [Alien Spit] collides with [Commander 3]
+      > [Commander 3] destroy
+      > play sound 'AAAH!'
+      > [Alien Spit] destroy
+280: [Commander 4] collides with the background
+      > [Commander 4] bounce
+281: [Commander 4] leaves the play area
+      > [Commander 4] bounce
+282: [Commander 4] collides with [Advanced Krate Bug]
+      > [Commander 4] bounce
+283: [Commander 4] collides with [Tank]
+      > [Commander 4] bounce
+284: [Commander 4] collides with [Egg]
+      > [Commander 4] bounce
+285: [Commander 4] animation is playing 'Appearing' (3)
+   & timer is after 5 s
+   & only once while true
+      > play sound 'defend (2)'
+286: [Commander 4] animation is playing 'Appearing' (3)
+   & only once while true
+      > [Commander 4] turn on flag 0
+287: [Commander 4] collides with [Ground Reinforcements]
+   & only once while true
+   & global value #15 <= 16
+      > [Ground Reinforcements] destroy
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > play sound 'reinforcements'
+288: [Commander 4] collides with [Airial Reinforcements]
+   & only once while true
+   & global value #11 = 0
+      > [Airial Reinforcements] destroy
+      > create [Air Support] at (+0, +0) from [Ground spawner]
+      > play sound 'airstrikeapprooved'
+289: [Commander 4] collides with [Ground Support]
+   & only once while true
+   & global value #15 < 16
+      > [Ground Support] destroy
+      > play sound 'groundsupport'
+      > create [Tank] at (+35, +0) from [Ground spawner]
+290: [Commander 4] collides with [BLITZ!]
+   & only once while true
+      > play sound 'blitzkrieg'
+      > [BLITZ!] destroy
+      > create [Tank] at (+35, +0) from [Ground spawner]
+      > create [Air Support] at (+30, +0) from [Ground spawner]
+      > create [Troop Carrier] at (+0, +0) from [Ground spawner]
+      > create [Air Support] at (+150, +0) from [Ground spawner]
+291: [Commander 4] collides with [Auto Gun]
+   & [Commander 4] flag is off 0
+      > [Commander 4] turn on flag 0
+      > [Commander 4] turn off flag 2
+      > [Commander 4] turn off flag 1
+      > [Auto Gun] destroy
+      > play sound 'joint'
+292: [Commander 4] collides with [Plasma Gun]
+   & [Commander 4] flag is off 1
+      > [Commander 4] turn on flag 1
+      > [Commander 4] turn off flag 2
+      > [Commander 4] turn off flag 0
+      > [Plasma Gun] destroy
+      > play sound 'joint'
+293: [Commander 4] collides with [Flame Gun]
+   & [Commander 4] flag is off 2
+      > [Commander 4] turn on flag 2
+      > [Commander 4] turn off flag 1
+      > [Commander 4] turn off flag 0
+      > [Flame Gun] destroy
+      > play sound 'joint'
+294: [Commander 4] collides with [1 Grenade]
+   & [Grenades P 4] counter < 8
+      > play sound 'joint1'
+      > [1 Grenade] destroy
+      > [Grenades P 4] add to counter 1
+295: player 4: control held button 1+button 2
+   & [Grenades P 4] counter > 0
+   & every 0.33 s
+      > play sound 'GRENADE'
+      > [Grenades P 4] subtract from counter 1
+      > create [Trown Grenade] at (+0, +0) from [Commander 4] (action point)
+296: [Commander 4] flag is on 0
+   & player 4: control held button 1
+   & every 0.25 s
+      > play sound 'M 162'
+      > create [bullet] at (+0, +0) from [Commander 4] (action point)
+297: [Commander 4] flag is on 1
+   & player 4: control held button 1
+   & every 0.25 s
+      > create [Plasma Ball] at (+0, +0) from [Commander 4] (action point)
+      > create [Plasma Flash] at (+0, +0) from [Commander 4] (action point)
+      > play sound 'plasma 3'
+298: [Commander 4] flag is on 2
+   & player 4: control held button 1
+   & every 0.18 s
+      > create [Flame] at (+0, +0) from [Commander 4] (action point)
+      > play sound 'flame (2)'
+299: player 4: control pressed button 2
+   & not player 4: control held button 1
+   & [Word Bubble P 4] number of objects = 0
+      > create [Word Bubble P 4] at (+10, -10) from [Commander 4]
+300: player 4: control pressed button 2
+   & [Word Bubble P 4] number of objects = 1
+   & [Word Bubble P 4] animation frame > 0
+      > [Word Bubble P 4] destroy
+301: [Word Bubble P 4] number of objects = 1
+   & player 4: control pressed up
+   & [Word Bubble P 4] animation is playing 'Stopped' (0)
+      > [Word Bubble P 4] set animation 'Stand up' (11)
+      > play sound 'attack'
+302: [Word Bubble P 4] number of objects = 1
+   & player 4: control pressed left
+   & [Word Bubble P 4] animation is playing 'Stopped' (0)
+      > [Word Bubble P 4] set animation 'Bouncing' (5)
+      > play sound 'caution'
+303: [Word Bubble P 4] number of objects = 1
+   & player 4: control pressed down
+   & [Word Bubble P 4] animation is playing 'Stopped' (0)
+      > [Word Bubble P 4] set animation 'Crouch down' (10)
+      > play sound 'defend'
+304: [Word Bubble P 4] number of objects = 1
+   & player 4: control pressed right
+   & [Word Bubble P 4] animation is playing 'Stopped' (0)
+      > [Word Bubble P 4] set animation 'Climbing' (9)
+      > play sound 'follow'
+305: [Krate attack] collides with [Commander 4]
+      > [Commander 4] destroy
+      > play sound 'AAAH!'
+      > [Krate attack] destroy
+      > create [blood] at (+0, +0) from [Krate attack]
+306: [Alien Spit] collides with [Commander 4]
+      > [Commander 4] destroy
+      > play sound 'AAAH!'
+      > [Alien Spit] destroy
+307: always
+      > [P3A] set position (+0, +1) from [Commander 3]
+308: always
+      > [P4A] set position (+0, +1) from [Commander 4]
+309: [Troop] number of objects > 0
+   & [Commander 3] none left
+   & every 10 s
+   & global value #0 >= 3
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+310: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Air Support] number of objects > 0
+   & [Commander 3] none left
+   & every 10 s
+   & global value #0 >= 3
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+311: [Troop] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Commander 3] none left
+   & every 10 s
+   & global value #0 >= 3
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+312: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects > 0
+   & [Commander 3] none left
+   & every 10 s
+   & global value #0 >= 3
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+313: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Commander 3] none left
+   & [Counter] counter > 0
+   & every 10 s
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+314: [Troop] number of objects > 0
+   & [Commander 4] none left
+   & every 10 s
+   & global value #0 >= 4
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+315: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Air Support] number of objects > 0
+   & [Commander 4] none left
+   & every 10 s
+   & global value #0 >= 4
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+316: [Troop] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Troop Carrier] number of objects > 0
+   & [Commander 4] none left
+   & every 10 s
+   & global value #0 >= 4
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+317: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects > 0
+   & [Commander 4] none left
+   & every 10 s
+   & global value #0 >= 4
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+318: [Troop] number of objects = 0
+   & [Troop Carrier] number of objects = 0
+   & [Air Support] number of objects = 0
+   & [Commander 4] none left
+   & [Counter] counter > 0
+   & every 10 s
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+319: [Word Bubble P 3] animation finished 'Bouncing' (5)
+      > [Word Bubble P 3] destroy
+320: [Word Bubble P 3] animation finished 'Stand up' (11)
+      > [Word Bubble P 3] destroy
+321: [Word Bubble P 3] animation finished 'Crouch down' (10)
+      > [Word Bubble P 3] destroy
+322: [Word Bubble P 3] animation finished 'Climbing' (9)
+      > [Word Bubble P 3] destroy
+323: [Word Bubble P 3] number of objects > 0
+      > [Word Bubble P 3] set position (+10, -15) from [Commander 3]
+324: start of frame
+      > [Word Bubble P 3] destroy
+325: [Commander 3] none left
+      > [Word Bubble P 3] destroy
+326: [growplant] collides with [Commander1]
+      > [growplant] destroy
+      > play sound 'plantcrush'
+      > create [splat] at (+0, +0) from [growplant]
+327: [growplant] collides with [Commander 2]
+      > [growplant] destroy
+      > play sound 'plantcrush'
+      > create [splat] at (+0, +0) from [growplant]
+328: [growplant] collides with [Commander 3]
+      > [growplant] destroy
+      > play sound 'plantcrush'
+      > create [splat] at (+0, +0) from [growplant]
+329: [growplant] collides with [Commander 4]
+      > [growplant] destroy
+      > play sound 'plantcrush'
+      > create [splat] at (+0, +0) from [growplant]
+330: [Big Explosion] collides with [growplant]
+      > [growplant] destroy
+331: [Grenade Explosion] collides with [growplant]
+      > [growplant] destroy
+332: [Drop troop] animation finished 'Stopped' (0)
+      > create [Troop] at (+0, +0) from [Drop troop] (action point)
+      > [Drop troop] destroy
+333: [Drop troop] is outside the play area
+      > [Drop troop] destroy
+334: [Evolving Bug] is outside the play area
+      > [Evolving Bug] destroy
+335: [Evolving Bug] animation finished 'Stopped' (0)
+      > create [Advanced Krate Bug] at (+0, +0) from [Evolving Bug] (action point)
+      > [Evolving Bug] destroy
+336: [Evolving Bug] animation is playing 'Stopped' (0)
+   & [Evolving Bug] is inside the play area
+   & only once while true
+      > play sound 'BA-mutate'
+337: [Trown Grenade] speed = 0
+      > [Trown Grenade] destroy
+      > play sound 'exp'
+      > create [Grenade Explosion] at (+0, +0) from [Trown Grenade]
+      > create [Grenade Explosion] at (+0, +0) from [Trown Grenade]
+      > create [Grenade Explosion] at (+0, +0) from [Trown Grenade]
+      > create [Grenade Explosion] at (+0, +0) from [Trown Grenade]
+338: [Krate Ground Bug] collides with [Trown Grenade]
+      > [Trown Grenade] stop
+339: [Advanced Krate Bug] collides with [Trown Grenade]
+      > [Trown Grenade] stop
+340: [Egg] collides with [Trown Grenade]
+      > [Trown Grenade] stop
+341: [Trown Grenade] is outside the play area
+      > [Trown Grenade] destroy
+342: [Trown Grenade] leaves the play area
+      > [Trown Grenade] bounce
+343: always
+      > [Counter 2] set counter [Troop].count
+344: [medium] is overlapping [Egg]
+   & [DIFFICULTY VALUES] flag is on 1
+      > [Egg] destroy
+345: [medium] animation finished 'Stopped' (0)
+      > [medium] destroy
+346: [easy] is overlapping [Egg]
+   & [DIFFICULTY VALUES] flag is on 2
+      > [Egg] destroy
+347: [easy] animation finished 'Stopped' (0)
+      > [easy] destroy
+348: [Mission Complete] number of objects > 0
+   & every 1 s
+      > [Mission Complete] add to value #0 1
+349: [Mission Complete] value #0 = 10
+      > [Mission Complete] destroy
+350: [Mission Failed] number of objects > 0
+   & every 1 s
+      > [Mission Failed] add to value #0 1
+351: [Mission Failed] value #0 = 10
+      > [Mission Failed] destroy
+352: every 2 s
+      > [Krate Ground Bug] set value #2 random(20)
+353: every 0.1 s
+      > [Krate Ground Bug] set value #1 random(30)
+354: [Krate Ground Bug] collides with [Advanced Krate Bug]
+   & not [Advanced Krate Bug] animation is playing 'Crouch down' (10)
+      > [Krate Ground Bug] bounce
+355: [Krate Ground Bug] collides with [Tank]
+      > [Krate Ground Bug] bounce
+356: [Krate Ground Bug] collides with [ground bot]
+      > [Krate Ground Bug] bounce
+357: [Krate Ground Bug] collides with [Big Explosion]
+      > [Krate Ground Bug] destroy
+358: [Krate Ground Bug] collides with [Troop Carrier]
+   & [Troop Carrier] speed > 0
+      > [Krate Ground Bug] destroy
+359: [Krate Ground Bug] collides with [Troop Carrier]
+   & [Troop Carrier] speed = 0
+      > [Krate Ground Bug] bounce
+360: [Krate Ground Bug] collides with the background
+      > [Krate Ground Bug] bounce
+361: [Krate Ground Bug] leaves the play area
+      > [Krate Ground Bug] bounce
+362: [Krate Ground Bug] is outside the play area
+      > [Krate Ground Bug] destroy
+363: [Krate Ground Bug] value #2 <= 5
+      > [Krate Ground Bug] start
+364: [Krate Ground Bug] value #2 >= 15
+      > [Krate Ground Bug] stop
+365: [Krate Ground Bug] is overlapping [P1A]
+   & every 0.33 s
+      > [Krate Ground Bug] set value #2 6
+366: [Krate Ground Bug] is overlapping [P2A]
+   & every 0.33 s
+      > [Krate Ground Bug] set value #2 7
+367: [player SPAWN shield] is overlapping [Krate Ground Bug]
+      > [Krate Ground Bug] add to value #0 5
+368: [Krate Ground Bug] value #2 = 6
+   & every 0.1 s
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [Commander1]
+369: [Krate Ground Bug] value #2 = 7
+   & every 0.1 s
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [Commander 2]
+370: [Krate Ground Bug] value #2 = 8
+   & every 0.1 s
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [Commander 3]
+371: [Krate Ground Bug] value #2 = 9
+   & every 0.1 s
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [Commander 4]
+372: [Krate Ground Bug] value #2 = 10
+   & every 0.1 s
+   & [Tank] number of objects > 0
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [Tank]
+373: [Krate Ground Bug] value #2 = 10
+   & every 0.1 s
+   & [Tank] number of objects = 0
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [ground bot]
+374: [Krate Ground Bug] value #2 > 10
+   & [Krate Ground Bug] value #2 < 12
+   & [Troop] number of objects = 0
+      > [Krate Ground Bug] set value #2 random(20)
+375: [Krate Ground Bug] value #2 > 10
+   & [Krate Ground Bug] value #2 < 12
+   & every 0.05 s
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [Troop]
+376: [Krate Ground Bug] value #2 = 13
+   & every 0.05 s
+      > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [growplant]
+377: [Krate Ground Bug] collides with [growplant]
+      > create [Evolving Bug] at (+0, +0) from [Krate Ground Bug] (action point)
+      > [growplant] destroy
+      > [Krate Ground Bug] destroy
+378: [Krate Ground Bug] animation finished 'Falling' (8)
+      > [Krate Ground Bug] restore animation
+      > [Krate Ground Bug] start
+379: [Grenade Explosion] collides with [Krate Ground Bug]
+      > [Krate Ground Bug] add to value #0 2
+      > [Krate Ground Bug] set animation 'Falling' (8)
+      > [Krate Ground Bug] stop
+380: [bullet] collides with [Krate Ground Bug]
+      > [Krate Ground Bug] add to value #0 1
+      > [Krate Ground Bug] set animation 'Falling' (8)
+      > [bullet] destroy
+      > [Krate Ground Bug] stop
+381: [Flame] collides with [Krate Ground Bug]
+      > [Flame] destroy
+      > [Krate Ground Bug] add to value #0 1
+      > [Krate Ground Bug] set animation 'Falling' (8)
+      > [Krate Ground Bug] stop
+382: [Plasma Spark] collides with [Krate Ground Bug]
+   & [Plasma Spark] animation frame > 0
+      > [Plasma Spark] destroy
+      > [Krate Ground Bug] add to value #0 1
+      > [Krate Ground Bug] set animation 'Falling' (8)
+      > [Krate Ground Bug] stop
+383: [Plasma Ball] collides with [Krate Ground Bug]
+      > [Plasma Ball] destroy
+      > [Krate Ground Bug] add to value #0 1
+      > [Krate Ground Bug] set animation 'Falling' (8)
+      > [Krate Ground Bug] stop
+384: [Krate Ground Bug] value #0 >= [DIFFICULTY VALUES].value 0
+   & only once while true
+      > play sound 'A-dead'
+      > [aliens left to go] add to counter 1
+385: [Krate Ground Bug] value #0 >= [DIFFICULTY VALUES].value 0
+      > [Krate Ground Bug] destroy
+386: [Krate Ground Bug] value #2 >= 10
+   & [Krate Ground Bug] value #2 <= 13
+   & [Krate Ground Bug] value #1 <= 2
+   & [Krate Ground Bug] value #0 < [DIFFICULTY VALUES].value 0
+   & only once while true
+      > play sound 'A-spit'
+      > create [Alien Spit] at (+0, +0) from [Krate Ground Bug] (action point)
+387: [Krate Ground Bug] value #2 = 6
+   & [Krate Ground Bug] value #1 <= 2
+   & [Krate Ground Bug] value #0 < [DIFFICULTY VALUES].value 0
+   & only once while true
+      > play sound 'A-spit'
+      > create [Alien Spit] at (+0, +0) from [Krate Ground Bug] (action point)
+388: [Krate Ground Bug] collides with [Commander1]
+   & [Krate Ground Bug] value #1 <= 20
+   & only once while true
+      > [Krate Ground Bug] set value #2 6
+      > play sound 'A-attack'
+      > [Krate Ground Bug] set animation 'Climbing' (9)
+389: [Krate Ground Bug] collides with [Commander 2]
+   & [Krate Ground Bug] value #1 <= 20
+   & only once while true
+      > [Krate Ground Bug] set value #2 7
+      > play sound 'A-attack'
+      > [Krate Ground Bug] set animation 'Climbing' (9)
+390: [Krate Ground Bug] collides with [Commander 3]
+   & [Krate Ground Bug] value #1 <= 20
+   & only once while true
+      > [Krate Ground Bug] set value #2 8
+      > play sound 'A-attack'
+      > [Krate Ground Bug] set animation 'Climbing' (9)
+391: [Krate Ground Bug] collides with [Commander 4]
+   & [Krate Ground Bug] value #1 <= 20
+   & only once while true
+      > [Krate Ground Bug] set value #2 9
+      > play sound 'A-attack'
+      > [Krate Ground Bug] set animation 'Climbing' (9)
+392: [Krate Ground Bug] collides with [Troop]
+   & [Krate Ground Bug] value #1 <= 10
+   & only once while true
+      > [Krate Ground Bug] set value #2 12
+      > play sound 'A-attack'
+      > [Krate Ground Bug] set animation 'Climbing' (9)
+393: [Krate Ground Bug] is overlapping [Troop]
+   & [Krate Ground Bug] value #1 <= 10
+   & every 3 s
+      > play sound 'A-attack'
+      > [Krate Ground Bug] set value #2 12
+      > [Krate Ground Bug] set animation 'Climbing' (9)
+394: [Krate Ground Bug] animation is playing 'Climbing' (9)
+   & [Krate Ground Bug] animation frame = 1
+   & only once while true
+      > create [Krate attack] at (+0, +0) from [Krate Ground Bug] (action point)
+395: [Krate Ground Bug] animation finished 'Climbing' (9)
+      > [Krate Ground Bug] restore animation
+      > [Krate Ground Bug] stop
+396: [Krate Ground Bug] animation is playing 'Climbing' (9)
+      > [Krate Ground Bug] set speed 30 - ([Krate Ground Bug].animation frame * 10)
+397: not [Krate Ground Bug] animation is playing 'Climbing' (9)
+   & [Krate Ground Bug] speed > 10
+      > [Krate Ground Bug] set speed 8
+398: [Krate Ground Bug] x position > 1024
+      > [Krate Ground Bug] destroy
+399: [Krate Ground Bug] x position < 0
+      > [Krate Ground Bug] destroy
+400: [Krate Ground Bug] y position < 0
+      > [Krate Ground Bug] destroy
+401: [Krate Ground Bug] y position > 768
+      > [Krate Ground Bug] destroy
+402: every 2 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] set value #2 random(20)
+403: every 0.1 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] set value #1 random(30)
+404: [Advanced Krate Bug] collides with [Tank]
+      > [Advanced Krate Bug] bounce
+405: [Advanced Krate Bug] collides with [Big Explosion]
+      > [Advanced Krate Bug] add to value #0 10
+406: [Advanced Krate Bug] collides with [Troop Carrier]
+   & [Troop Carrier] speed > 0
+      > [Advanced Krate Bug] destroy
+407: [Advanced Krate Bug] collides with [Troop Carrier]
+   & [Troop Carrier] speed = 0
+      > [Advanced Krate Bug] bounce
+408: [Advanced Krate Bug] collides with the background
+      > [Advanced Krate Bug] bounce
+409: [Advanced Krate Bug] leaves the play area
+      > [Advanced Krate Bug] bounce
+410: [Advanced Krate Bug] is outside the play area
+      > [Advanced Krate Bug] destroy
+411: [Advanced Krate Bug] value #2 <= 5
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] start
+412: [Advanced Krate Bug] value #2 >= 15
+      > [Advanced Krate Bug] stop
+413: [Advanced Krate Bug] is overlapping [P1A]
+   & every 0.33 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] set value #2 6
+414: [Advanced Krate Bug] is overlapping [P2A]
+   & every 0.33 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] set value #2 7
+415: [player SPAWN shield] is overlapping [Advanced Krate Bug]
+      > [Advanced Krate Bug] add to value #0 50
+416: [Advanced Krate Bug] value #2 = 6
+   & every 0.1 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Direction Calculator] turn [Advanced Krate Bug] (+0, +0) from [Commander1]
+417: [Advanced Krate Bug] value #2 = 7
+   & every 0.1 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Direction Calculator] turn [Advanced Krate Bug] (+0, +0) from [Commander 2]
+418: [Advanced Krate Bug] value #2 = 10
+   & every 0.1 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Direction Calculator] turn [Advanced Krate Bug] (+0, +0) from [Tank]
+419: [Advanced Krate Bug] value #2 > 10
+   & [Advanced Krate Bug] value #2 < 12
+   & [Troop] number of objects = 0
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] set value #2 random(20)
+420: [Advanced Krate Bug] value #2 > 10
+   & [Advanced Krate Bug] value #2 < 12
+   & every 0.05 s
+   & [Advanced Krate Bug] value #0 < [DIFFICULTY VALUES].value 1
+      > [Direction Calculator] turn [Advanced Krate Bug] (+0, +0) from [Troop]
+421: [bullet] collides with [Advanced Krate Bug]
+      > [Advanced Krate Bug] add to value #0 1
+      > [bullet] destroy
+422: [Flame] collides with [Advanced Krate Bug]
+      > [Flame] destroy
+      > [Advanced Krate Bug] add to value #0 1
+423: [Plasma Spark] collides with [Advanced Krate Bug]
+   & [Plasma Spark] animation frame > 0
+      > [Plasma Spark] destroy
+      > [Advanced Krate Bug] add to value #0 1
+424: [Plasma Ball] collides with [Advanced Krate Bug]
+      > [Plasma Ball] destroy
+      > [Advanced Krate Bug] add to value #0 1
+425: [Grenade Explosion] collides with [Advanced Krate Bug]
+      > [Advanced Krate Bug] add to value #0 2
+426: [Advanced Krate Bug] value #0 >= [DIFFICULTY VALUES].value 1
+   & only once while true
+      > play sound 'BA-death'
+      > [aliens left to go 2] add to counter 1
+427: not [Advanced Krate Bug] is overlapping [Commander1]
+   & not [Advanced Krate Bug] is overlapping [Troop]
+   & [Advanced Krate Bug] value #2 >= 10
+   & [Advanced Krate Bug] value #2 <= 13
+   & [Advanced Krate Bug] value #1 <= 2
+   & only once while true
+      > play sound 'A-spit'
+      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point)
+428: not [Advanced Krate Bug] is overlapping [Commander1]
+   & [Advanced Krate Bug] value #2 = 6
+   & [Advanced Krate Bug] value #1 <= 2
+   & [Commander1] number of objects > 0
+   & only once while true
+      > play sound 'A-spit'
+      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point)
+429: [Advanced Krate Bug] collides with [Commander1]
+   & [Advanced Krate Bug] value #1 <= 15
+   & only once while true
+      > [Advanced Krate Bug] set value #2 6
+      > play sound 'A-attack'
+      > [Advanced Krate Bug] set animation 'Climbing' (9)
+430: not [Advanced Krate Bug] is overlapping [Commander 2]
+   & [Advanced Krate Bug] value #2 = 7
+   & [Advanced Krate Bug] value #1 <= 2
+   & [Commander 2] number of objects > 0
+   & only once while true
+      > play sound 'A-spit'
+      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point)
+431: [Advanced Krate Bug] collides with [Commander 2]
+   & [Advanced Krate Bug] value #1 <= 20
+   & only once while true
+      > [Advanced Krate Bug] set value #2 7
+      > play sound 'A-attack'
+      > [Advanced Krate Bug] set animation 'Climbing' (9)
+432: [Advanced Krate Bug] collides with [Commander 2]
+   & [Advanced Krate Bug] value #1 <= 20
+   & only once while true
+      > [Advanced Krate Bug] set value #2 7
+      > play sound 'A-attack'
+      > [Advanced Krate Bug] set animation 'Climbing' (9)
+433: [Advanced Krate Bug] collides with [Troop]
+   & [Advanced Krate Bug] value #1 <= 10
+   & only once while true
+      > [Advanced Krate Bug] set value #2 12
+      > play sound 'A-attack'
+      > [Advanced Krate Bug] set animation 'Climbing' (9)
+434: [Advanced Krate Bug] is overlapping [Troop]
+   & [Advanced Krate Bug] value #1 <= 10
+   & every 3 s
+      > play sound 'A-attack'
+      > [Advanced Krate Bug] set value #2 12
+      > [Advanced Krate Bug] set animation 'Climbing' (9)
+435: [Advanced Krate Bug] animation is playing 'Climbing' (9)
+   & [Advanced Krate Bug] animation frame = 1
+   & only once while true
+      > create [Krate attack] at (+0, +0) from [Advanced Krate Bug] (action point)
+436: [Advanced Krate Bug] animation finished 'Climbing' (9)
+      > [Advanced Krate Bug] restore animation
+      > [Advanced Krate Bug] stop
+437: [Advanced Krate Bug] value #2 >= 15
+   & not [Advanced Krate Bug] animation is playing 'Climbing' (9)
+   & only once while true
+   & [Krate Ground Bug] number of objects < [MAX CHARACTER LIMIT].counter value
+   & [Advanced Krate Bug] is inside the play area
+      > create [Krate Ground Bug] at (+0, +0) from [Advanced Krate Bug]
+      > [Advanced Krate Bug] bring to front
+      > create [splat] at (+0, +0) from [Advanced Krate Bug]
+      > play sound 'BA-sound'
+438: [Advanced Krate Bug] value #0 >= [DIFFICULTY VALUES].value 1
+      > [Advanced Krate Bug] stop
+      > [Advanced Krate Bug] set animation 'Crouch down' (10)
+      > [Advanced Krate Bug] set value #1 31
+      > [Advanced Krate Bug] set value #2 21
+439: [Advanced Krate Bug] animation finished 'Crouch down' (10)
+      > [Advanced Krate Bug] destroy
+440: [Advanced Krate Bug] animation is playing 'Crouch down' (10)
+   & every 0.15 s
+      > create [splat] at (+0, +0) from [Advanced Krate Bug]
+441: [Advanced Krate Bug] animation is playing 'Crouch down' (10)
+   & every 0.33 s
+      > create [Krate Ground Bug] at (+0, +0) from [Advanced Krate Bug]
+442: [Advanced Krate Bug] x position > 1024
+      > [Advanced Krate Bug] destroy
+443: [Advanced Krate Bug] x position < 0
+      > [Advanced Krate Bug] destroy
+444: [Advanced Krate Bug] y position < 0
+      > [Advanced Krate Bug] destroy
+445: [Advanced Krate Bug] y position > 768
+      > [Advanced Krate Bug] destroy
+446: [ITEM CREATOR 2] leaves the play area
+      > [ITEM CREATOR 2] bounce
+447: [ITEM CREATOR 2] collides with the background
+   & global value #15 <= 14
+      > [ITEM CREATOR 2] bounce
+448: [ITEM CREATOR 2] collides with the background
+   & global value #15 = 20
+      > [ITEM CREATOR 2] bounce
+449: [ITEM CREATOR 2] collides with [Door 2]
+      > [ITEM CREATOR 2] bounce
+450: [ITEM CREATOR 2] collides with [Door 5]
+      > [ITEM CREATOR 2] bounce
+451: [ITEM CREATOR 2] collides with [Breakable wall]
+      > [ITEM CREATOR 2] bounce
+452: [ITEM CREATOR 2] is outside the play area
+   & global value #15 <> 20
+      > [ITEM CREATOR 2] set position (640, 480)
+453: [ITEM CREATOR 2] is outside the play area
+   & global value #15 = 20
+      > [ITEM CREATOR 2] set position (484, 234)
+454: every 1 s
+      > [ITEM CREATOR 2] set value #0 random(150)
+      > [ITEM CREATOR 2] set value #1 20
+455: [ITEM CREATOR 2] value #0 <= 5
+   & [Ground Reinforcements] number of objects <= 5
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 5
+   & only once while true
+   & timer is after 1 s
+      > create [Ground Reinforcements] at (+0, +0) from [ITEM CREATOR 2]
+456: [ITEM CREATOR 2] value #0 >= 6
+   & [ITEM CREATOR 2] value #0 <= 8
+   & [Airial Reinforcements] number of objects <= 4
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 5
+   & only once while true
+      > create [Airial Reinforcements] at (+0, +0) from [ITEM CREATOR 2]
+457: [ITEM CREATOR 2] value #0 = 9
+   & [Ground Support] number of objects <= 1
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 5
+   & only once while true
+      > create [Ground Support] at (+0, +0) from [ITEM CREATOR 2]
+458: [ITEM CREATOR 2] value #0 >= 10
+   & [ITEM CREATOR 2] value #1 <= 11
+   & [BLITZ!] number of objects < 1
+   & [Troop] number of objects <= 20
+   & only once while true
+      > create [BLITZ!] at (+0, +0) from [ITEM CREATOR 2]
+459: [ITEM CREATOR 2] value #0 >= 11
+   & [ITEM CREATOR 2] value #0 <= 12
+   & [Auto Gun] number of objects <= 3
+   & only once while true
+      > create [Auto Gun] at (+0, +0) from [ITEM CREATOR 2]
+460: [ITEM CREATOR 2] value #0 >= 13
+   & [ITEM CREATOR 2] value #0 <= 14
+   & [Plasma Gun] number of objects <= 3
+   & only once while true
+      > create [Plasma Gun] at (+0, +0) from [ITEM CREATOR 2]
+461: [ITEM CREATOR 2] value #0 >= 15
+   & [ITEM CREATOR 2] value #0 <= 16
+   & [Flame Gun] number of objects <= 3
+   & only once while true
+      > create [Flame Gun] at (+0, +0) from [ITEM CREATOR 2]
+462: [ITEM CREATOR 2] value #0 >= 22
+   & [ITEM CREATOR 2] value #0 <= [DIFFICULTY VALUES].value 2
+   & [growplant] number of objects <= 3
+   & only once while true
+   & global value #15 <= 10
+      > create [growplant] at (+0, +0) from [ITEM CREATOR 2]
+463: [ITEM CREATOR 2] value #0 >= 22
+   & [ITEM CREATOR 2] value #0 <= [DIFFICULTY VALUES].value 2
+   & [growplant] number of objects <= 3
+   & only once while true
+   & global value #15 = 13
+      > create [growplant] at (+0, +0) from [ITEM CREATOR 2]
+464: [ITEM CREATOR 2] value #0 >= 17
+   & [ITEM CREATOR 2] value #0 <= 21
+   & [1 Grenade] number of objects <= 7
+   & only once while true
+      > create [1 Grenade] at (+0, +0) from [ITEM CREATOR 2]
+465: start of frame
+      > [Troop Carrier] destroy
+466: [Troop Carrier] speed = 60
+   & only once while true
+      > play sound 'truckcome'
+467: [Troop Carrier] is stopped
+   & every 1 s
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value
+      > create [Troop] at (+0, +0) from [Troop Carrier] (action point)
+      > [Troop Carrier] turn on flag 0
+468: [Troop Carrier] speed = 10
+   & only once while true
+      > play sound 'truckgo'
+469: [Troop Carrier] speed = 0
+   & [Troop Carrier] finished its path
+      > [Troop Carrier] destroy
+470: start of frame
+      > [Air Support] destroy
+471: every 1 s
+   & [Air Support] is inside the play area
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value
+   & not [Air Support] is overlapping a backdrop
+      > create [Drop troop] at (+0, +0) from [Air Support] (action point)
+      > [Air Support] bring to front
+472: every 0.33 s
+   & [Air Support] is inside the play area
+      > create [bullet] at (+0, +0) from [Air Support] (action point)
+      > play sound 'M 162'
+473: every 1 s
+   & [Air Support] is inside the play area
+      > play sound 'GRENADE'
+      > create [Trown Grenade] at (+0, +0) from [Air Support]
+474: [Air Support] leaves the play area
+      > [Air Support] destroy
+475: [Air Support] enters the play area
+   & only once while true
+      > play sound 'flyby'
+476: [Air Support] collides with the background
+      > [Air Support] turn on flag 1
+477: not [Air Support] is overlapping a backdrop
+   & only once while true
+   & [Air Support] flag is on 1
+   & [Air Support] is inside the play area
+      > create [Drop troop] at (+0, +0) from [Air Support]
+      > [Air Support] bring to front
+      > [Air Support] turn off flag 1
+478: [Tank] animation is playing 'Appearing' (3)
+   & only once while true
+      > [Tank] turn on flag 0
+479: [Tank] collides with [Troop Carrier]
+      > [Tank] bounce
+480: [Tank] collides with the background
+      > [Tank] bounce
+481: [Tank] leaves the play area
+      > [Tank] bounce
+482: [Tank] is outside the play area
+      > [Direction Calculator] turn [Tank] (640, 480)
+483: every 2 s
+      > [Tank] set value #2 random(30)
+      > [Tank] set value #1 random(15)
+484: [Tank] value #2 < 5
+   & [Tank] value #2 >= 0
+      > [Tank] start
+485: [Tank] value #2 <= 30
+   & [Tank] value #2 >= 25
+      > [Tank] stop
+486: [Tank] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Stand up' (11)
+      > [Tank] start
+      > [Tank] set value #1 12
+487: [Tank] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Crouch down' (10)
+      > [Tank] stop
+      > [Tank] set value #1 7
+488: [Tank] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Stand up' (11)
+      > [Tank] start
+      > [Tank] set value #1 12
+489: [Tank] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Crouch down' (10)
+      > [Tank] start
+      > [Tank] set value #1 12
+490: [Tank] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Stand upown' (11)
+      > [Tank] start
+      > [Tank] set value #1 12
+491: [Tank] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Crouch down' (10)
+      > [Tank] stop
+      > [Tank] set value #1 7
+492: [Tank] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Stand up' (11)
+      > [Tank] start
+      > [Tank] set value #1 12
+493: [Tank] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Crouch down' (10)
+      > [Tank] stop
+      > [Tank] set value #1 7
+494: [Tank] value #1 <= 10
+   & every 0.1 s
+      > [Direction Calculator] turn [Tank] (+0, +0) from [Krate Ground Bug]
+495: [Tank] value #1 > 10
+   & [Tank] value #1 <= 12
+   & every 0.1 s
+      > [Direction Calculator] turn [Tank] (+0, +0) from [Egg]
+496: [Tank] value #1 <= 15
+   & [Tank] value #1 > 12
+   & every 0.1 s
+      > [Direction Calculator] turn [Tank] (+0, +0) from [OBJECTIVE1]
+497: [Tank] value #2 <= 15
+   & [Tank] value #2 > 10
+   & every 0.2 s
+      > create [bullet] at (+0, +0) from [Tank] (action point)
+      > play sound 'gun2'
+498: [Krate attack] is overlapping [Tank]
+      > [Krate attack] destroy
+      > play sound 'plasma'
+      > [Tank] add to value #0 1
+499: [Alien Spit] is overlapping [Tank]
+      > [Alien Spit] destroy
+      > [Tank] add to value #0 1
+500: [Tank] value #0 >= 10
+      > [Tank] destroy
+501: [Tank] value #0 >= 10
+   & only once while true
+      > play sound 'BIGexp'
+      > create [Big Explosion] at (+0, +0) from [Tank]
+502: [Commander1] collides with [Ground Support]
+   & global value #15 >= 15
+      > [Ground Support] destroy
+      > play sound 'teleport (2)'
+      > create [ground bot] at (+0, +0) from [Ground spawner]
+      > play sound 'groundsupport'
+503: [Commander 2] collides with [Ground Support]
+   & global value #15 >= 15
+      > [Ground Support] destroy
+      > create [ground bot] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'groundsupport'
+504: [Commander 3] collides with [Ground Support]
+   & global value #15 >= 15
+      > [Ground Support] destroy
+      > create [ground bot] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'groundsupport'
+505: [Commander 4] collides with [Ground Support]
+   & global value #15 >= 15
+      > [Ground Support] destroy
+      > create [ground bot] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'groundsupport'
+506: [Commander1] collides with [Ground Reinforcements]
+   & global value #15 >= 18
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 4
+      > [Ground Reinforcements] destroy
+      > create [player SPAWN shield] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'reinforcements'
+507: [Commander 2] collides with [Ground Reinforcements]
+   & global value #15 >= 18
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 4
+      > [Ground Reinforcements] destroy
+      > create [player SPAWN shield] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'reinforcements'
+508: [Commander 3] collides with [Ground Reinforcements]
+   & global value #15 >= 18
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 4
+      > [Ground Reinforcements] destroy
+      > create [player SPAWN shield] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'reinforcements'
+509: [Commander 4] collides with [Ground Reinforcements]
+   & global value #15 >= 18
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 4
+      > [Ground Reinforcements] destroy
+      > create [player SPAWN shield] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > create [Troop] at (+0, +0) from [Ground spawner]
+      > play sound 'teleport (2)'
+      > play sound 'reinforcements'
+510: group start group 0 'active' (starts off)
+      > do nothing
+    511: every 2 s
+          > [cannon] set value #2 random(30)
+          > [cannon] set value #1 random(15)
+    512: [cannon] value #1 <= 10
+       & every 0.1 s
+       & [cannon] animation is playing 'Stand up' (11)
+          > [Direction Calculator] turn [cannon] (+0, +0) from [Krate Ground Bug]
+    513: [cannon] value #1 <= 19
+       & [cannon] value #1 >= 16
+       & every 0.1 s
+       & [cannon] animation is playing 'Stand up' (11)
+          > [Direction Calculator] turn [cannon] (+0, +0) from [Advanced Krate Bug]
+    514: [cannon] value #2 <= 10
+       & [cannon] value #2 > 5
+       & [cannon] animation is playing 'Stand up' (11)
+       & every 0.15 s
+          > create [Plasma Flash] at (+0, +0) from [cannon] (action point)
+          > create [Plasma Ball] at (+0, +0) from [cannon] (action point)
+          > play sound 'plasma3'
+    515: [Krate attack] is overlapping [cannon]
+       & [cannon] animation is playing 'Stand up' (11)
+          > [Krate attack] destroy
+          > create [blood] at (+0, +0) from [Krate attack]
+          > [cannon] add to value #0 2
+    516: [Alien Spit] is overlapping [cannon]
+       & [cannon] animation is playing 'Stand up' (11)
+          > [Alien Spit] destroy
+          > [cannon] add to value #0 1
+    517: [cannon] value #0 >= 3
+          > play sound 'HNA!!'
+          > create [dead gunner] at (+0, +0) from [cannon]
+          > [cannon] set animation 'Crouch down' (10)
+          > [cannon] set value #0 0
+519: [Troop] collides with [cannon]
+   & not [cannon] animation is playing 'Stand up' (11)
+   & [Troop] value #0 = 3
+      > [Troop] destroy
+      > activate group group 0
+      > [cannon] set animation 'Stand up' (11)
+      > play sound 'joint3'
+      > [Troop] hide
+      > [cannon] set value #0 0
+520: [dead gunner] animation finished 'Stopped' (0)
+      > [dead gunner] destroy
+521: always
+      > [smac P1] set position (+0, +0) from [Commander1]
+      > [smac P1] set direction [Commander1].direction
+      > [smac P1] bring to front
+522: [Commander1] animation is playing 'Disappearing' (4)
+   & [smac P1] number of objects > 0
+   & only once while true
+      > [smac P1] destroy
+      > play sound 'BIGexp'
+      > create [SMAC] at (+0, +0) from [smac P1]
+523: player 1: control held button 1
+   & every 0.33 s
+   & [smac P1] is overlapping [Commander1]
+      > create [bullet] at (+0, +0) from [smac P1] (action point)
+      > play sound 'smac'
+524: [Alien Spit] collides with [smac P1]
+   & only once while true
+      > [Alien Spit] destroy
+      > [smac P1] add to value #0 1
+      > play sound 'metalbounce'
+525: [Krate attack] collides with [smac P1]
+   & only once while true
+      > [Krate attack] destroy
+      > [smac P1] add to value #0 1
+      > play sound 'metalbounce'
+526: [Krate Ground Bug] collides with [smac P1]
+      > [Krate Ground Bug] bounce
+527: [Advanced Krate Bug] collides with [smac P1]
+      > [Advanced Krate Bug] bounce
+528: [smac P1] value #0 >= 3
+      > [smac P1] destroy
+      > create [Smoke] at (-7, -8) from [smac P1]
+      > create [Smoke] at (+8, -5) from [smac P1]
+      > create [Smoke] at (-4, +5) from [smac P1]
+      > create [Smoke] at (+7, +6) from [smac P1]
+529: always
+      > [smac P 2] set position (+0, +0) from [Commander 2]
+      > [smac P 2] set direction [Commander 2].direction
+      > [smac P 2] bring to front
+530: [Commander 2] animation is playing 'Disappearing' (4)
+   & [smac P 2] number of objects > 0
+   & only once while true
+      > [smac P 2] destroy
+      > play sound 'BIGexp'
+      > create [SMAC] at (+0, +0) from [smac P 2]
+531: player 2: control held button 1
+   & every 0.33 s
+   & [smac P 2] is overlapping [Commander 2]
+      > create [bullet] at (+0, +0) from [smac P 2] (action point)
+      > play sound 'smac'
+532: [Alien Spit] collides with [smac P 2]
+   & only once while true
+      > [Alien Spit] destroy
+      > [smac P 2] add to value #0 1
+      > play sound 'metalbounce'
+533: [Krate attack] collides with [smac P 2]
+   & only once while true
+      > [Krate attack] destroy
+      > [smac P 2] add to value #0 1
+      > play sound 'metalbounce'
+534: [Krate Ground Bug] collides with [smac P 2]
+      > [Krate Ground Bug] bounce
+535: [Advanced Krate Bug] collides with [smac P 2]
+      > [Advanced Krate Bug] bounce
+536: [smac P 2] value #0 >= 3
+      > [smac P 2] destroy
+      > create [Smoke] at (-7, -8) from [smac P 2]
+      > create [Smoke] at (+8, -5) from [smac P 2]
+      > create [Smoke] at (-4, +5) from [smac P 2]
+      > create [Smoke] at (+7, +6) from [smac P 2]
+537: always
+      > [smac P 3] set position (+0, +0) from [Commander 3]
+      > [smac P 3] set direction [Commander 3].direction
+      > [smac P 3] bring to front
+538: [Commander 3] animation is playing 'Disappearing' (4)
+   & [smac P 3] number of objects > 0
+   & only once while true
+      > [smac P 3] destroy
+      > play sound 'BIGexp'
+      > create [SMAC] at (+0, +0) from [smac P 3]
+539: player 3: control held button 1
+   & every 0.33 s
+   & [smac P 3] is overlapping [Commander 3]
+      > create [bullet] at (+0, +0) from [smac P 3] (action point)
+      > play sound 'smac'
+540: [Alien Spit] collides with [smac P 3]
+   & only once while true
+      > [Alien Spit] destroy
+      > [smac P 3] add to value #0 1
+      > play sound 'metalbounce'
+541: [Krate attack] collides with [smac P 3]
+   & only once while true
+      > [Krate attack] destroy
+      > [smac P 3] add to value #0 1
+      > play sound 'metalbounce'
+542: [Krate Ground Bug] collides with [smac P 3]
+      > [Krate Ground Bug] bounce
+543: [Advanced Krate Bug] collides with [smac P 3]
+      > [Advanced Krate Bug] bounce
+544: [smac P 3] value #0 >= 3
+      > [smac P 3] destroy
+      > create [Smoke] at (-7, -8) from [smac P 3]
+      > create [Smoke] at (+8, -5) from [smac P 3]
+      > create [Smoke] at (-4, +5) from [smac P 3]
+      > create [Smoke] at (+7, +6) from [smac P 3]
+545: always
+      > [smac P 4] set position (+0, +0) from [Commander 4]
+      > [smac P 4] set direction [Commander 4].direction
+      > [smac P 4] bring to front
+546: [Commander 4] animation is playing 'Disappearing' (4)
+   & [smac P 4] number of objects > 0
+   & only once while true
+      > [smac P 4] destroy
+      > play sound 'BIGexp'
+      > create [SMAC] at (+0, +0) from [smac P 4]
+547: player 4: control held button 1
+   & every 0.33 s
+   & [smac P 4] is overlapping [Commander 4]
+      > create [bullet] at (+0, +0) from [smac P 4] (action point)
+      > play sound 'smac'
+548: [Alien Spit] collides with [smac P 4]
+   & only once while true
+      > [Alien Spit] destroy
+      > [smac P 4] add to value #0 1
+      > play sound 'metalbounce'
+549: [Krate attack] collides with [smac P 4]
+   & only once while true
+      > [Krate attack] destroy
+      > [smac P 4] add to value #0 1
+      > play sound 'metalbounce'
+550: [Krate Ground Bug] collides with [smac P 4]
+      > [Krate Ground Bug] bounce
+551: [Advanced Krate Bug] collides with [smac P 4]
+      > [Advanced Krate Bug] bounce
+552: [smac P 4] value #0 >= 3
+      > [smac P 4] destroy
+      > create [Smoke] at (-7, -8) from [smac P 4]
+      > create [Smoke] at (+8, -5) from [smac P 4]
+      > create [Smoke] at (-4, +5) from [smac P 4]
+      > create [Smoke] at (+7, +6) from [smac P 4]
+553: [Commander1] collides with [SMAC]
+   & [smac P1] number of objects = 0
+      > play sound 'SERVO2'
+      > [SMAC] destroy
+      > create [smac P1] at (+0, +0) from [Commander1]
+554: [Commander 2] collides with [SMAC]
+   & [smac P 2] number of objects = 0
+      > play sound 'SERVO2'
+      > [SMAC] destroy
+      > create [smac P 2] at (+0, +0) from [Commander 2]
+555: [Commander 3] collides with [SMAC]
+   & [smac P 3] number of objects = 0
+      > play sound 'SERVO2'
+      > [SMAC] destroy
+      > create [smac P 3] at (+0, +0) from [Commander 3]
+556: [Commander 4] collides with [SMAC]
+   & [smac P 4] number of objects = 0
+      > play sound 'SERVO2'
+      > [SMAC] destroy
+      > create [smac P 4] at (+0, +0) from [Commander 4]
+557: every 0.05 s
+      > [Counter] set counter 0
+558: [cannon] animation is playing 'Stand up' (11)
+      > [Counter] set counter 1
+559: [zipline drop] is outside the play area
+      > [zipline drop] destroy
+560: [zipline drop] animation finished 'Stopped' (0)
+      > [zipline drop] destroy
+      > create [Troop] at (+0, +0) from [zipline drop]
+561: [zipline drop] animation frame = 5
+   & only once while true
+      > play sound 'p-wiff'
+      > create [Trown Grenade] at (+0, +0) from [zipline drop]
+562: [zipline drop] animation frame = 0
+   & only once while true
+      > play sound 'zipline (2)'
+563: [zipline creator] number of objects > 0
+      > [zipline creator] hide
+564: [zipline creator] number of objects > 0
+   & every 1 s
+   & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value
+      > create [zipline drop] at (+0, +0) from [zipline creator]
+565: [zipline creator] collides with the background
+   & global value #15 <= 11
+      > [zipline creator] bounce
+566: [zipline creator] collides with the background
+   & global value #15 = 13
+      > [zipline creator] bounce
+567: [zipline creator] leaves the play area
+      > [zipline creator] bounce
+568: [zipline creator] is outside the play area
+      > [zipline creator] set position (655, 348)
+569: every 1 s
+   & [zipline creator] speed > 0
+      > [zipline creator] add to value #0 1
+570: [zipline creator] value #0 >= 10
+      > [zipline creator] destroy
+571: [Commander1] is overlapping [computer area 6]
+   & player 1: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 6] turn on flag 0
+572: [Commander 2] is overlapping [computer area 6]
+   & player 2: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 6] turn on flag 0
+573: [Commander 3] is overlapping [computer area 6]
+   & player 3: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 6] turn on flag 0
+574: [Commander 4] is overlapping [computer area 6]
+   & player 4: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 6] turn on flag 0
+575: [telepad 2] animation finished 'Stand up' (11)
+      > [telepad 2] restore animation
+576: [telepad 2] animation is playing 'Stand up' (11)
+   & every 0.6 s
+      > create [Troop] at (+0, +0) from [telepad 2]
+      > play sound 'teleport (2)'
+577: [telepad 2] animation is playing 'Stand up' (11)
+   & every 1 s
+   & only once while true
+      > create [player SPAWN shield] at (+0, +0) from [telepad 2]
+578: [alien drop] animation finished 'Stopped' (0)
+   & only once while true
+      > [alien drop] destroy
+      > create [Krate Ground Bug] at (+0, +0) from [alien drop]
+579: every 2 s
+      > [alien shadow] set value #2 random(20)
+580: every 0.1 s
+      > [alien shadow] set value #1 random(30)
+581: [alien shadow] value #2 <= 5
+      > [alien shadow] start
+582: [alien shadow] value #2 >= 15
+      > [alien shadow] stop
+583: [alien shadow] value #2 = 6
+   & every 0.1 s
+      > [Direction Calculator] turn [alien shadow] (+0, +0) from [Commander1]
+584: [alien shadow] value #2 = 7
+   & every 0.1 s
+      > [Direction Calculator] turn [alien shadow] (+0, +0) from [Commander 2]
+585: [alien shadow] value #2 = 8
+   & every 0.1 s
+      > [Direction Calculator] turn [alien shadow] (+0, +0) from [Commander 3]
+586: [alien shadow] value #2 = 9
+   & every 0.1 s
+      > [Direction Calculator] turn [alien shadow] (+0, +0) from [Commander 4]
+587: [alien shadow] value #2 > 10
+   & [alien shadow] value #2 < 12
+   & [Troop] number of objects = 0
+      > [alien shadow] set value #2 random(20)
+588: [alien shadow] value #2 > 10
+   & [alien shadow] value #2 < 12
+   & every 0.05 s
+      > [Direction Calculator] turn [alien shadow] (+0, +0) from [Troop]
+589: [alien shadow] value #1 <= 10
+   & [alien shadow] collides with [Commander1]
+   & not [alien shadow] is overlapping a backdrop
+      > play sound 'A-attack'
+      > [alien shadow] destroy
+      > create [alien drop] at (+0, +0) from [alien shadow]
+590: [alien shadow] value #1 <= 10
+   & [alien shadow] collides with [Commander 2]
+   & not [alien shadow] is overlapping a backdrop
+      > play sound 'A-attack'
+      > [alien shadow] destroy
+      > create [alien drop] at (+0, +0) from [alien shadow]
+591: [alien shadow] value #1 <= 10
+   & [alien shadow] collides with [Commander 3]
+   & not [alien shadow] is overlapping a backdrop
+      > play sound 'A-attack'
+      > [alien shadow] destroy
+      > create [alien drop] at (+0, +0) from [alien shadow]
+592: [alien shadow] value #1 <= 10
+   & [alien shadow] collides with [Commander 4]
+   & not [alien shadow] is overlapping a backdrop
+      > play sound 'A-attack'
+      > [alien shadow] destroy
+      > create [alien drop] at (+0, +0) from [alien shadow]
+593: [alien shadow] value #1 <= 20
+   & [alien shadow] collides with [Troop]
+   & not [alien shadow] is overlapping a backdrop
+      > play sound 'A-attack'
+      > [alien shadow] destroy
+      > create [alien drop] at (+0, +0) from [alien shadow]
+594: [alien shadow] leaves the play area
+      > [alien shadow] bounce
+595: [alien shadow] is outside the play area
+      > [Direction Calculator] turn [alien shadow] (512, 270)
+      > [alien shadow] start
+596: [ground bot] animation is playing 'Appearing' (3)
+   & only once while true
+      > [ground bot] turn on flag 0
+597: [ground bot] collides with [Egg]
+      > [ground bot] bounce
+598: [ground bot] collides with [Troop Carrier]
+      > [ground bot] bounce
+599: [ground bot] collides with [Door 7]
+      > [ground bot] bounce
+600: [ground bot] collides with [Door 6]
+      > [ground bot] bounce
+601: [ground bot] collides with [Door 2]
+      > [ground bot] bounce
+602: [ground bot] collides with [Door 3]
+      > [ground bot] bounce
+603: [ground bot] collides with [Door 5]
+      > [ground bot] bounce
+604: [ground bot] collides with [Door 10]
+      > [ground bot] bounce
+605: [ground bot] collides with [glass 3]
+      > [ground bot] bounce
+606: [ground bot] collides with [glass 4]
+      > [ground bot] bounce
+607: [ground bot] collides with [glass 5]
+      > [ground bot] bounce
+608: [ground bot] collides with [glass 6]
+      > [ground bot] bounce
+609: [ground bot] collides with the background
+      > [ground bot] bounce
+610: [ground bot] leaves the play area
+      > [ground bot] bounce
+611: [ground bot] is outside the play area
+      > [Direction Calculator] turn [ground bot] (640, 480)
+612: every 2 s
+      > [ground bot] set value #2 random(30)
+      > [ground bot] set value #1 random(15)
+613: [ground bot] value #2 < 5
+   & [ground bot] value #2 >= 0
+      > [ground bot] start
+614: [ground bot] value #2 <= 30
+   & [ground bot] value #2 >= 25
+      > [ground bot] stop
+615: [ground bot] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Stand up' (11)
+      > [ground bot] start
+      > [ground bot] set value #1 12
+616: [ground bot] is overlapping [P1A]
+   & [Word Bubble P1] animation is playing 'Crouch down' (10)
+      > [ground bot] stop
+      > [ground bot] set value #1 7
+617: [ground bot] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Stand up' (11)
+      > [ground bot] start
+      > [ground bot] set value #1 12
+618: [ground bot] is overlapping [P2A]
+   & [Word Bubble P 2] animation is playing 'Crouch down' (10)
+      > [ground bot] start
+      > [ground bot] set value #1 12
+619: [ground bot] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Stand upown' (11)
+      > [ground bot] start
+      > [ground bot] set value #1 12
+620: [ground bot] is overlapping [P3A]
+   & [Word Bubble P 3] animation is playing 'Crouch down' (10)
+      > [ground bot] stop
+      > [ground bot] set value #1 7
+621: [ground bot] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Stand up' (11)
+      > [ground bot] start
+      > [ground bot] set value #1 12
+622: [ground bot] is overlapping [P4A]
+   & [Word Bubble P 4] animation is playing 'Crouch down' (10)
+      > [ground bot] stop
+      > [ground bot] set value #1 7
+623: [ground bot] value #1 <= 10
+   & every 0.1 s
+      > [Direction Calculator] turn [ground bot] (+0, +0) from [Krate Ground Bug]
+624: [ground bot] value #1 > 10
+   & [ground bot] value #1 <= 12
+   & every 0.1 s
+      > [Direction Calculator] turn [ground bot] (+0, +0) from [Egg]
+625: [ground bot] value #1 <= 15
+   & [ground bot] value #1 > 12
+   & every 0.1 s
+      > [Direction Calculator] turn [ground bot] (+0, +0) from [OBJECTIVE1]
+626: [ground bot] value #2 <= 15
+   & [ground bot] value #2 > 10
+   & every 0.2 s
+      > create [bullet] at (+0, +0) from [ground bot] (action point)
+      > play sound 'sniper'
+627: [Krate attack] is overlapping [ground bot]
+      > [Krate attack] destroy
+      > play sound 'plasma'
+      > [ground bot] add to value #0 1
+628: [Alien Spit] is overlapping [ground bot]
+      > [Alien Spit] destroy
+      > [ground bot] add to value #0 1
+629: [ground bot] value #0 >= 7
+      > [ground bot] destroy
+630: [ground bot] value #0 >= 7
+   & only once while true
+      > play sound 'BIGexp'
+      > create [Big Explosion] at (+0, +0) from [ground bot]
+631: [Crystal] collides with [Krate attack]
+   & [Crystal] is inside the play area
+      > [Crystal] add to value #0 1
+      > [Crystal] set animation 'Bouncing' (5)
+      > play sound 'ching_echo'
+632: [Crystal] collides with [Alien Spit]
+   & [Crystal] is inside the play area
+      > [Crystal] add to value #0 1
+      > [Crystal] set animation 'Bouncing' (5)
+      > play sound 'ching_echo'
+633: [Crystal] animation finished 'Bouncing' (5)
+      > [Crystal] restore animation
+634: [Crystal] value #0 >= 7
+   & only once while true
+      > play sound 'BIGexp'
+      > create [Big Explosion] at (+0, +0) from [Crystal]
+      > [Crystal] destroy
+635: [tracktor beam] is overlapping [Crystal]
+   & every 0.05 s
+      > [Crystal] set y position [Crystal].y - 1
+636: group start group 1 'CLOSED'
+      > do nothing
+    637: [Commander1] collides with [Door 2]
+          > [Commander1] bounce
+    638: [Commander 2] collides with [Door 2]
+          > [Commander 2] bounce
+    639: [Commander 3] collides with [Door 2]
+          > [Commander 3] bounce
+    640: [Commander 4] collides with [Door 2]
+          > [Commander 4] bounce
+    641: [Tank] collides with [Door 2]
+          > [Tank] bounce
+    642: [Advanced Krate Bug] collides with [Door 2]
+          > [Advanced Krate Bug] bounce
+    643: [Troop] collides with [Door 2]
+          > [Troop] bounce
+    644: [Krate Ground Bug] collides with [Door 2]
+          > [Krate Ground Bug] bounce
+    645: [Krate attack] collides with [Door 2]
+          > [Alien Spit] destroy
+          > [Door 2] add to value #0 1
+          > play sound 'metaldoor'
+    646: [Alien Spit] collides with [Door 2]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 2] add to value #0 1
+    647: [bullet] collides with [Door 2]
+          > [bullet] destroy
+    648: [Plasma Ball] collides with [Door 2]
+          > [Plasma Ball] destroy
+    649: [Plasma Spark] collides with [Door 2]
+          > [Plasma Spark] destroy
+    650: [Flame] collides with [Door 2]
+          > [Flame] destroy
+    651: [Door 2] animation is playing 'Crouch down' (10)
+       & [Door 2] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    652: [P1A] is overlapping [Door 2]
+       & player 1: control pressed button 1
+          > [Door 2] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    653: [P2A] is overlapping [Door 2]
+       & player 2: control pressed button 1
+          > [Door 2] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    654: [P3A] is overlapping [Door 2]
+       & player 3: control pressed button 1
+          > [Door 2] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    655: [P4A] is overlapping [Door 2]
+       & player 4: control pressed button 1
+          > [Door 2] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+657: group start group 0 'OPEN' (starts off)
+      > do nothing
+    658: [Door 2] animation is playing 'Stand up' (11)
+       & [Door 2] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    659: [P1A] is overlapping [Door 2]
+       & player 1: control pressed button 1
+          > [Door 2] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    660: [P2A] is overlapping [Door 2]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 2] set animation 'Stand upown' (11)
+    661: [P3A] is overlapping [Door 2]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 2] set animation 'Stand upown' (11)
+    662: [P4A] is overlapping [Door 2]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 2] set animation 'Stand upown' (11)
+664: [Door 2] value #0 >= 5
+      > play sound 'exp'
+      > [Door 2] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 2]
+      > create [Grenade Explosion] at (+18, +0) from [Door 2]
+      > create [Grenade Explosion] at (+15, +0) from [Door 2]
+      > create [Grenade Explosion] at (+17, +0) from [Door 2]
+665: group start group 0 'CLOSED'
+      > do nothing
+    666: [Commander1] collides with [glass 3]
+          > [Commander1] bounce
+    667: [Commander 2] collides with [glass 3]
+          > [Commander 2] bounce
+    668: [Commander 3] collides with [glass 3]
+          > [Commander 3] bounce
+    669: [Commander 4] collides with [glass 3]
+          > [Commander 4] bounce
+    670: [Tank] collides with [glass 3]
+          > [Tank] bounce
+    671: [Advanced Krate Bug] collides with [glass 3]
+          > [Advanced Krate Bug] bounce
+    672: [Troop] collides with [glass 3]
+          > [Troop] bounce
+    673: [Krate Ground Bug] collides with [glass 3]
+          > [Krate Ground Bug] bounce
+    674: [Krate attack] collides with [glass 3]
+          > [Alien Spit] destroy
+          > [glass 3] add to value #0 1
+    675: [Alien Spit] collides with [glass 3]
+          > [Alien Spit] destroy
+          > [glass 3] add to value #0 1
+    676: [glass 3] value #0 >= 5
+       & only once while true
+          > play sound 'SHATTER'
+          > create [dust] at (+0, +0) from [glass 3]
+          > create [dust] at (-1, +31) from [glass 3]
+          > create [dust] at (+0, +58) from [glass 3]
+          > [glass 3] destroy
+    677: [bullet] collides with [glass 3]
+          > [bullet] destroy
+    678: [Flame] collides with [glass 3]
+          > [Flame] destroy
+    679: [Plasma Ball] collides with [glass 3]
+          > [Plasma Ball] destroy
+    680: [Plasma Spark] collides with [glass 3]
+          > [Plasma Spark] destroy
+682: group start group 1 'CLOSED'
+      > do nothing
+    683: [Commander1] collides with [Door 3]
+          > [Commander1] bounce
+    684: [Commander 2] collides with [Door 3]
+          > [Commander 2] bounce
+    685: [Commander 3] collides with [Door 3]
+          > [Commander 3] bounce
+    686: [Commander 4] collides with [Door 3]
+          > [Commander 4] bounce
+    687: [Tank] collides with [Door 3]
+          > [Tank] bounce
+    688: [Advanced Krate Bug] collides with [Door 3]
+          > [Advanced Krate Bug] bounce
+    689: [Troop] collides with [Door 3]
+          > [Troop] bounce
+    690: [Krate Ground Bug] collides with [Door 3]
+          > [Krate Ground Bug] bounce
+    691: [Krate attack] collides with [Door 3]
+          > [Alien Spit] destroy
+          > [Door 3] add to value #0 1
+          > play sound 'metaldoor'
+    692: [Alien Spit] collides with [Door 3]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 3] add to value #0 1
+    693: [bullet] collides with [Door 3]
+          > [bullet] destroy
+    694: [Plasma Ball] collides with [Door 3]
+          > [Plasma Ball] destroy
+    695: [Plasma Spark] collides with [Door 3]
+          > [Plasma Spark] destroy
+    696: [Flame] collides with [Door 3]
+          > [Flame] destroy
+    697: [Door 3] animation is playing 'Crouch down' (10)
+       & [Door 3] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    698: [P1A] is overlapping [Door 3]
+       & player 1: control pressed button 1
+          > [Door 3] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    699: [P2A] is overlapping [Door 3]
+       & player 2: control pressed button 1
+          > [Door 3] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    700: [P3A] is overlapping [Door 3]
+       & player 3: control pressed button 1
+          > [Door 3] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    701: [P4A] is overlapping [Door 3]
+       & player 4: control pressed button 1
+          > [Door 3] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+703: group start group 0 'OPEN' (starts off)
+      > do nothing
+    704: [Door 3] animation is playing 'Stand up' (11)
+       & [Door 3] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    705: [P1A] is overlapping [Door 3]
+       & player 1: control pressed button 1
+          > [Door 3] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    706: [P2A] is overlapping [Door 3]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 3] set animation 'Stand upown' (11)
+    707: [P3A] is overlapping [Door 3]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 3] set animation 'Stand upown' (11)
+    708: [P4A] is overlapping [Door 3]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 3] set animation 'Stand upown' (11)
+710: [Door 3] value #0 >= 5
+      > play sound 'exp'
+      > [Door 3] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 3]
+      > create [Grenade Explosion] at (+18, +0) from [Door 3]
+      > create [Grenade Explosion] at (+15, +0) from [Door 3]
+      > create [Grenade Explosion] at (+17, +0) from [Door 3]
+711: group start group 1 'CLOSED'
+      > do nothing
+    712: [Commander1] collides with [Door 5]
+          > [Commander1] bounce
+    713: [Commander 2] collides with [Door 5]
+          > [Commander 2] bounce
+    714: [Commander 3] collides with [Door 5]
+          > [Commander 3] bounce
+    715: [Commander 4] collides with [Door 5]
+          > [Commander 4] bounce
+    716: [Tank] collides with [Door 5]
+          > [Tank] bounce
+    717: [Advanced Krate Bug] collides with [Door 5]
+          > [Advanced Krate Bug] bounce
+    718: [Troop] collides with [Door 5]
+          > [Troop] bounce
+    719: [Krate Ground Bug] collides with [Door 5]
+          > [Krate Ground Bug] bounce
+    720: [Krate attack] collides with [Door 5]
+          > [Alien Spit] destroy
+          > [Door 5] add to value #0 1
+          > play sound 'metaldoor'
+    721: [Alien Spit] collides with [Door 5]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 5] add to value #0 1
+    722: [bullet] collides with [Door 5]
+          > [bullet] destroy
+    723: [Plasma Ball] collides with [Door 5]
+          > [Plasma Ball] destroy
+    724: [Plasma Spark] collides with [Door 5]
+          > [Plasma Spark] destroy
+    725: [Flame] collides with [Door 5]
+          > [Flame] destroy
+    726: [Door 5] animation is playing 'Crouch down' (10)
+       & [Door 5] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    727: [P1A] is overlapping [Door 5]
+       & player 1: control pressed button 1
+          > [Door 5] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    728: [P2A] is overlapping [Door 5]
+       & player 2: control pressed button 1
+          > [Door 5] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    729: [P3A] is overlapping [Door 5]
+       & player 3: control pressed button 1
+          > [Door 5] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    730: [P4A] is overlapping [Door 5]
+       & player 4: control pressed button 1
+          > [Door 5] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+732: group start group 0 'OPEN' (starts off)
+      > do nothing
+    733: [Door 5] animation is playing 'Stand up' (11)
+       & [Door 5] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    734: [P1A] is overlapping [Door 5]
+       & player 1: control pressed button 1
+          > [Door 5] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    735: [P2A] is overlapping [Door 5]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 5] set animation 'Stand upown' (11)
+    736: [P3A] is overlapping [Door 5]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 5] set animation 'Stand upown' (11)
+    737: [P4A] is overlapping [Door 5]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 5] set animation 'Stand upown' (11)
+739: [Door 5] value #0 >= 5
+      > play sound 'exp'
+      > [Door 5] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 5]
+      > create [Grenade Explosion] at (+18, +0) from [Door 5]
+      > create [Grenade Explosion] at (+15, +0) from [Door 5]
+      > create [Grenade Explosion] at (+17, +0) from [Door 5]
+740: [Breakable wall] collides with [Commander1]
+      > [Commander1] bounce
+741: [Breakable wall] collides with [Troop]
+      > [Troop] bounce
+742: [Breakable wall] collides with [Commander 2]
+      > [Commander 2] bounce
+743: [Breakable wall] collides with [Commander 3]
+      > [Commander 3] bounce
+744: [Breakable wall] collides with [Commander 4]
+      > [Commander 4] bounce
+745: [Breakable wall] collides with [Krate Ground Bug]
+      > [Krate Ground Bug] bounce
+746: [Breakable wall] collides with [Advanced Krate Bug]
+      > [Advanced Krate Bug] bounce
+747: [Breakable wall] collides with [bullet]
+      > [bullet] destroy
+748: [Breakable wall] collides with [Flame]
+      > [Flame] destroy
+749: [Breakable wall] collides with [Grenade Explosion]
+      > [Grenade Explosion] destroy
+750: [Breakable wall] collides with [Plasma Ball]
+      > [Plasma Ball] destroy
+751: [Breakable wall] collides with [Plasma Spark]
+      > [Plasma Spark] destroy
+752: [Breakable wall] collides with [Alien Spit]
+      > [Alien Spit] destroy
+      > [Breakable wall] add to value #0 1
+753: [Breakable wall] collides with [Krate attack]
+      > [Breakable wall] add to value #0 1
+      > [Krate attack] destroy
+      > play sound 'metaldoor'
+      > create [Smoke] at (+0, +0) from [Krate attack]
+754: [Breakable wall] collides with [Tank]
+      > [Tank] bounce
+755: [Breakable wall] collides with [ground bot]
+      > [ground bot] bounce
+756: [Breakable wall] value #0 >= 5
+   & only once while true
+      > play sound 'SHATTER'
+      > create [dust] at (+0, +0) from [Breakable wall]
+      > create [dust] at (-1, +31) from [Breakable wall]
+      > create [dust] at (+0, +58) from [Breakable wall]
+      > [Breakable wall] destroy
+757: group start group 1 'CLOSED'
+      > do nothing
+    758: [Commander1] collides with [Door 6]
+          > [Commander1] bounce
+    759: [Commander 2] collides with [Door 6]
+          > [Commander 2] bounce
+    760: [Commander 3] collides with [Door 6]
+          > [Commander 3] bounce
+    761: [Commander 4] collides with [Door 6]
+          > [Commander 4] bounce
+    762: [Tank] collides with [Door 6]
+          > [Tank] bounce
+    763: [Advanced Krate Bug] collides with [Door 6]
+          > [Advanced Krate Bug] bounce
+    764: [Troop] collides with [Door 6]
+          > [Troop] bounce
+    765: [Krate Ground Bug] collides with [Door 6]
+          > [Krate Ground Bug] bounce
+    766: [Krate attack] collides with [Door 6]
+          > [Alien Spit] destroy
+          > [Door 6] add to value #0 1
+          > play sound 'metaldoor'
+    767: [Alien Spit] collides with [Door 6]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 6] add to value #0 1
+    768: [bullet] collides with [Door 6]
+          > [bullet] destroy
+    769: [Plasma Ball] collides with [Door 6]
+          > [Plasma Ball] destroy
+    770: [Plasma Spark] collides with [Door 6]
+          > [Plasma Spark] destroy
+    771: [Flame] collides with [Door 6]
+          > [Flame] destroy
+    772: [Door 6] animation is playing 'Crouch down' (10)
+       & [Door 6] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    773: [P1A] is overlapping [Door 6]
+       & player 1: control pressed button 1
+          > [Door 6] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    774: [P2A] is overlapping [Door 6]
+       & player 2: control pressed button 1
+          > [Door 6] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    775: [P3A] is overlapping [Door 6]
+       & player 3: control pressed button 1
+          > [Door 6] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    776: [P4A] is overlapping [Door 6]
+       & player 4: control pressed button 1
+          > [Door 6] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+778: group start group 0 'OPEN' (starts off)
+      > do nothing
+    779: [Door 6] animation is playing 'Stand up' (11)
+       & [Door 6] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    780: [P1A] is overlapping [Door 6]
+       & player 1: control pressed button 1
+          > [Door 6] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    781: [P2A] is overlapping [Door 6]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 6] set animation 'Stand upown' (11)
+    782: [P3A] is overlapping [Door 6]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 6] set animation 'Stand upown' (11)
+    783: [P4A] is overlapping [Door 6]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 6] set animation 'Stand upown' (11)
+785: [Door 6] value #0 >= 5
+      > play sound 'exp'
+      > [Door 6] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 6]
+      > create [Grenade Explosion] at (+18, +0) from [Door 6]
+      > create [Grenade Explosion] at (+15, +0) from [Door 6]
+      > create [Grenade Explosion] at (+17, +0) from [Door 6]
+786: group start group 1 'CLOSED'
+      > do nothing
+    787: [Commander1] collides with [Door 7]
+          > [Commander1] bounce
+    788: [Commander 2] collides with [Door 7]
+          > [Commander 2] bounce
+    789: [Commander 3] collides with [Door 7]
+          > [Commander 3] bounce
+    790: [Commander 4] collides with [Door 7]
+          > [Commander 4] bounce
+    791: [Tank] collides with [Door 7]
+          > [Tank] bounce
+    792: [Advanced Krate Bug] collides with [Door 7]
+          > [Advanced Krate Bug] bounce
+    793: [Troop] collides with [Door 7]
+          > [Troop] bounce
+    794: [Krate Ground Bug] collides with [Door 7]
+          > [Krate Ground Bug] bounce
+    795: [Krate attack] collides with [Door 7]
+          > [Alien Spit] destroy
+          > [Door 7] add to value #0 1
+          > play sound 'metaldoor'
+    796: [Alien Spit] collides with [Door 7]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 7] add to value #0 1
+    797: [bullet] collides with [Door 7]
+          > [bullet] destroy
+    798: [Plasma Ball] collides with [Door 7]
+          > [Plasma Ball] destroy
+    799: [Plasma Spark] collides with [Door 7]
+          > [Plasma Spark] destroy
+    800: [Flame] collides with [Door 7]
+          > [Flame] destroy
+    801: [Door 7] animation is playing 'Crouch down' (10)
+       & [Door 7] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    802: [P1A] is overlapping [Door 7]
+       & player 1: control pressed button 1
+          > [Door 7] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    803: [P2A] is overlapping [Door 7]
+       & player 2: control pressed button 1
+          > [Door 7] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    804: [P3A] is overlapping [Door 7]
+       & player 3: control pressed button 1
+          > [Door 7] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    805: [P4A] is overlapping [Door 7]
+       & player 4: control pressed button 1
+          > [Door 7] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+807: group start group 0 'OPEN' (starts off)
+      > do nothing
+    808: [Door 7] animation is playing 'Stand up' (11)
+       & [Door 7] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    809: [P1A] is overlapping [Door 7]
+       & player 1: control pressed button 1
+          > [Door 7] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    810: [P2A] is overlapping [Door 7]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 7] set animation 'Stand upown' (11)
+    811: [P3A] is overlapping [Door 7]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 7] set animation 'Stand upown' (11)
+    812: [P4A] is overlapping [Door 7]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 7] set animation 'Stand upown' (11)
+814: [Door 7] value #0 >= 5
+      > play sound 'exp'
+      > [Door 7] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 7]
+      > create [Grenade Explosion] at (+18, +0) from [Door 7]
+      > create [Grenade Explosion] at (+15, +0) from [Door 7]
+      > create [Grenade Explosion] at (+17, +0) from [Door 7]
+815: group start group 1 'CLOSED'
+      > do nothing
+    816: [Commander1] collides with [Door 10]
+          > [Commander1] bounce
+    817: [Commander 2] collides with [Door 10]
+          > [Commander 2] bounce
+    818: [Commander 3] collides with [Door 10]
+          > [Commander 3] bounce
+    819: [Commander 4] collides with [Door 10]
+          > [Commander 4] bounce
+    820: [Tank] collides with [Door 10]
+          > [Tank] bounce
+    821: [Advanced Krate Bug] collides with [Door 10]
+          > [Advanced Krate Bug] bounce
+    822: [Troop] collides with [Door 10]
+          > [Troop] bounce
+    823: [Krate Ground Bug] collides with [Door 10]
+          > [Krate Ground Bug] bounce
+    824: [Krate attack] collides with [Door 10]
+          > [Alien Spit] destroy
+          > [Door 10] add to value #0 1
+          > play sound 'metaldoor'
+    825: [Alien Spit] collides with [Door 10]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 10] add to value #0 1
+    826: [bullet] collides with [Door 10]
+          > [bullet] destroy
+    827: [Plasma Ball] collides with [Door 10]
+          > [Plasma Ball] destroy
+    828: [Plasma Spark] collides with [Door 10]
+          > [Plasma Spark] destroy
+    829: [Flame] collides with [Door 10]
+          > [Flame] destroy
+    830: [Door 10] animation is playing 'Crouch down' (10)
+       & [Door 10] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    831: [P1A] is overlapping [Door 10]
+       & player 1: control pressed button 1
+          > [Door 10] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    832: [P2A] is overlapping [Door 10]
+       & player 2: control pressed button 1
+          > [Door 10] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    833: [P3A] is overlapping [Door 10]
+       & player 3: control pressed button 1
+          > [Door 10] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    834: [P4A] is overlapping [Door 10]
+       & player 4: control pressed button 1
+          > [Door 10] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+836: group start group 0 'OPEN' (starts off)
+      > do nothing
+    837: [Door 10] animation is playing 'Stand up' (11)
+       & [Door 10] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    838: [P1A] is overlapping [Door 10]
+       & player 1: control pressed button 1
+          > [Door 10] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    839: [P2A] is overlapping [Door 10]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 10] set animation 'Stand upown' (11)
+    840: [P3A] is overlapping [Door 10]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 10] set animation 'Stand upown' (11)
+    841: [P4A] is overlapping [Door 10]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 10] set animation 'Stand upown' (11)
+843: [Door 10] value #0 >= 5
+      > play sound 'exp'
+      > [Door 10] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 10]
+      > create [Grenade Explosion] at (+18, +0) from [Door 10]
+      > create [Grenade Explosion] at (+15, +0) from [Door 10]
+      > create [Grenade Explosion] at (+17, +0) from [Door 10]
+844: group start group 1 'CLOSED'
+      > do nothing
+    845: [Commander1] collides with [Door 12]
+          > [Commander1] bounce
+    846: [Commander 2] collides with [Door 12]
+          > [Commander 2] bounce
+    847: [Commander 3] collides with [Door 12]
+          > [Commander 3] bounce
+    848: [Commander 4] collides with [Door 12]
+          > [Commander 4] bounce
+    849: [Tank] collides with [Door 12]
+          > [Tank] bounce
+    850: [Advanced Krate Bug] collides with [Door 12]
+          > [Advanced Krate Bug] bounce
+    851: [Troop] collides with [Door 12]
+          > [Troop] bounce
+    852: [Krate Ground Bug] collides with [Door 12]
+          > [Krate Ground Bug] bounce
+    853: [Krate attack] collides with [Door 12]
+          > [Alien Spit] destroy
+          > [Door 12] add to value #0 1
+          > play sound 'metaldoor'
+    854: [Alien Spit] collides with [Door 12]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 12] add to value #0 1
+    855: [bullet] collides with [Door 12]
+          > [bullet] destroy
+    856: [Plasma Ball] collides with [Door 12]
+          > [Plasma Ball] destroy
+    857: [Plasma Spark] collides with [Door 12]
+          > [Plasma Spark] destroy
+    858: [Flame] collides with [Door 12]
+          > [Flame] destroy
+    859: [Door 12] animation is playing 'Crouch down' (10)
+       & [Door 12] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    860: [P1A] is overlapping [Door 12]
+       & player 1: control pressed button 1
+          > [Door 12] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    861: [P2A] is overlapping [Door 12]
+       & player 2: control pressed button 1
+          > [Door 12] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    862: [P3A] is overlapping [Door 12]
+       & player 3: control pressed button 1
+          > [Door 12] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    863: [P4A] is overlapping [Door 12]
+       & player 4: control pressed button 1
+          > [Door 12] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+865: group start group 0 'OPEN' (starts off)
+      > do nothing
+    866: [Door 12] animation is playing 'Stand up' (11)
+       & [Door 12] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    867: [P1A] is overlapping [Door 12]
+       & player 1: control pressed button 1
+          > [Door 12] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    868: [P2A] is overlapping [Door 12]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 12] set animation 'Stand upown' (11)
+    869: [P3A] is overlapping [Door 12]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 12] set animation 'Stand upown' (11)
+    870: [P4A] is overlapping [Door 12]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 12] set animation 'Stand upown' (11)
+872: [Door 12] value #0 >= 5
+      > play sound 'exp'
+      > [Door 12] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 12]
+      > create [Grenade Explosion] at (+18, +0) from [Door 12]
+      > create [Grenade Explosion] at (+15, +0) from [Door 12]
+      > create [Grenade Explosion] at (+17, +0) from [Door 12]
+873: group start group 1 'CLOSED'
+      > do nothing
+    874: [Commander1] collides with [Door 13]
+          > [Commander1] bounce
+    875: [Commander 2] collides with [Door 13]
+          > [Commander 2] bounce
+    876: [Commander 3] collides with [Door 13]
+          > [Commander 3] bounce
+    877: [Commander 4] collides with [Door 13]
+          > [Commander 4] bounce
+    878: [Tank] collides with [Door 13]
+          > [Tank] bounce
+    879: [Advanced Krate Bug] collides with [Door 13]
+          > [Advanced Krate Bug] bounce
+    880: [Troop] collides with [Door 13]
+          > [Troop] bounce
+    881: [Krate Ground Bug] collides with [Door 13]
+          > [Krate Ground Bug] bounce
+    882: [Krate attack] collides with [Door 13]
+          > [Alien Spit] destroy
+          > [Door 13] add to value #0 1
+          > play sound 'metaldoor'
+    883: [Alien Spit] collides with [Door 13]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 13] add to value #0 1
+    884: [bullet] collides with [Door 13]
+          > [bullet] destroy
+    885: [Plasma Ball] collides with [Door 13]
+          > [Plasma Ball] destroy
+    886: [Plasma Spark] collides with [Door 13]
+          > [Plasma Spark] destroy
+    887: [Flame] collides with [Door 13]
+          > [Flame] destroy
+    888: [Door 13] animation is playing 'Crouch down' (10)
+       & [Door 13] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    889: [P1A] is overlapping [Door 13]
+       & player 1: control pressed button 1
+          > [Door 13] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    890: [P2A] is overlapping [Door 13]
+       & player 2: control pressed button 1
+          > [Door 13] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    891: [P3A] is overlapping [Door 13]
+       & player 3: control pressed button 1
+          > [Door 13] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    892: [P4A] is overlapping [Door 13]
+       & player 4: control pressed button 1
+          > [Door 13] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+894: group start group 0 'OPEN' (starts off)
+      > do nothing
+    895: [Door 13] animation is playing 'Stand up' (11)
+       & [Door 13] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    896: [P1A] is overlapping [Door 13]
+       & player 1: control pressed button 1
+          > [Door 13] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    897: [P2A] is overlapping [Door 13]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 13] set animation 'Stand upown' (11)
+    898: [P3A] is overlapping [Door 13]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 13] set animation 'Stand upown' (11)
+    899: [P4A] is overlapping [Door 13]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 13] set animation 'Stand upown' (11)
+901: [Door 13] value #0 >= 5
+      > play sound 'exp'
+      > [Door 13] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 13]
+      > create [Grenade Explosion] at (+18, +0) from [Door 13]
+      > create [Grenade Explosion] at (+15, +0) from [Door 13]
+      > create [Grenade Explosion] at (+17, +0) from [Door 13]
+902: [allarm] animation is playing 'Stand up' (11)
+   & every 1 s
+      > play sound 'allarm'
+903: [allarm] animation finished 'Stand up' (11)
+      > [allarm] restore animation
+904: group start group 1 'CLOSED'
+      > do nothing
+    905: [Commander1] collides with [Door 11]
+          > [Commander1] bounce
+    906: [Commander 2] collides with [Door 11]
+          > [Commander 2] bounce
+    907: [Commander 3] collides with [Door 11]
+          > [Commander 3] bounce
+    908: [Commander 4] collides with [Door 11]
+          > [Commander 4] bounce
+    909: [Tank] collides with [Door 11]
+          > [Tank] bounce
+    910: [Advanced Krate Bug] collides with [Door 11]
+          > [Advanced Krate Bug] bounce
+    911: [Troop] collides with [Door 11]
+          > [Troop] bounce
+    912: [Krate Ground Bug] collides with [Door 11]
+          > [Krate Ground Bug] bounce
+    913: [Krate attack] collides with [Door 11]
+          > [Alien Spit] destroy
+          > [Door 11] add to value #0 1
+          > play sound 'metaldoor'
+    914: [Alien Spit] collides with [Door 11]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 11] add to value #0 1
+    915: [bullet] collides with [Door 11]
+          > [bullet] destroy
+    916: [Plasma Ball] collides with [Door 11]
+          > [Plasma Ball] destroy
+    917: [Plasma Spark] collides with [Door 11]
+          > [Plasma Spark] destroy
+    918: [Flame] collides with [Door 11]
+          > [Flame] destroy
+    919: [Door 11] animation is playing 'Crouch down' (10)
+       & [Door 11] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    920: [P1A] is overlapping [Door 11]
+       & player 1: control pressed button 1
+          > [Door 11] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    921: [P2A] is overlapping [Door 11]
+       & player 2: control pressed button 1
+          > [Door 11] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    922: [P3A] is overlapping [Door 11]
+       & player 3: control pressed button 1
+          > [Door 11] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    923: [P4A] is overlapping [Door 11]
+       & player 4: control pressed button 1
+          > [Door 11] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+925: group start group 0 'OPEN' (starts off)
+      > do nothing
+    926: [Door 11] animation is playing 'Stand up' (11)
+       & [Door 11] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    927: [P1A] is overlapping [Door 11]
+       & player 1: control pressed button 1
+          > [Door 11] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    928: [P2A] is overlapping [Door 11]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 11] set animation 'Stand upown' (11)
+    929: [P3A] is overlapping [Door 11]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 11] set animation 'Stand upown' (11)
+    930: [P4A] is overlapping [Door 11]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 11] set animation 'Stand upown' (11)
+932: [Door 11] value #0 >= 5
+      > play sound 'exp'
+      > [Door 11] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 11]
+      > create [Grenade Explosion] at (+18, +0) from [Door 11]
+      > create [Grenade Explosion] at (+15, +0) from [Door 11]
+      > create [Grenade Explosion] at (+17, +0) from [Door 11]
+933: [Commander1] is overlapping [computer area 7]
+   & player 1: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 7] turn on flag 0
+934: [Commander 2] is overlapping [computer area 7]
+   & player 2: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 7] turn on flag 0
+935: [Commander 3] is overlapping [computer area 7]
+   & player 3: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 7] turn on flag 0
+936: [Commander 4] is overlapping [computer area 7]
+   & player 4: control pressed button 1
+      > play sound 'BLEEP!'
+      > [computer area 7] turn on flag 0
+937: [tracktor beam] animation finished 'Stopped' (0)
+      > [tracktor beam] destroy
+      > [Crystal] set position (131, -66)
+938: [tracktor beam] animation is playing 'Stopped' (0)
+   & every 0.4 s
+      > play sound 'lowdrone'
+939: group start group 0 'CLOSED'
+      > do nothing
+    940: [Commander1] collides with [glass 4]
+          > [Commander1] bounce
+    941: [Commander 2] collides with [glass 4]
+          > [Commander 2] bounce
+    942: [Commander 3] collides with [glass 4]
+          > [Commander 3] bounce
+    943: [Commander 4] collides with [glass 4]
+          > [Commander 4] bounce
+    944: [Tank] collides with [glass 4]
+          > [Tank] bounce
+    945: [Advanced Krate Bug] collides with [glass 4]
+          > [Advanced Krate Bug] bounce
+    946: [Troop] collides with [glass 4]
+          > [Troop] bounce
+    947: [Krate Ground Bug] collides with [glass 4]
+          > [Krate Ground Bug] bounce
+    948: [Krate attack] collides with [glass 4]
+          > [Alien Spit] destroy
+          > [glass 4] add to value #0 1
+    949: [Alien Spit] collides with [glass 4]
+          > [Alien Spit] destroy
+          > [glass 4] add to value #0 1
+    950: [glass 4] value #0 >= 5
+       & only once while true
+          > play sound 'SHATTER'
+          > create [dust] at (+0, +0) from [glass 4]
+          > create [dust] at (-1, +31) from [glass 4]
+          > create [dust] at (+0, +58) from [glass 4]
+          > [glass 4] destroy
+    951: [bullet] collides with [glass 4]
+          > [bullet] destroy
+    952: [Flame] collides with [glass 4]
+          > [Flame] destroy
+    953: [Plasma Ball] collides with [glass 4]
+          > [Plasma Ball] destroy
+    954: [Plasma Spark] collides with [glass 4]
+          > [Plasma Spark] destroy
+956: group start group 0 'CLOSED'
+      > do nothing
+    957: [Commander1] collides with [glass 5]
+          > [Commander1] bounce
+    958: [Commander 2] collides with [glass 5]
+          > [Commander 2] bounce
+    959: [Commander 3] collides with [glass 5]
+          > [Commander 3] bounce
+    960: [Commander 4] collides with [glass 5]
+          > [Commander 4] bounce
+    961: [Tank] collides with [glass 5]
+          > [Tank] bounce
+    962: [Advanced Krate Bug] collides with [glass 5]
+          > [Advanced Krate Bug] bounce
+    963: [Troop] collides with [glass 5]
+          > [Troop] bounce
+    964: [Krate Ground Bug] collides with [glass 5]
+          > [Krate Ground Bug] bounce
+    965: [Krate attack] collides with [glass 5]
+          > [Alien Spit] destroy
+          > [glass 5] add to value #0 1
+    966: [Alien Spit] collides with [glass 5]
+          > [Alien Spit] destroy
+          > [glass 5] add to value #0 1
+    967: [glass 5] value #0 >= 5
+       & only once while true
+          > play sound 'SHATTER'
+          > create [dust] at (+0, +0) from [glass 5]
+          > create [dust] at (-1, +31) from [glass 5]
+          > create [dust] at (+0, +58) from [glass 5]
+          > [glass 5] destroy
+    968: [bullet] collides with [glass 5]
+          > [bullet] destroy
+    969: [Flame] collides with [glass 5]
+          > [Flame] destroy
+    970: [Plasma Ball] collides with [glass 5]
+          > [Plasma Ball] destroy
+    971: [Plasma Spark] collides with [glass 5]
+          > [Plasma Spark] destroy
+973: group start group 0 'CLOSED'
+      > do nothing
+    974: [Commander1] collides with [glass 6]
+          > [Commander1] bounce
+    975: [Commander 2] collides with [glass 6]
+          > [Commander 2] bounce
+    976: [Commander 3] collides with [glass 6]
+          > [Commander 3] bounce
+    977: [Commander 4] collides with [glass 6]
+          > [Commander 4] bounce
+    978: [Tank] collides with [glass 6]
+          > [Tank] bounce
+    979: [Advanced Krate Bug] collides with [glass 6]
+          > [Advanced Krate Bug] bounce
+    980: [Troop] collides with [glass 6]
+          > [Troop] bounce
+    981: [Krate Ground Bug] collides with [glass 6]
+          > [Krate Ground Bug] bounce
+    982: [Krate attack] collides with [glass 6]
+          > [Alien Spit] destroy
+          > [glass 6] add to value #0 1
+    983: [Alien Spit] collides with [glass 6]
+          > [Alien Spit] destroy
+          > [glass 6] add to value #0 1
+    984: [glass 6] value #0 >= 5
+       & only once while true
+          > play sound 'SHATTER'
+          > create [dust] at (+0, +0) from [glass 6]
+          > create [dust] at (-1, +31) from [glass 6]
+          > create [dust] at (+0, +58) from [glass 6]
+          > [glass 6] destroy
+    985: [bullet] collides with [glass 6]
+          > [bullet] destroy
+    986: [Flame] collides with [glass 6]
+          > [Flame] destroy
+    987: [Plasma Ball] collides with [glass 6]
+          > [Plasma Ball] destroy
+    988: [Plasma Spark] collides with [glass 6]
+          > [Plasma Spark] destroy
+990: start of frame
+      > [time] reset clock
+      > [time] start clock
+991: every 0.02 s
+      > [aliens maxer] set counter [Krate Ground Bug].count + [Advanced Krate Bug].count
+992: [Word Bubble P 4] animation finished 'Bouncing' (5)
+      > [Word Bubble P 4] destroy
+993: [Word Bubble P 4] animation finished 'Stand up' (11)
+      > [Word Bubble P 4] destroy
+994: [Word Bubble P 4] animation finished 'Crouch down' (10)
+      > [Word Bubble P 4] destroy
+995: [Word Bubble P 4] animation finished 'Climbing' (9)
+      > [Word Bubble P 4] destroy
+996: [Word Bubble P 4] number of objects > 0
+      > [Word Bubble P 4] set position (+10, -15) from [Commander 4]
+997: start of frame
+      > [Word Bubble P 4] destroy
+998: [Commander 4] none left
+      > [Word Bubble P 4] destroy
+999: group start group 1 'CLOSED'
+      > do nothing
+    1000: [Commander1] collides with [Door 15]
+          > [Commander1] bounce
+    1001: [Commander 2] collides with [Door 15]
+          > [Commander 2] bounce
+    1002: [Commander 3] collides with [Door 15]
+          > [Commander 3] bounce
+    1003: [Commander 4] collides with [Door 15]
+          > [Commander 4] bounce
+    1004: [Tank] collides with [Door 15]
+          > [Tank] bounce
+    1005: [Advanced Krate Bug] collides with [Door 15]
+          > [Advanced Krate Bug] bounce
+    1006: [Troop] collides with [Door 15]
+          > [Troop] bounce
+    1007: [Krate Ground Bug] collides with [Door 15]
+          > [Krate Ground Bug] bounce
+    1008: [Krate attack] collides with [Door 15]
+          > [Alien Spit] destroy
+          > [Door 15] add to value #0 1
+          > play sound 'metaldoor'
+    1009: [Alien Spit] collides with [Door 15]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 15] add to value #0 1
+    1010: [bullet] collides with [Door 15]
+          > [bullet] destroy
+    1011: [Plasma Ball] collides with [Door 15]
+          > [Plasma Ball] destroy
+    1012: [Plasma Spark] collides with [Door 15]
+          > [Plasma Spark] destroy
+    1013: [Flame] collides with [Door 15]
+          > [Flame] destroy
+    1014: [Door 15] animation is playing 'Crouch down' (10)
+       & [Door 15] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    1015: [P1A] is overlapping [Door 15]
+       & player 1: control pressed button 1
+          > [Door 15] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    1016: [P2A] is overlapping [Door 15]
+       & player 2: control pressed button 1
+          > [Door 15] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    1017: [P3A] is overlapping [Door 15]
+       & player 3: control pressed button 1
+          > [Door 15] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    1018: [P4A] is overlapping [Door 15]
+       & player 4: control pressed button 1
+          > [Door 15] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+1020: group start group 0 'OPEN' (starts off)
+      > do nothing
+    1021: [Door 15] animation is playing 'Stand up' (11)
+       & [Door 15] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    1022: [P1A] is overlapping [Door 15]
+       & player 1: control pressed button 1
+          > [Door 15] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    1023: [P2A] is overlapping [Door 15]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 15] set animation 'Stand upown' (11)
+    1024: [P3A] is overlapping [Door 15]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 15] set animation 'Stand upown' (11)
+    1025: [P4A] is overlapping [Door 15]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 15] set animation 'Stand upown' (11)
+1027: [Door 15] value #0 >= 5
+      > play sound 'exp'
+      > [Door 15] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 15]
+      > create [Grenade Explosion] at (+18, +0) from [Door 15]
+      > create [Grenade Explosion] at (+15, +0) from [Door 15]
+      > create [Grenade Explosion] at (+17, +0) from [Door 15]
+1028: group start group 1 'CLOSED'
+      > do nothing
+    1029: [Commander1] collides with [Door 14]
+          > [Commander1] bounce
+    1030: [Commander 2] collides with [Door 14]
+          > [Commander 2] bounce
+    1031: [Commander 3] collides with [Door 14]
+          > [Commander 3] bounce
+    1032: [Commander 4] collides with [Door 14]
+          > [Commander 4] bounce
+    1033: [Tank] collides with [Door 14]
+          > [Tank] bounce
+    1034: [Advanced Krate Bug] collides with [Door 14]
+          > [Advanced Krate Bug] bounce
+    1035: [Troop] collides with [Door 14]
+          > [Troop] bounce
+    1036: [Krate Ground Bug] collides with [Door 14]
+          > [Krate Ground Bug] bounce
+    1037: [Krate attack] collides with [Door 14]
+          > [Alien Spit] destroy
+          > [Door 14] add to value #0 1
+          > play sound 'metaldoor'
+    1038: [Alien Spit] collides with [Door 14]
+          > [Alien Spit] destroy
+          > play sound 'metalbounce'
+          > [Door 14] add to value #0 1
+    1039: [bullet] collides with [Door 14]
+          > [bullet] destroy
+    1040: [Plasma Ball] collides with [Door 14]
+          > [Plasma Ball] destroy
+    1041: [Plasma Spark] collides with [Door 14]
+          > [Plasma Spark] destroy
+    1042: [Flame] collides with [Door 14]
+          > [Flame] destroy
+    1043: [Door 14] animation is playing 'Crouch down' (10)
+       & [Door 14] animation frame > 1
+          > activate group group 0
+          > deactivate group group 1
+    1044: [P1A] is overlapping [Door 14]
+       & player 1: control pressed button 1
+          > [Door 14] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    1045: [P2A] is overlapping [Door 14]
+       & player 2: control pressed button 1
+          > [Door 14] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    1046: [P3A] is overlapping [Door 14]
+       & player 3: control pressed button 1
+          > [Door 14] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+    1047: [P4A] is overlapping [Door 14]
+       & player 4: control pressed button 1
+          > [Door 14] set animation 'Crouch down' (10)
+          > play sound 'joint3'
+1049: group start group 0 'OPEN' (starts off)
+      > do nothing
+    1050: [Door 14] animation is playing 'Stand up' (11)
+       & [Door 14] animation frame > 1
+          > activate group group 1
+          > deactivate group group 0
+    1051: [P1A] is overlapping [Door 14]
+       & player 1: control pressed button 1
+          > [Door 14] set animation 'Stand upown' (11)
+          > play sound 'joint4'
+    1052: [P2A] is overlapping [Door 14]
+       & player 2: control pressed button 1
+          > play sound 'joint4'
+          > [Door 14] set animation 'Stand upown' (11)
+    1053: [P3A] is overlapping [Door 14]
+       & player 3: control pressed button 1
+          > play sound 'joint4'
+          > [Door 14] set animation 'Stand upown' (11)
+    1054: [P4A] is overlapping [Door 14]
+       & player 4: control pressed button 1
+          > play sound 'joint4'
+          > [Door 14] set animation 'Stand upown' (11)
+1056: [Door 14] value #0 >= 5
+      > play sound 'exp'
+      > [Door 14] destroy
+      > create [Grenade Explosion] at (+15, +0) from [Door 14]
+      > create [Grenade Explosion] at (+18, +0) from [Door 14]
+      > create [Grenade Explosion] at (+15, +0) from [Door 14]
+      > create [Grenade Explosion] at (+17, +0) from [Door 14]

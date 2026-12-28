@@ -1,0 +1,507 @@
+0: start of frame
+      > [back] flash 0.01 s
+      > set global value #14 1
+      > [test it 2] hide
+      > [Player control] set position (57, 581)
+      > [Player control] set value #0 1
+1: [difficulty 2] counter = 1
+      > [DIFFICULTY VALUES] set value #0 2
+      > [DIFFICULTY VALUES] set value #1 20
+      > [DIFFICULTY VALUES] set value #2 22
+      > [DIFFICULTY VALUES] turn on flag 2
+      > [DIFFICULTY VALUES] turn on flag 1
+2: [difficulty 2] counter = 2
+      > [DIFFICULTY VALUES] set value #0 3
+      > [DIFFICULTY VALUES] set value #1 40
+      > [DIFFICULTY VALUES] set value #2 23
+      > [DIFFICULTY VALUES] turn on flag 2
+      > [DIFFICULTY VALUES] turn off flag 1
+3: [difficulty 2] counter = 3
+      > [DIFFICULTY VALUES] set value #0 4
+      > [DIFFICULTY VALUES] set value #1 50
+      > [DIFFICULTY VALUES] set value #2 24
+      > [DIFFICULTY VALUES] turn on flag 1
+      > [DIFFICULTY VALUES] turn off flag 2
+4: [difficulty 2] counter = 4
+      > [DIFFICULTY VALUES] set value #0 5
+      > [DIFFICULTY VALUES] set value #1 65
+      > [DIFFICULTY VALUES] set value #2 25
+      > [DIFFICULTY VALUES] turn off flag 1
+      > [DIFFICULTY VALUES] turn off flag 2
+5: [difficulty 2] counter = 5
+      > [DIFFICULTY VALUES] set value #0 6
+      > [DIFFICULTY VALUES] set value #1 80
+      > [DIFFICULTY VALUES] set value #2 27
+      > [DIFFICULTY VALUES] turn off flag 1
+      > [DIFFICULTY VALUES] turn off flag 2
+6: clicked on  [back]
+      > previous frame
+      > play sound 'joint4'
+7: clicked on  [test it 2]
+   & [test it 2] is visible
+      > play sound 'BA-mutate'
+8: clicked in zone  zone (59, 583)-(86, 597)
+      > play sound 'menu'
+      > [Player control] set position (57, 581)
+      > [Player control] set value #0 1
+9: clicked in zone  zone (58, 613)-(89, 627)
+      > play sound 'menu'
+      > [Player control] set position (57, 611)
+      > [Player control] set value #0 2
+10: clicked in zone  zone (59, 643)-(90, 657)
+      > play sound 'menu'
+      > [Player control] set position (57, 641)
+      > [Player control] set value #0 3
+11: clicked in zone  zone (58, 673)-(89, 687)
+      > play sound 'menu'
+      > [Player control] set position (57, 671)
+      > [Player control] set value #0 4
+12: group start group 0 'text'
+      > do nothing
+    13: clicked in zone  zone (410, 709)-(560, 724)
+          > play sound 'menu1'
+          > [center text] show paragraph 1
+          > [test it 2] hide
+    14: clicked in zone  zone (579, 709)-(729, 724)
+          > play sound 'menu1'
+          > [center text] show paragraph 20
+          > [test it 2] hide
+    15: clicked in zone  zone (921, 193)-(950, 230)
+          > [center text] show paragraph 2
+          > [test it 2] hide
+          > play sound 'menu1'
+    16: clicked in zone  zone (921, 239)-(950, 276)
+          > [center text] show paragraph 3
+          > [test it 2] hide
+          > play sound 'menu1'
+    17: clicked in zone  zone (918, 282)-(957, 310)
+          > [center text] show paragraph 4
+          > [test it 2] hide
+          > play sound 'menu1'
+    18: clicked in zone  zone (917, 314)-(956, 352)
+          > [center text] show paragraph 5
+          > [test it 2] hide
+          > play sound 'menu1'
+    19: clicked in zone  zone (910, 359)-(964, 399)
+          > [center text] show paragraph 6
+          > [test it 2] hide
+          > play sound 'menu1'
+    20: clicked in zone  zone (925, 411)-(949, 440)
+          > [center text] show paragraph 7
+          > [test it 2] show
+          > play sound 'menu1'
+    21: clicked in zone  zone (918, 446)-(960, 477)
+          > [center text] show paragraph 8
+          > [test it 2] hide
+          > play sound 'menu1'
+    22: clicked in zone  zone (989, 194)-(1004, 211)
+          > [center text] show paragraph 9
+          > [test it 2] hide
+          > play sound 'menu1'
+    23: clicked in zone  zone (988, 224)-(1003, 241)
+          > [center text] show paragraph 10
+          > [test it 2] hide
+          > play sound 'menu1'
+    24: clicked in zone  zone (988, 254)-(1003, 271)
+          > [center text] show paragraph 11
+          > [test it 2] hide
+          > play sound 'menu1'
+    25: clicked in zone  zone (989, 281)-(1004, 298)
+          > [center text] show paragraph 12
+          > [test it 2] hide
+          > play sound 'menu1'
+    26: clicked in zone  zone (985, 315)-(1009, 336)
+          > [center text] show paragraph 13
+          > [test it 2] hide
+          > play sound 'menu1'
+    27: clicked in zone  zone (985, 344)-(1009, 365)
+          > [center text] show paragraph 14
+          > [test it 2] hide
+          > play sound 'menu1'
+    28: clicked in zone  zone (984, 374)-(1008, 395)
+          > [center text] show paragraph 15
+          > [test it 2] hide
+          > play sound 'menu1'
+    29: clicked in zone  zone (984, 405)-(1010, 431)
+          > [center text] show paragraph 17
+          > [test it 2] hide
+          > play sound 'menu1'
+    30: clicked in zone  zone (984, 448)-(1009, 508)
+          > [center text] show paragraph 16
+          > [test it 2] hide
+          > play sound 'menu1'
+    31: clicked in zone  zone (928, 486)-(949, 509)
+          > [center text] show paragraph 19
+          > [test it 2] hide
+          > play sound 'menu1'
+33: clicked in zone  zone (213, 582)-(342, 595)
+   & [Player control] value #0 = 1
+      > player 1: set control type 0
+      > player 1: set control key 0 key 0x57
+      > player 1: set control key 1 key 0x53
+      > player 1: set control key 2 key 0x41
+      > player 1: set control key 3 key 0x44
+      > player 1: set control key 4 key 0x56
+      > player 1: set control key 5 key 0x42
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 5] set position (360, 586)
+34: clicked in zone  zone (225, 605)-(344, 618)
+   & [Player control] value #0 = 1
+      > player 1: set control type 0
+      > player 1: set control key 0 key 0x49
+      > player 1: set control key 1 key 0x4b
+      > player 1: set control key 2 key 0x4a
+      > player 1: set control key 3 key 0x4c
+      > player 1: set control key 4 key 0xdb
+      > player 1: set control key 5 key 0xdd
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 5] set position (358, 612)
+35: clicked in zone  zone (120, 628)-(343, 641)
+   & [Player control] value #0 = 1
+      > player 1: set control type 0
+      > player 1: set control key 0 key 0x26
+      > player 1: set control key 1 key 0x28
+      > player 1: set control key 2 key 0x25
+      > player 1: set control key 3 key 0x27
+      > player 1: set control key 4 key 0x6a
+      > player 1: set control key 5 key 0x6d
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 5] set position (358, 633)
+36: clicked in zone  zone (254, 650)-(342, 664)
+   & [Player control] value #0 = 1
+      > player 1: set control type 1
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 5] set position (359, 657)
+37: clicked in zone  zone (255, 673)-(343, 687)
+   & [Player control] value #0 = 1
+      > player 1: set control type 2
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 5] set position (360, 679)
+38: clicked in zone  zone (213, 582)-(342, 595)
+   & [Player control] value #0 = 2
+      > player 2: set control type 0
+      > player 2: set control key 0 key 0x57
+      > player 2: set control key 1 key 0x53
+      > player 2: set control key 2 key 0x41
+      > player 2: set control key 3 key 0x44
+      > player 2: set control key 4 key 0x56
+      > player 2: set control key 5 key 0x42
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 6] set position (360, 586)
+39: clicked in zone  zone (225, 605)-(344, 618)
+   & [Player control] value #0 = 2
+      > player 2: set control type 0
+      > player 2: set control key 0 key 0x49
+      > player 2: set control key 1 key 0x4b
+      > player 2: set control key 2 key 0x4a
+      > player 2: set control key 3 key 0x4c
+      > player 2: set control key 4 key 0xdb
+      > player 2: set control key 5 key 0xdd
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 6] set position (358, 612)
+40: clicked in zone  zone (120, 628)-(343, 641)
+   & [Player control] value #0 = 2
+      > player 2: set control type 0
+      > player 2: set control key 0 key 0x26
+      > player 2: set control key 1 key 0x28
+      > player 2: set control key 2 key 0x25
+      > player 2: set control key 3 key 0x27
+      > player 2: set control key 4 key 0x6a
+      > player 2: set control key 5 key 0x6d
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 6] set position (358, 633)
+41: clicked in zone  zone (254, 650)-(342, 664)
+   & [Player control] value #0 = 2
+      > player 2: set control type 1
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 6] set position (359, 657)
+42: clicked in zone  zone (255, 673)-(343, 687)
+   & [Player control] value #0 = 2
+      > player 2: set control type 2
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 6] set position (360, 679)
+43: clicked in zone  zone (213, 582)-(342, 595)
+   & [Player control] value #0 = 3
+      > player 3: set control type 0
+      > player 3: set control key 0 key 0x57
+      > player 3: set control key 1 key 0x53
+      > player 3: set control key 2 key 0x41
+      > player 3: set control key 3 key 0x44
+      > player 3: set control key 4 key 0x56
+      > player 3: set control key 5 key 0x42
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 4] set position (360, 586)
+44: clicked in zone  zone (225, 605)-(344, 618)
+   & [Player control] value #0 = 3
+      > player 3: set control type 0
+      > player 3: set control key 0 key 0x49
+      > player 3: set control key 1 key 0x4b
+      > player 3: set control key 2 key 0x4a
+      > player 3: set control key 3 key 0x4c
+      > player 3: set control key 4 key 0xdb
+      > player 3: set control key 5 key 0xdd
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 4] set position (358, 612)
+45: clicked in zone  zone (120, 628)-(343, 641)
+   & [Player control] value #0 = 3
+      > player 3: set control type 0
+      > player 3: set control key 0 key 0x26
+      > player 3: set control key 1 key 0x28
+      > player 3: set control key 2 key 0x25
+      > player 3: set control key 3 key 0x27
+      > player 3: set control key 4 key 0x6a
+      > player 3: set control key 5 key 0x6d
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 4] set position (358, 633)
+46: clicked in zone  zone (254, 650)-(342, 664)
+   & [Player control] value #0 = 3
+      > player 3: set control type 1
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 4] set position (359, 657)
+47: clicked in zone  zone (255, 673)-(343, 687)
+   & [Player control] value #0 = 3
+      > player 3: set control type 2
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 4] set position (360, 679)
+48: clicked in zone  zone (213, 582)-(342, 595)
+   & [Player control] value #0 = 4
+      > player 4: set control type 0
+      > player 4: set control key 0 key 0x57
+      > player 4: set control key 1 key 0x53
+      > player 4: set control key 2 key 0x41
+      > player 4: set control key 3 key 0x44
+      > player 4: set control key 4 key 0x56
+      > player 4: set control key 5 key 0x42
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 7] set position (360, 586)
+49: clicked in zone  zone (225, 605)-(344, 618)
+   & [Player control] value #0 = 4
+      > player 4: set control type 0
+      > player 4: set control key 0 key 0x49
+      > player 4: set control key 1 key 0x4b
+      > player 4: set control key 2 key 0x4a
+      > player 4: set control key 3 key 0x4c
+      > player 4: set control key 4 key 0xdb
+      > player 4: set control key 5 key 0xdd
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 7] set position (358, 612)
+50: clicked in zone  zone (120, 628)-(343, 641)
+   & [Player control] value #0 = 4
+      > player 4: set control type 0
+      > player 4: set control key 0 key 0x26
+      > player 4: set control key 1 key 0x28
+      > player 4: set control key 2 key 0x25
+      > player 4: set control key 3 key 0x27
+      > player 4: set control key 4 key 0x6a
+      > player 4: set control key 5 key 0x6d
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 7] set position (358, 633)
+51: clicked in zone  zone (254, 650)-(342, 664)
+   & [Player control] value #0 = 4
+      > player 4: set control type 1
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 7] set position (359, 657)
+52: clicked in zone  zone (255, 673)-(343, 687)
+   & [Player control] value #0 = 4
+      > player 4: set control type 2
+      > play sound 'menu3'
+      > [input highlight] set animation 'Stand up' (11)
+      > [P 7] set position (360, 679)
+53: always
+      > set global value #0 [# o' players].counter value
+54: group start group 1 'SAVE/LOAD'
+      > do nothing
+    55: mouse is in zone zone (94, 482)-(298, 501)
+          > [settings] set position (94, 482)
+    56: mouse is in zone zone (94, 506)-(298, 525)
+          > [settings] set position (94, 506)
+    57: clicked in zone  zone (94, 482)-(298, 501)
+       & [settings] value #0 = 0
+          > [settings] set value #0 50
+          > play sound 'sniper'
+          > [settings] hide
+    58: clicked in zone  zone (94, 506)-(298, 525)
+       & [settings] value #2 = 0
+          > [settings] set value #2 50
+          > play sound 'sniper'
+          > [settings] hide
+    59: [settings] value #0 > 0
+       & every 0.04 s
+          > [settings] subtract from value #0 1
+    60: [settings] value #2 > 0
+       & every 0.04 s
+          > [settings] subtract from value #2 1
+    61: [settings] value #0 = 49
+       & only once while true
+          > [Ini] use file '2099'
+          > [Ini] use section 'settings'
+          > [Ini] use key 'difficulty'
+    62: [settings] value #0 = 48
+       & only once while true
+          > [Ini] write value [difficulty].counter value
+    63: [settings] value #0 = 48
+       & only once while true
+          > [Ini] use key 'craze'
+    64: [settings] value #0 = 47
+       & only once while true
+          > [Ini] write value [craze o' meter].counter value
+    65: [settings] value #0 = 46
+       & only once while true
+          > [Ini] use key 'players'
+    66: [settings] value #0 = 45
+       & only once while true
+          > [Ini] write value [# o' players].counter value
+    67: [settings] value #2 = 49
+       & only once while true
+          > [Ini] use file '2099'
+          > [Ini] use section 'settings'
+          > [Ini] use key 'difficulty'
+    68: [settings] value #2 = 48
+       & only once while true
+          > [difficulty] set counter [Ini].counter value
+    69: [settings] value #2 = 48
+       & only once while true
+          > [Ini] use key 'craze'
+    70: [settings] value #2 = 47
+       & only once while true
+          > [craze o' meter] set counter [Ini].counter value
+    71: [settings] value #2 = 46
+       & only once while true
+          > [Ini] use key 'players'
+    72: [settings] value #2 = 45
+       & only once while true
+          > [# o' players] set counter [Ini].counter value
+    73: [settings] value #0 = 30
+          > [settings] set value #0 0
+          > [settings] show
+    74: [settings] value #2 = 30
+          > [settings] set value #2 0
+          > [settings] show
+76: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+77: always
+      > [MAX CHARACTER LIMIT] set counter [craze o' meter].counter value
+78: always
+      > [difficulty 2] set counter [difficulty].counter value
+79: mouse is in zone zone (216, 582)-(343, 596)
+      > [input highlight] set position (342, 582)
+80: mouse is in zone zone (215, 604)-(342, 618)
+      > [input highlight] set position (342, 605)
+81: mouse is in zone zone (120, 627)-(342, 642)
+      > [input highlight] set position (342, 627)
+82: mouse is in zone zone (253, 650)-(342, 663)
+      > [input highlight] set position (342, 650)
+83: mouse is in zone zone (253, 674)-(342, 687)
+      > [input highlight] set position (342, 673)
+84: [input highlight] animation finished 'Stand up' (11)
+      > [input highlight] restore animation
+85: [bullet] animation finished 'Walking' (1)
+      > [bullet] destroy
+86: [bullet] collides with the background
+      > [bullet] destroy
+87: [bullet] is outside the play area
+      > [bullet] destroy
+88: clicked on  [diff down]
+      > play sound 'menu_down'
+      > [difficulty] subtract from counter 1
+89: mouse button held key 0x1
+   & mouse is over [diff down]
+      > [diff down] add to value #0 1
+90: not mouse button held key 0x1
+      > [diff down] set value #0 0
+91: mouse button held key 0x1
+   & mouse is over [diff down]
+   & [diff down] value #0 >= 20
+   & [difficulty] counter > 1
+      > play sound 'menu_down'
+      > [difficulty] subtract from counter 1
+92: clicked on  [diff up]
+      > [difficulty] add to counter 1
+      > play sound 'menu_up'
+93: mouse button held key 0x1
+   & mouse is over [diff up]
+      > [diff up] add to value #0 1
+94: not mouse button held key 0x1
+      > [diff up] set value #0 0
+95: mouse button held key 0x1
+   & mouse is over [diff up]
+   & [diff up] value #0 >= 20
+   & [difficulty] counter < 5
+      > [difficulty] add to counter 1
+      > play sound 'menu_up'
+96: clicked on  [craze down]
+      > play sound 'menu_down'
+      > [craze o' meter] subtract from counter 1
+97: mouse button held key 0x1
+   & mouse is over [craze down]
+      > [craze down] add to value #0 1
+98: not mouse button held key 0x1
+      > [craze down] set value #0 0
+99: mouse button held key 0x1
+   & mouse is over [craze down]
+   & [craze down] value #0 >= 20
+   & [craze o' meter] counter > 2
+      > play sound 'menu_down'
+      > [craze o' meter] subtract from counter 1
+100: clicked on  [craze up]
+      > [craze o' meter] add to counter 1
+      > play sound 'menu_up'
+101: mouse button held key 0x1
+   & mouse is over [craze up]
+      > [craze up] add to value #0 1
+102: not mouse button held key 0x1
+      > [craze up] set value #0 0
+103: mouse button held key 0x1
+   & mouse is over [craze up]
+   & [craze up] value #0 >= 20
+   & [craze o' meter] counter < 100
+      > [craze o' meter] add to counter 1
+      > play sound 'menu_up'
+104: clicked on  [players down]
+      > [# o' players] subtract from counter 1
+      > play sound 'menu_down'
+105: mouse button held key 0x1
+   & mouse is over [players down]
+      > [players down] add to value #0 1
+106: not mouse button held key 0x1
+      > [players down] set value #0 0
+107: mouse button held key 0x1
+   & mouse is over [players down]
+   & [players down] value #0 >= 20
+   & [# o' players] counter > 1
+      > [# o' players] subtract from counter 1
+      > play sound 'menu_down'
+108: clicked on  [players up]
+      > play sound 'menu_up'
+      > [# o' players] add to counter 1
+109: mouse button held key 0x1
+   & mouse is over [players up]
+      > [players up] add to value #0 1
+110: not mouse button held key 0x1
+      > [players up] set value #0 0
+111: mouse button held key 0x1
+   & mouse is over [players up]
+   & [players up] value #0 >= 20
+   & [# o' players] counter < 4
+      > [# o' players] add to counter 1
+      > play sound 'menu_up'

@@ -1,0 +1,12 @@
+{
+  "name": "DS games",
+  "size": [1024, 768],
+  "background": [0, 0, 0],
+  "music": null,
+  "backdrops": [],
+  "objects": [
+    {"object": "DIFFICULTY VALUES", "x": 332, "y": -59},
+    {"object": "MAX CHARACTER LIMIT", "x": 614, "y": -80},
+    {"object": "Active (2)", "x": 297, "y": 181}
+  ]
+}

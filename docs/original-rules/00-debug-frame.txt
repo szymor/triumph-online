@@ -1,0 +1,10 @@
+0: every 0.01 s
+      > [Counter] add to counter 1
+1: [Counter] counter >= 10
+      > next frame
+2: [Active] animation finished 'Stopped' (0)
+   & [Counter] counter < 10
+      > end application
+3: player 4: control pressed up
+   & run once
+      > player 4: restore controls

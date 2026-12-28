@@ -1,0 +1,16 @@
+{
+  "name": "new",
+  "size": [1024, 768],
+  "background": [0, 0, 0],
+  "music": "thewait-3",
+  "backdrops": [
+    {"x": 0, "y": 0, "image": 261}
+  ],
+  "objects": [
+    {"object": "String (3)", "x": 120, "y": 165},
+    {"object": "String 2", "x": 370, "y": 60},
+    {"object": "String 3", "x": 419, "y": 630},
+    {"object": "String 4", "x": 413, "y": 750},
+    {"object": "Krate Ground Bug 2", "x": 510, "y": 588}
+  ]
+}

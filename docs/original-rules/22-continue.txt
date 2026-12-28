@@ -1,0 +1,47 @@
+0: start of frame
+      > show mouse pointer
+1: clicked in zone  zone (477, 390)-(551, 423)
+   & [TOTAL MERITS] counter >= 100
+      > [TOTAL MERITS] subtract from counter 100
+      > subtract from global value #12 100
+2: clicked in zone  zone (477, 390)-(551, 423)
+   & [TOTAL MERITS] counter >= 100
+      > play sound 'joint3'
+      > player 3: set score 0
+      > player 2: set score 0
+      > player 1: set score 0
+      > jump to frame global value 15
+      > hide mouse pointer
+3: clicked in zone  zone (477, 390)-(551, 423)
+   & [TOTAL MERITS] counter < 100
+      > player 3: set score 0
+      > player 2: set score 0
+      > player 1: set score 0
+      > hide mouse pointer
+      > play sound 'joint4'
+      > [String] show paragraph 2
+      > [Active] set value #0 5
+4: clicked in zone  zone (485, 459)-(539, 492)
+      > play sound 'joint4'
+      > player 1: set score 0
+      > player 2: set score 0
+      > player 3: set score 0
+      > jump to frame 'Title'
+      > hide mouse pointer
+5: [Active] value #0 > 0
+   & every 1 s
+      > [Active] subtract from value #0 1
+6: [Active] value #0 = 1
+      > jump to frame 'Title'
+7: every 0.05 s
+      > [TOTAL MERITS] set counter global value 12
+8: global value #15 < 24
+   & start of frame
+      > [TOTAL MERITS] show
+9: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+10: start of frame
+      > [TOTAL MERITS] set counter score of player 4 + global value 12
+11: start of frame
+      > [LAST LEVEL] set counter global value 15

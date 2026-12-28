@@ -1,0 +1,128 @@
+0: start of frame
+   & global value #14 = 0
+      > loop music 'ncar-mix' 0
+1: start of frame
+      > show mouse pointer
+      > set global value #11 0
+2: [START] speed = 0
+   & clicked on  [START]
+      > play sound 'joint3'
+      > set global value #14 0
+      > jump to frame 'new'
+      > set global value #3 0
+3: [options] speed = 0
+   & clicked on  [options]
+      > jump to frame 'Options'
+      > play sound 'joint3'
+4: [DARKSUNGAMES] speed = 0
+   & clicked on  [DARKSUNGAMES]
+      > play sound 'joint3'
+5: [EXIT] speed = 0
+   & clicked on  [EXIT]
+      > play sound 'joint3'
+      > end application
+6: group start group 0 'DEBUG' (starts off)
+      > do nothing
+    7: key pressed key 0x32
+          > jump to frame 'Desert Rocks'
+    8: key pressed key 0x33
+          > jump to frame 'Flash back'
+    9: key pressed key 0x34
+          > jump to frame 'Retake Base'
+    10: key pressed key 0x35
+          > jump to frame 'Hold Base'
+    11: key pressed key 0x36
+          > jump to frame 'Hanger'
+    12: key pressed key 0x37
+          > jump to frame 'Inside 1st level'
+    13: key pressed key 0x38
+          > jump to frame 'Caves'
+    14: key pressed key 0x39
+          > jump to frame 'Crystal Chamber'
+    15: key pressed key 0x45
+          > jump to frame 'End01'
+17: player 1: control pressed up
+   & [secret] counter = 0
+      > [secret] add to counter 2
+18: player 1: control pressed up
+   & [secret] counter = 2
+      > [secret] add to counter 3
+19: player 1: control pressed down
+   & [secret] counter = 5
+      > [secret] add to counter 2
+20: player 1: control pressed down
+   & [secret] counter = 7
+      > [secret] add to counter 1
+21: player 1: control pressed left
+   & [secret] counter = 8
+      > [secret] add to counter 2
+22: player 1: control pressed right
+   & [secret] counter = 10
+      > [secret] add to counter 3
+23: player 1: control pressed left
+   & [secret] counter = 13
+      > [secret] add to counter 1
+24: player 1: control pressed right
+   & [secret] counter = 14
+      > [secret] add to counter 4
+25: player 1: control pressed button 1
+      > [secret] set counter [secret].counter value * 2
+26: player 1: control pressed button 2
+   & [secret] counter = 36
+      > set global value #2 1
+      > play sound 'jonnyblazin (2)'
+      > [secret] set counter 0
+27: [secret] counter = 0
+   & key pressed key 0x41
+      > [secret] add to counter 100
+28: [secret] counter = 100
+   & key pressed key 0x4f
+      > [secret] add to counter 50
+29: [secret] counter = 150
+   & key pressed key 0x4d
+      > [secret] add to counter 25
+30: key pressed key 0x42
+      > [secret] set counter [secret].counter value * 2
+31: [secret] counter = 350
+   & key pressed key 0x32
+      > play sound 'mark_awyeah'
+      > set global value #3 1
+      > [secret] set counter 0
+32: global value #3 = 1
+   & clicked in zone  zone (234, 737)-(262, 770)
+      > jump to frame 'new'
+33: global value #3 = 1
+   & clicked in zone  zone (295, 737)-(327, 769)
+      > jump to frame 'briefing'
+34: global value #3 = 1
+   & clicked in zone  zone (359, 738)-(389, 770)
+      > jump to frame 'briefing'
+35: global value #3 = 1
+   & clicked in zone  zone (427, 737)-(453, 769)
+      > jump to frame 'briefing'
+36: global value #3 = 1
+   & clicked in zone  zone (496, 737)-(520, 769)
+      > jump to frame 'briefing'
+37: global value #3 = 1
+   & clicked in zone  zone (560, 738)-(584, 770)
+      > jump to frame 'briefing'
+38: global value #3 = 1
+   & clicked in zone  zone (625, 738)-(650, 771)
+      > jump to frame 'briefing'
+39: global value #3 = 1
+   & clicked in zone  zone (691, 737)-(716, 770)
+      > jump to frame 'briefing'
+40: global value #3 = 1
+   & clicked in zone  zone (759, 736)-(782, 769)
+      > jump to frame 'briefing'
+41: global value #3 = 1
+      > [Active] show
+42: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+43: every 0.1 s
+   & key held key 0xbb
+      > [MAX CHARACTER LIMIT] add to counter 1
+44: every 0.1 s
+   & key held key 0xbd
+      > [MAX CHARACTER LIMIT] subtract from counter 1

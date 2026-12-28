@@ -1,0 +1,49 @@
+0: start of frame
+      > player 4: set score (score of player 3 * 4) - (score of player 2 + score of player 1)
+      > [TOTAL MERITS] set counter score of player 4 + global value 12
+      > loop music 'Firehawk' 0
+      > set global value #14 0
+1: timer equals 3 s
+      > [String 2] show
+2: timer equals 15 s
+      > [String 2] show paragraph 2
+3: timer equals 26 s
+      > [String 2] show paragraph 3
+4: timer equals 34 s
+      > [String 2] show paragraph 4
+5: timer equals 36 s
+      > [String 3] show
+      > [Score] show
+      > play sound 'sniper'
+6: timer equals 36.5 s
+      > [String 5] show
+      > [Score 2] show
+      > play sound 'sniper'
+7: timer equals 37 s
+      > [String 6] show
+      > [Score 3] show
+      > play sound 'sniper'
+8: timer equals 37.5 s
+      > [String 7] show
+      > [Score 4] show
+      > play sound 'sniper'
+9: timer equals 38 s
+      > [String 8] show
+      > [TOTAL MERITS] show
+      > play sound 'exp'
+      > [String 4] show
+10: any key pressed
+   & timer is after 38 s
+      > jump to frame 'Title'
+11: global value #2 = 1
+      > [String 4] show paragraph 2
+12: global value #3 = 1
+      > [String 4] show paragraph 2
+13: global value #15 < 24
+   & start of frame
+      > [TOTAL MERITS] show
+14: player 4: control pressed up
+   & run once
+      > player 4: restore controls
+15: start of frame
+      > [TOTAL MERITS] set counter score of player 4 + global value 12

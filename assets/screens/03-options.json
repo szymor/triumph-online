@@ -1,0 +1,41 @@
+{
+  "name": "Options",
+  "size": [1024, 768],
+  "background": [0, 0, 0],
+  "music": null,
+  "backdrops": [
+    {"x": 0, "y": 0, "image": 984},
+    {"x": 910, "y": 196, "image": 720},
+    {"x": 395, "y": 174, "image": 715, "blend": "or", "solid": "shape"}
+  ],
+  "objects": [
+    {"object": "center text", "x": 420, "y": 195},
+    {"object": "main game", "x": 413, "y": 709},
+    {"object": "main game 2", "x": 923, "y": 533},
+    {"object": "main game 3", "x": 585, "y": 709},
+    {"object": "DIFFICULTY VALUES", "x": 511, "y": -36},
+    {"object": "MAX CHARACTER LIMIT (2)", "x": 208, "y": 353},
+    {"object": "difficulty 2", "x": 351, "y": 273},
+    {"object": "back", "x": 130, "y": 718},
+    {"object": "test it 2", "x": 417, "y": 252},
+    {"object": "Player control", "x": 56, "y": 580},
+    {"object": "input highlight", "x": 343, "y": 582},
+    {"object": "bullet", "x": 305, "y": -38},
+    {"object": "P 5", "x": -71, "y": 468},
+    {"object": "P 6", "x": -58, "y": 485},
+    {"object": "P 7", "x": -26, "y": 492},
+    {"object": "P 4", "x": -65, "y": 505},
+    {"object": "diff down", "x": 60, "y": 285},
+    {"object": "diff up", "x": 339, "y": 285},
+    {"object": "difficulty", "x": 78, "y": 285},
+    {"object": "craze down", "x": 59, "y": 356},
+    {"object": "craze up", "x": 339, "y": 356},
+    {"object": "craze o' meter", "x": 78, "y": 356},
+    {"object": "players down", "x": 59, "y": 440},
+    {"object": "# o' players", "x": 78, "y": 440},
+    {"object": "players up", "x": 339, "y": 440},
+    {"object": "settings", "x": 94, "y": 482},
+    {"object": "Mixer", "x": 416, "y": -38},
+    {"object": "Ini", "x": 653, "y": -50}
+  ]
+}
