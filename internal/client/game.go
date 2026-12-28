@@ -34,6 +34,7 @@ const (
 	briefed
 	arranged // the setup of a skirmish
 	reported // and its results
+	opening  // the level, before the game begins
 	playing
 	paused
 	failed
@@ -59,6 +60,7 @@ type Game struct {
 	best     int            // the record before the last game
 
 	screen screen
+	opened opened
 	menu   menu
 	back   func() // leaves the options
 	page   int    // of the instructions
@@ -146,21 +148,52 @@ func (g *Game) begin() {
 	g.start(sim.Config{Players: 1, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap})
 }
 
-// start begins a game on the loaded level.
-func (g *Game) start(c sim.Config) {
-	c.Seed = rand.Uint64()
-	g.enter(session.NewLocal(g.rules, g.level, c))
+// How long the original takes to close a briefing and to open a level, from and to the middle.
+const (
+	closingTicks = 340 * sim.TicksPerSecond / 1000
+	openingTicks = 4060 * sim.TicksPerSecond / 1000
+)
+
+// opened is how far a level has opened.
+type opened struct {
+	from  screen       // what closes before
+	next  session.Game // nil once the level is seen
+	ticks int
 }
 
-// enter shows a game that runs on the loaded level.
+// start opens the loaded level and then begins a game on it.
+func (g *Game) start(c sim.Config) {
+	c.Seed = rand.Uint64()
+	g.opened = opened{from: g.screen, next: session.NewLocal(g.rules, g.level, c)}
+	g.screen = opening
+}
+
+// open lets the music play alone while the level opens. Everything else waits until it is open.
+func (g *Game) open(skip bool) {
+	g.opened.ticks++
+	if g.opened.next != nil && (skip || g.opened.ticks >= closingTicks) {
+		g.show(g.opened.next)
+		g.opened.next = nil
+		g.sound.playMusic(g.level.Music, true)
+	}
+	if skip || g.opened.ticks >= closingTicks+openingTicks {
+		g.screen = playing
+	}
+}
+
+// enter shows a game that already runs on the loaded level.
 func (g *Game) enter(game session.Game) {
+	g.show(game)
+	g.screen = playing
+	g.sound.playMusic(g.level.Music, true)
+}
+
+func (g *Game) show(game session.Game) {
 	g.game = game
 	g.phase = sim.Playing
 	if g.net == nil {
 		g.chat = newChat()
 	}
-	g.screen = playing
-	g.sound.playMusic(g.level.Music, true)
 }
 
 func (g *Game) Update() error {
@@ -209,6 +242,8 @@ func (g *Game) Update() error {
 		} else if anyKey() {
 			g.begin()
 		}
+	case opening:
+		g.open(escape || confirmed())
 	case playing:
 		g.play()
 	case paused:

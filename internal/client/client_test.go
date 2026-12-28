@@ -1,6 +1,7 @@
 package client
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -66,12 +67,33 @@ func (g *Game) choose(t *testing.T, label string) {
 func (g *Game) finish(t *testing.T) {
 	t.Helper()
 	g.begin()
+	g.open(true)
 	for range 30 * 60 * sim.TicksPerSecond {
 		if g.step(sim.Input{}); g.screen != playing {
 			return
 		}
 	}
 	t.Fatal("the mission never ended")
+}
+
+// TestLevelOpensBeforeTheGame checks that nothing moves until the level is open, as in the original.
+func TestLevelOpensBeforeTheGame(t *testing.T) {
+	g := newTestGame(t, storage.Memory{})
+	g.newCampaign()
+	g.begin()
+	ticks := 0
+	for ; g.screen == opening && ticks < 1000; ticks++ {
+		if g.game != nil && g.game.Frame().Tick != 0 {
+			t.Fatal("the game runs while the level opens")
+		}
+		if music := g.sound.tune == g.level.Music; music != (ticks >= closingTicks) {
+			t.Fatalf("tick %d: the music is %q", ticks, g.sound.tune)
+		}
+		g.open(false)
+	}
+	if s := float64(ticks) / sim.TicksPerSecond; g.screen != playing || math.Abs(s-4.4) > 0.05 {
+		t.Errorf("screen %d after %.2f s", g.screen, s)
+	}
 }
 
 func TestCampaignFromStartToEnd(t *testing.T) {
@@ -211,6 +233,7 @@ func TestSkirmishFromSetupToResults(t *testing.T) {
 		t.Helper()
 		g.change(t, "Mode", mode)
 		g.choose(t, "Start")
+		g.open(true)
 		for range 20 * 60 * sim.TicksPerSecond {
 			if g.step(sim.Input{}); g.screen != playing {
 				break

@@ -275,11 +275,14 @@ part in the game.
 | Tractor beam | Opens from its middle in 2 s and closes in 2 s |
 | Mission Complete, Mission Failed | Appear in squares of 8 pixels in 1.01 s and vanish in 2 s (measured) |
 
-The original also opens and closes whole screens from the middle, which takes 4 s at the start of a mission.
+The original also opens and closes whole screens from the middle. A briefing closes in 0.34 s and a level opens in 4.06 s.
+The mission's music starts when the level begins to open, but nothing moves and no other sound is heard until it is open
+(measured in mission 1).
 
 ## Differences in Triumph Online
 
-- **Transitions:** screens change at once. The result of a mission is shown for 10 s including its transition, not 12 s.
+- **Transitions:** only levels open as in the original, and Space, Enter, Esc or a click skips it. Online games and all other
+  screens start at once. The result of a mission is shown for 10 s including its transition, not 12 s.
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
 - **SMAC suit:** it takes every kind of hit for its commander.
