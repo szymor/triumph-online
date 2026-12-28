@@ -14,3 +14,8 @@ var FS embed.FS
 //
 //go:embed sounds
 var Sounds embed.FS
+
+// Help holds the instructions, a page after each line that begins with #.
+//
+//go:embed help.txt
+var Help string

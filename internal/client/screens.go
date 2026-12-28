@@ -14,6 +14,7 @@ import (
 
 	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/campaign"
+	"github.com/szymor/triumph-online/internal/level"
 	"github.com/szymor/triumph-online/internal/sim"
 )
 
@@ -269,32 +270,30 @@ func (g *Game) drawOptions(dst *ebiten.Image) {
 	g.foot(dst, "Up, Down: choose     Left, Right: change     Esc: back")
 }
 
-// The instructions are the original's own, one page for each picture.
+// Most of the instructions are the original's, with corrected language, in assets/help.txt.
 
-const controls = `W A S D or arrow keys: move
+const controls = `W A S D or arrow keys: move.
 V: fire. Hold it to keep firing.
 B: give orders. Then W attack, A normal, S defend, D follow.
-G: throw a grenade
+G: throw a grenade.
 M: aim with the mouse. The left button fires and the right button gives orders.
-Enter: chat     Esc: pause     N: mute     F11: full screen
+Enter: chat. Esc: pause. N: mute. F11: full screen.
 
 Troops near you obey an order until you give another one.
 
 To open and close doors and to use computer terminals, walk up to them and press fire. You must touch a terminal, but a door opens from a distance.
 
-Grenades fly over walls. You can carry 8.`
+Grenades fly over walls. You can carry up to 8.`
 
-var helpPages = []struct {
-	title, object string
-	paragraph     int // of the original's instructions
-}{
-	{"THE GAME", "", 0}, {"STAYING ALIVE", "", 0}, {"CONTROLS", "Commander1", -1}, {"SKIRMISH", "", -2}, {"ONLINE", "", -3},
-	{"TROOPS", "Troop", 2}, {"KRATTE GROUND BUG", "Krate Ground Bug", 3},
-	{"EGG", "Egg", 4}, {"ADVANCED KRATTE", "Advanced Krate Bug", 5}, {"EVOLVER PLANT", "growplant", 6},
-	{"CANNON", "cannon", 7}, {"AUTO GUN", "Auto Gun", 8}, {"PLASMA GUN", "Plasma Gun", 9}, {"FLAME GUN", "Flame Gun", 10},
-	{"GRENADE", "1 Grenade", 11}, {"REINFORCEMENTS", "Ground Reinforcements", 12},
-	{"AIR STRIKE AND INFILTRATION", "Airial Reinforcements", 13}, {"GROUND SUPPORT", "Ground Support", 14},
-	{"BLITZ!", "BLITZ!", 16}, {"EXPLOSIVES", "Large explosive drum", 15}, {"COMPUTER TERMINAL", "computer area 2", 18},
+// helpPages have an object for the picture, and a text unless it is in the file.
+var helpPages = []struct{ title, object, text string }{
+	{"THE GAME", "", ""}, {"STAYING ALIVE", "", ""}, {"CONTROLS", "Commander1", controls}, {"SKIRMISH", "", skirmishHelp},
+	{"ONLINE", "", onlineHelp}, {"TROOPS", "Troop", ""}, {"KRATTE GROUND BUG", "Krate Ground Bug", ""}, {"EGG", "Egg", ""},
+	{"ADVANCED KRATTE", "Advanced Krate Bug", ""}, {"EVOLVER PLANT", "growplant", ""}, {"CANNON", "cannon", ""},
+	{"AUTO GUN", "Auto Gun", ""}, {"PLASMA GUN", "Plasma Gun", ""}, {"FLAME GUN", "Flame Gun", ""},
+	{"GRENADE", "1 Grenade", ""}, {"REINFORCEMENTS", "Ground Reinforcements", ""},
+	{"AIR STRIKE AND INFILTRATION", "Airial Reinforcements", ""}, {"GROUND SUPPORT", "Ground Support", ""},
+	{"BLITZ!", "BLITZ!", ""}, {"EXPLOSIVES", "Large explosive drum", ""}, {"COMPUTER TERMINAL", terminalInHelp, ""},
 }
 
 func (g *Game) help() {
@@ -345,24 +344,12 @@ func (g *Game) updateHelp() {
 
 func (g *Game) helpText(page int) string {
 	p := helpPages[page]
-	switch p.paragraph {
-	case -1:
-		return controls
-	case -2:
-		return skirmishHelp
-	case -3:
-		return onlineHelp
+	if p.text != "" {
+		return p.text
 	}
-	s := g.assets.Objects["center text"].Text[p.paragraph]
-	s, _, _ = strings.Cut(s, "\n\nCLICK HERE") // to hear a sound
-	if p.paragraph == 0 {
-		// The first text is too long for one page.
-		first, second, _ := strings.Cut(s, "\n\nAs a Commander")
-		if s = first; page > 0 {
-			s = "As a Commander" + second
-		}
-	}
-	return s
+	_, after, _ := strings.Cut("\n"+assets.Help, "\n# "+p.title+"\n")
+	s, _, _ := strings.Cut(after, "\n# ")
+	return strings.TrimSpace(s)
 }
 
 // pictureOf returns a page's picture, or nil.
@@ -387,30 +374,46 @@ func (g *Game) pictureOf(page int) *ebiten.Image {
 
 const terminalInHelp = "computer area 2"
 
-// terminalOnWall returns a piece of a level with a computer terminal. The terminal's own picture is only the screen.
+// terminalOnWall returns a square piece of a level with a computer terminal in the middle. The terminal is tiny, and its own
+// picture is mostly empty.
 func (g *Game) terminalOnWall() *ebiten.Image {
-	const name, w, h = "terminal", 104, 70
+	const name, size = "terminal", 25 // fills the frame when each pixel becomes 6 pixels wide
 	if g.scenes[name] != nil {
 		return g.scenes[name]
 	}
+	dst := ebiten.NewImage(size, size)
+	g.scenes[name] = dst
 	l, err := g.assets.Load(assets.FS, "levels/7-inside-1st-level.json")
 	if err != nil {
 		g.fail(err)
-		return ebiten.NewImage(w, h)
+		return dst
 	}
-	dst := ebiten.NewImage(w, h)
 	for _, o := range l.Objects {
 		if o.Object == terminalInHelp {
 			i := g.first(o.Object, "stopped")
-			x, y := o.X-i.HotX+i.Rect.Dx()/2-w/2, o.Y-i.HotY+i.Rect.Dy()/2-h/2
+			seen := g.visible(i)
+			x := o.X - i.HotX + (seen.Min.X+seen.Max.X-size)/2
+			y := o.Y - i.HotY + (seen.Min.Y+seen.Max.Y-size)/2
 			op := &ebiten.DrawImageOptions{}
 			op.GeoM.Translate(float64(-x), float64(-y))
 			dst.DrawImage(ebiten.NewImageFromImage(paint(g.assets, l)), op)
 			g.put(dst, i, float64(o.X-x), float64(o.Y-y), 1)
 		}
 	}
-	g.scenes[name] = dst
 	return dst
+}
+
+// visible returns the part of a picture that is not transparent.
+func (g *Game) visible(i *level.Image) image.Rectangle {
+	var seen image.Rectangle
+	for y := range i.Rect.Dy() {
+		for x := range i.Rect.Dx() {
+			if _, _, _, a := g.assets.Pages[i.Page].At(i.Rect.Min.X+x, i.Rect.Min.Y+y).RGBA(); a > 0 {
+				seen = seen.Union(image.Rect(x, y, x+1, y+1))
+			}
+		}
+	}
+	return seen
 }
 
 // helpColumn returns the width of a page's text.
@@ -445,6 +448,9 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		w, h := float64(i.Bounds().Dx()), float64(i.Bounds().Dy())
 		// Pixels stay sharp when they grow by a whole number.
 		size := max(1, math.Floor(min(4, (helpPicture-6)/w, 130/h)))
+		if helpPages[g.page].object == terminalInHelp {
+			size = helpPicture / w // the wall fills the frame
+		}
 		const left = helpLeft + helpWidth - helpPicture
 		vector.FillRect(dst, left, pageTop, helpPicture, helpPicture, faded(color.RGBA{190, 170, 110, 255}, 0.28), false)
 		corners(dst, left, pageTop, helpPicture, helpPicture, 5, orbit.bottom)

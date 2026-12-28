@@ -28,11 +28,11 @@ const (
 
 const onlineHelp = `Choose Online in the title menu. A server holds rooms for up to four players. Join a public room from the list, or a private one with its code. You can also open your own room and send its code to your friends.
 
-The host chooses the mode, the level and the bots, and starts the game when everyone is ready. The campaign can be played together too: merits belong to the room.
+The host chooses the mode, the level and the bots, and starts the game when everyone is ready. You can play the campaign together too, and its merits belong to the room.
 
 T opens the chat in the lobby and in a room, and Enter does during a game. In Army vs Army, Tab switches between everyone and your own team. To hide what somebody writes, choose them in the room, or write /mute and their name. /unmute shows it again.
 
-If your connection breaks, a bot leads your troops while the game tries to come back for a minute.
+If your connection breaks, a bot leads your troops while the game tries to reconnect for up to a minute.
 
 You can change the server and your name in the options. Anyone can run a server.`
 

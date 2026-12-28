@@ -127,6 +127,7 @@ func TestOnline(t *testing.T) {
 
 	// The menu does not stop the game, and a broken connection comes back.
 	ann.pause()
+	bob.net.tried = time.Now() // so that he stays away long enough to be seen offline
 	bob.net.conn.Close()
 	old := bob.net.game
 	together(t, "Bob is offline", func() bool { return !bob.net.alive() && ann.net.room.Seats[1].Offline }, both...)

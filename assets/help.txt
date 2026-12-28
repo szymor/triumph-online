@@ -1,0 +1,78 @@
+# THE GAME
+TRIUMPH! War 2099 is a game of full-scale army vs. army warfare. But this time it's man vs. alien. TRIUMPH! is different from normal combat games in that your army does most of the grunt work. Instead of taking on the whole enemy army single-handedly, you must concentrate on gathering reinforcements, staying alive and taking on enemies in a more strategic way.
+
+Players 1 to 4 control the four commanders of the army. There are certain things that only commanders can do:
+
+Pick up reinforcements
+Pick up and launch grenades
+Crush evolver plants
+Open and close doors
+Use computer terminals
+Give orders to troops
+
+The object of TRIUMPH! is to use your resources to destroy all enemies and eggs, and to accomplish additional tasks if directed.
+
+# STAYING ALIVE
+As a commander, you can be killed too, like the rest of your army. Once you die, you will come back to life 10 seconds later with your default weapon and all your current grenades, but only if you have at least one troop left on the field. Your survival is linked to the survival of your troops.
+
+Be careful how you direct your troops, always get reinforcements, and try to stay alive until all the enemies are gone!
+
+After each mission, you will receive merits depending on your performance. Each time you fail a mission, you can spend 100 of your merits to continue.
+
+# TROOPS
+These are your troops. They have green headbands and no emblems. They attack, move, use mounted cannons and can also pick up new weapons. The display in the upper left-hand corner of the screen tells you how many troops are left in your army. Your troops aren't highly trained special forces, so they aren't that bright. But you are. With enough of them, and good leadership, you can overcome the enemy.
+
+As the commander, you are also in charge of your troops. You can give orders to troops in your immediate vicinity, and they will obey them until instructed otherwise. The orders are:
+
+Normal: Troops make their own decisions about how often they attack enemies and eggs, when they stop and go, and when they fire. They fire at a normal rate.
+
+Defend: Troops hold their current position. They make their own decisions about how often they attack enemies and eggs. They fire at an accelerated rate.
+
+Attack: Troops are more likely to move and attack enemies, but less likely to stop. They fire at a normal rate.
+
+Follow: Troops follow the commander until told otherwise. They fire at a normal rate.
+
+# KRATTE GROUND BUG
+These are a special race of alien bugs called Kratte Ground Bugs. They seem bent on eating all of your army, and they're in your way. They aren't that bright, but they take several hits and come in large numbers, and their bite and acid spit can take any human down in one shot. They are the enemy.
+
+# EGG
+These are Kratte egg sacs. They hold nutrients and give birth to Kratte Ground Bugs. They take many shots and are the backbone of the bug army.
+
+# ADVANCED KRATTE
+These nasty walking stomachs are Advanced Krattes. They are the final evolved form of the bugs. They take tons of hits, give birth to normal Krattes, and attack like the rest of them. Destroying these things is of the utmost importance. But watch out! Bugs crawl out of their dying bodies.
+
+# EVOLVER PLANT
+This is an evolver plant. When a Kratte eats one of these, it causes a mutation that speeds up its growth cycle, turning it into an Advanced Kratte. Step on these plants at all costs! The enemy must not be allowed to get them!
+
+# CANNON
+This is a mounted one-man plasma cannon. It can only be manned by troops. To man it, use the follow order to escort a troop to the cannon. After several hits the troop may be lost, but the cannon remains ready for another user.
+
+# AUTO GUN
+This is an auto gun power-up. It is your default weapon. It has the longest range and the slowest rate of fire.
+
+# PLASMA GUN
+This is a plasma gun power-up. It has a medium rate of fire and a medium range. The burst splits into sparks on impact. These sparks can harm enemies.
+
+# FLAME GUN
+This is a flame gun power-up. It has a high rate of fire and the shortest range. The flames also spread slightly.
+
+# GRENADE
+This is a grenade. You can carry up to 8 at once. Grenades can be thrown over walls and other terrain, and explode on impact. Explosions will not harm your teammates.
+
+# REINFORCEMENTS
+This is a reinforcement icon. Reinforcements are the backbone of your army. Troop carriers will drop off troops on the battlefield.
+
+# AIR STRIKE AND INFILTRATION
+This is an air strike and infiltration icon. In the open, air support will drop troops from low altitude while strafing the enemy and dropping bombs. Underground, troops will infiltrate the air ducts and drop down on zip lines, tossing grenades.
+
+# GROUND SUPPORT
+This is a ground support icon. One tank will be added to your force.
+
+# BLITZ!
+This is a BLITZ! icon. It calls in two air strikes, two reinforcements and one ground support. It is a rare item.
+
+# EXPLOSIVES
+These are exploding barrels. After several hits they explode. The blast and the fires that it starts take enemies with them.
+
+# COMPUTER TERMINAL
+This is a computer terminal. Terminals unlock doors and have other functions. Many missions require you to use them. Simply walk up to a terminal and press fire.
