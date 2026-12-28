@@ -14,8 +14,8 @@ licence, which applies only to the new code.
 The original credits list the music as coming from "various online sources", so its authors may be other people. If you
 own any of this material and want it credited differently or removed, please open an issue.
 
-The music was rendered with the [FluidR3 GM](https://tracker.debian.org/pkg/fluid-soundfont) SoundFont, copyright
-2000-2002, 2008 Frank Wen, MIT licence.
+The music was rendered from the original MIDI files with the HiDef SoundFont (`HiDef.sf2`), which follows the instrument
+list of the Roland SC-88 Pro. The file names no author and no licence.
 
 ## Libraries
 

@@ -27,7 +27,9 @@ ANIMATIONS = ("stopped", "walking", "running", "appearing", "disappearing", "bou
               "falling", "climbing", "crouch down", "stand up")
 MOVEMENTS = {3: "eight directions", 4: "ball", 5: "path"}
 SOLID = ("shape", "box")
-GAIN = "0.12"  # low enough that the loudest track does not clip
+GAIN = "0.14"  # low enough that the loudest track does not clip
+# Large SoundFonts do not fit in memory, so only the instruments that a track uses are loaded.
+SYNTH = ("-o", "synth.dynamic-sample-loading=1", "-o", "synth.polyphony=1024")
 
 
 def slug(text):
@@ -221,7 +223,7 @@ def export_music(music, out, tmp, soundfont, looped):
         f.write(music.data)
     if soundfont:
         wav = f"{tmp}/{slug(music.name)}.wav"
-        subprocess.run(["fluidsynth", "-ni", "-q", "-g", GAIN, "-r", "44100", "-F", wav, soundfont, source],
+        subprocess.run(["fluidsynth", "-ni", "-q", *SYNTH, "-g", GAIN, "-r", "44100", "-F", wav, soundfont, source],
                        check=True, stdout=subprocess.DEVNULL)
         # FluidSynth lets the last notes fade out after the end. In a loop that would be a pause.
         cut = ["-t", f"{midi.length(music.data):.3f}"] if looped else []
