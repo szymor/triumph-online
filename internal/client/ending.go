@@ -53,6 +53,18 @@ var (
 	showsAt = [...]int{690, 1800, 2600, 3400}
 )
 
+// credits are the original's texts with corrected language, without what is out of date, and with the remake's author.
+// The heading has its own line break, because a line that wraps is stretched to the full width.
+var credits = [len(showsAt)]string{
+	"Congratulations! You've destroyed a major part of the bug army, and reclaimed the Plasma Cannon Energy Crystal. " +
+		"With this, the United Nations Space Defense Squads can begin the counter-offensive on the Brodiaks! " +
+		"We can begin to retake our solar system!",
+	"GRAPHICS, SOUND, CODING,\nCHARACTER/LEVEL/GRAPHIC DESIGN\n\nAnthony Lopes\n\n" +
+		"TRIUMPH ONLINE, THE REMAKE\n\nSzymon Morawski",
+	"MUSIC\n\nVarious online sources.",
+	"©2001 Anthony Lopes\n\nDarksun Games\n\nThanks for Playing!",
+}
+
 // now returns the time since this part began, in hundredths of a second.
 func (e *ending) now() int { return e.ticks * 100 / sim.TicksPerSecond }
 
@@ -208,11 +220,7 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 		}
 	}
 	if page >= 0 {
-		s := g.assets.Objects["String 2 (3)"].Text[page]
-		if page == 1 { // the original's author
-			s += remakeCredit
-		}
-		g.paragraph(dst, s, g.text.body, left, pageTop, width)
+		g.paragraph(dst, credits[page], g.text.body, left, pageTop, width)
 	}
 	if n := (now-3600)/50 + 1; now >= 3600 {
 		rows := append(scored(g.campaign.Last), number{"Total merits", g.campaign.Merits})

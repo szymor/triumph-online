@@ -307,7 +307,8 @@ The mission's music starts when the level begins to open, but nothing moves and 
 - **Arrivals:** troops from a zipline, bugs that arrive during a siege and jumping bugs never land inside a wall, where
   nobody could reach them.
 - **Endings:** difficulties 1 and 2 show the unused "cheeze end", which asks the player to try a harder level. From 3 on, the
-  full ending is shown.
+  full ending is shown. The credits name the remake's author too, and leave out the links to websites that are gone and the
+  announcement of another game.
 - **Craze o' meter:** starts at 50, as the missions' own counter does.
 - **Next try:** the briefing is shown again before a mission is repeated. The original starts it at once.
 - **Commander and walls:** a commander slides along walls. How the original handles this has not been checked, so it is a

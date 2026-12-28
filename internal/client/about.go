@@ -7,9 +7,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
-// remakeCredit follows the original author's name in the ending.
-const remakeCredit = "\n\nTRIUMPH ONLINE, THE REMAKE\n\nSzymon Morawski"
-
 const aboutOriginal = `Triumph! War 2099 is a game from 2001 about full-scale war between man and alien. One to four commanders shared a computer and led an army that did most of the fighting, through nine missions against the Kratte bugs.
 
 Anthony Lopes of Darksun Games made its graphics, sounds, code, characters and levels. The music came from various online sources.`
