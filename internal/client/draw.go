@@ -125,18 +125,10 @@ func (g *Game) first(object, animation string) *level.Image {
 }
 
 func (g *Game) Draw(dst *ebiten.Image) {
-	if g.screen != opening {
+	if g.screen == opening {
+		g.drawIntro(dst)
+	} else {
 		g.draw(dst, g.screen)
-		return
-	}
-	// Only a strip in the middle is seen. Drawing on a part of the picture leaves the rest black.
-	shown, part := opening, float64(g.opened.ticks-closingTicks)/openingTicks
-	if g.opened.next != nil {
-		shown, part = g.opened.from, 1-float64(g.opened.ticks)/closingTicks
-	}
-	if half := int(part * ScreenWidth / 2); half > 0 {
-		strip := image.Rect(ScreenWidth/2-half, 0, ScreenWidth/2+half, ScreenHeight)
-		g.draw(dst.SubImage(strip).(*ebiten.Image), shown)
 	}
 }
 

@@ -96,6 +96,26 @@ func TestLevelOpensBeforeTheGame(t *testing.T) {
 	}
 }
 
+// TestGoals checks that the intro finds the goals of every mission and that they fit on the screen.
+func TestGoals(t *testing.T) {
+	g := newTestGame(t, storage.Memory{})
+	for n := 1; n <= 9; n++ {
+		orders, err := g.briefing(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := goals(orders)
+		if want := strings.Count(orders, ":::::") / 2; len(found) != want || want < 1 || want > 2 {
+			t.Errorf("mission %d: %d goals, want %d", n, len(found), want)
+		}
+		for _, s := range found {
+			if w := text.Advance(s, g.text.normal); w > ScreenWidth-100 {
+				t.Errorf("mission %d: %q is %.0f wide", n, s, w)
+			}
+		}
+	}
+}
+
 // TestFinale checks the slow motion and the length of the finale, and that a key can end it.
 func TestFinale(t *testing.T) {
 	for _, skip := range []bool{false, true} {

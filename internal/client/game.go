@@ -3,7 +3,6 @@ package client
 
 import (
 	"fmt"
-	"math/rand/v2"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -60,7 +59,7 @@ type Game struct {
 	best     int            // the record before the last game
 
 	screen screen
-	opened opened
+	intro  intro
 	menu   menu
 	back   func() // leaves the options
 	page   int    // of the instructions
@@ -148,39 +147,6 @@ func (g *Game) loadMission(n int) error {
 
 func (g *Game) begin() {
 	g.start(sim.Config{Players: 1, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap})
-}
-
-// How long the original takes to close a briefing and to open a level, from and to the middle.
-const (
-	closingTicks = 340 * sim.TicksPerSecond / 1000
-	openingTicks = 4060 * sim.TicksPerSecond / 1000
-)
-
-// opened is how far a level has opened.
-type opened struct {
-	from  screen       // what closes before
-	next  session.Game // nil once the level is seen
-	ticks int
-}
-
-// start opens the loaded level and then begins a game on it.
-func (g *Game) start(c sim.Config) {
-	c.Seed = rand.Uint64()
-	g.opened = opened{from: g.screen, next: session.NewLocal(g.rules, g.level, c)}
-	g.screen = opening
-}
-
-// open lets the music play alone while the level opens. Everything else waits until it is open.
-func (g *Game) open(skip bool) {
-	g.opened.ticks++
-	if g.opened.next != nil && (skip || g.opened.ticks >= closingTicks) {
-		g.show(g.opened.next)
-		g.opened.next = nil
-		g.sound.playMusic(g.level.Music, true)
-	}
-	if skip || g.opened.ticks >= closingTicks+openingTicks {
-		g.screen = playing
-	}
 }
 
 // enter shows a game that already runs on the loaded level.

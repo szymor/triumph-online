@@ -2,14 +2,11 @@ package client
 
 import (
 	"fmt"
-	"image"
 	"image/color"
 	"math"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/colorm"
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 
 	"github.com/szymor/triumph-online/internal/sim"
@@ -42,24 +39,6 @@ type finale struct {
 type number struct {
 	label string
 	value int
-}
-
-// letter is a letter of the title, coloured from top to bottom.
-type letter struct {
-	picture *ebiten.Image
-	width   float64
-}
-
-type look struct {
-	top, bottom       color.RGBA // of the title
-	label             color.RGBA
-	edge              color.RGBA // tints the edges of the picture
-	motes             [3]color.RGBA
-	rise              bool // embers rise, ash falls
-	flash             bool
-	saturation, light float64 // of the battlefield
-	red, blue         float64
-	sound             string
 }
 
 var (
@@ -158,19 +137,6 @@ func (g *Game) between() float64 {
 	return min(1, t)
 }
 
-// part tells how much of the time between two moments has passed.
-func part(t, from, to float64) float64 { return max(0, min(1, (t-from)/(to-from))) }
-
-// ease slows down towards the end.
-func ease(p float64) float64 { return 1 - math.Pow(1-p, 3) }
-
-// chance is a fixed number from 0 to 1 that looks random.
-func chance(n int) float64 {
-	h := uint32(n+1) * 0x9E3779B1
-	h = (h ^ h>>15) * 0x2C1B3C6D
-	return float64(h>>12) / (1 << 20)
-}
-
 // drawFinale draws the battlefield and the result over it.
 func (g *Game) drawFinale(dst *ebiten.Image) {
 	e := &g.finale
@@ -178,59 +144,22 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 	if g.screen == playing {
 		t += min(1.0/sim.TicksPerSecond, time.Since(g.updated).Seconds())
 	}
-	if g.view == nil {
-		g.view = ebiten.NewImage(ScreenWidth, ScreenHeight)
-		g.edges = edges()
-	}
-	g.drawBattle(g.view)
-	l, s := e.look, part(t, 0, 0.9)
+	l := e.look
 	leaving := 1 - part(t, leaveAt, finaleEnd)
 
 	// The camera moves closer.
 	p := part(t, 0, 2.6)
-	zoom := 1 + 0.1*p*p*(3-2*p) + 0.012*max(0, t-2.6)
-	op := &colorm.DrawImageOptions{Filter: ebiten.FilterLinear}
-	op.GeoM.Translate(-ScreenWidth/2, -ScreenHeight/2)
-	op.GeoM.Scale(zoom, zoom)
-	op.GeoM.Translate(ScreenWidth/2, ScreenHeight/2)
-	var c colorm.ColorM
-	towards := func(v float64) float64 { return 1 + (v-1)*s }
-	c.ChangeHSV(0, towards(l.saturation), towards(l.light))
-	c.Scale(towards(l.red), 1, towards(l.blue), 1)
-	colorm.DrawImage(dst, g.view, c, op)
-
-	tint := &ebiten.DrawImageOptions{}
-	tint.ColorScale.ScaleWithColor(l.edge)
-	tint.ColorScale.ScaleAlpha(float32(0.75 * s))
-	dst.DrawImage(g.edges, tint)
+	g.film(dst, l, part(t, 0, 0.9), 1+0.1*p*p*(3-2*p)+0.012*max(0, t-2.6), ScreenWidth/2, ScreenHeight/2)
 	if l.flash && t < 0.35 {
 		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(l.top, 0.75*(1-t/0.35)), false)
 	}
-	for i := range 70 {
-		way := chance(i+7)*ScreenHeight + t*(20+50*chance(i))
-		y := math.Mod(way, ScreenHeight)
-		if l.rise {
-			y = ScreenHeight - y
-		}
-		x := math.Mod(chance(i+99)*ScreenWidth+18*math.Sin(t*1.3+float64(i))+ScreenWidth, ScreenWidth)
-		size := float32(1.2 + 2.6*chance(i+50))
-		a := part(t, 0.3, 1.4) * (0.35 + 0.6*chance(i+3)) * leaving
-		vector.FillRect(dst, float32(x), float32(y), size, size, faded(l.motes[i%3], a), false)
+	l.drift(dst, t, part(t, 0.3, 1.4)*leaving)
+	bars(dst, ease(part(t, 0.1, 0.8)))
+	band(dst, part(t, 0.5, 1.3)*leaving)
+	if e.letters == nil {
+		e.letters = g.cast(e.title, l)
 	}
-
-	bar := float32(88 * ease(part(t, 0.1, 0.8)))
-	vector.FillRect(dst, 0, 0, ScreenWidth, bar, color.Black, false)
-	vector.FillRect(dst, 0, ScreenHeight-bar, ScreenWidth, bar, color.Black, false)
-
-	// A dark band keeps the text readable.
-	const bandTop, bandHeight = 270, 250
-	dark := 0.6 * part(t, 0.5, 1.3) * leaving
-	for y := range bandHeight {
-		h := float64(y) / bandHeight
-		vector.FillRect(dst, 0, float32(bandTop+y), ScreenWidth, 1,
-			faded(color.RGBA{A: 255}, dark*min(1, h/0.35, (1-h)/0.25)), false)
-	}
-	g.drawTitle(dst, t, leaving)
+	drawTitle(dst, e.letters, t-titleAt, leaving)
 	half := float32(330 * ease(part(t, 1.1, 1.9)))
 	vector.FillRect(dst, ScreenWidth/2-half, 398, 2*half, 3, faded(l.bottom, leaving), false)
 
@@ -244,95 +173,5 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 	}
 	if g.net == nil {
 		fade(dst, "Press Space to continue", g.text.small, ScreenWidth/2, ScreenHeight-54, grey, part(t, skipAt, skipAt+0.4)*leaving)
-	}
-}
-
-// drawTitle lets the letters drift together.
-func (g *Game) drawTitle(dst *ebiten.Image, t, leaving float64) {
-	e := &g.finale
-	if e.letters == nil {
-		e.letters = g.cast(e.title, e.look)
-	}
-	gap := 26 - 22*ease(part(t, titleAt, 2.2))
-	width := -gap
-	for _, l := range e.letters {
-		width += l.width + gap
-	}
-	x := (ScreenWidth - width) / 2
-	for i, l := range e.letters {
-		late := titleAt + float64(i)*0.03
-		a := float32(part(t, late, late+0.6) * leaving)
-		for _, shadow := range []bool{true, false} {
-			op := &ebiten.DrawImageOptions{}
-			op.GeoM.Translate(x, 300)
-			if shadow {
-				op.GeoM.Translate(3, 4)
-				op.ColorScale.Scale(0, 0, 0, 0.6)
-			}
-			op.ColorScale.ScaleAlpha(a)
-			dst.DrawImage(l.picture, op)
-		}
-		x += l.width + gap
-	}
-}
-
-// cast makes the letters of a title.
-func (g *Game) cast(title string, l *look) []letter {
-	var out []letter
-	m := g.text.title.Metrics()
-	h := int(math.Ceil(m.HAscent + m.HDescent))
-	top := m.HAscent - m.CapHeight
-	for _, r := range title {
-		s := string(r)
-		w := text.Advance(s, g.text.title)
-		p := ebiten.NewImage(int(math.Ceil(w))+4, h)
-		text.Draw(p, s, g.text.title, nil)
-		colours := image.NewRGBA(image.Rect(0, 0, p.Bounds().Dx(), h))
-		for y := range h {
-			c := mix(l.top, l.bottom, part(float64(y), top, m.HAscent))
-			for x := range p.Bounds().Dx() {
-				colours.SetRGBA(x, y, c)
-			}
-		}
-		p.DrawImage(ebiten.NewImageFromImage(colours), &ebiten.DrawImageOptions{Blend: ebiten.BlendSourceIn})
-		out = append(out, letter{p, w})
-	}
-	return out
-}
-
-func mix(a, b color.RGBA, p float64) color.RGBA {
-	between := func(a, b uint8) uint8 { return uint8(math.Round(float64(a) + (float64(b)-float64(a))*p)) }
-	return color.RGBA{between(a.R, b.R), between(a.G, b.G), between(a.B, b.B), between(a.A, b.A)}
-}
-
-// faded makes an opaque colour transparent.
-func faded(c color.RGBA, a float64) color.RGBA { return mix(color.RGBA{}, c, a) }
-
-// edges is white and only visible towards the edges of the screen.
-func edges() *ebiten.Image {
-	p := image.NewRGBA(image.Rect(0, 0, ScreenWidth, ScreenHeight))
-	for y := range ScreenHeight {
-		for x := range ScreenWidth {
-			d := math.Hypot(float64(x)-ScreenWidth/2, float64(y)-ScreenHeight/2)
-			p.SetRGBA(x, y, faded(white, part(d, 0.35*ScreenHeight, 0.68*ScreenWidth)))
-		}
-	}
-	return ebiten.NewImageFromImage(p)
-}
-
-// fade writes centred text that is partly transparent.
-func fade(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, c color.RGBA, a float64) {
-	for _, shadow := range []bool{true, false} {
-		op := &text.DrawOptions{}
-		op.PrimaryAlign = text.AlignCenter
-		op.GeoM.Translate(x, y)
-		if shadow {
-			op.GeoM.Translate(2, 2)
-			op.ColorScale.Scale(0, 0, 0, 1)
-		} else {
-			op.ColorScale.ScaleWithColor(c)
-		}
-		op.ColorScale.ScaleAlpha(float32(a))
-		text.Draw(dst, s, face, op)
 	}
 }

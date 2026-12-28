@@ -281,8 +281,8 @@ The mission's music starts when the level begins to open, but nothing moves and 
 
 ## Differences in Triumph Online
 
-- **Transitions:** only levels open as in the original, and Space, Enter, Esc or a click skips it. Online games and all other
-  screens start at once.
+- **Transitions:** a new intro replaces the opening of levels. It takes just as long, with only the music playing, and shows
+  the level's name and goals. Space, Enter, Esc or a click skips it. Online games and all other screens start at once.
 - **Result of a mission:** a new finale of 7 s replaces the original's lettering, which stayed for 12 s including its
   transition. The last moments run in slow motion, and Space, Enter or a click skips the rest after 2 s. Online games have
   neither, because all players share the same battle.
