@@ -138,6 +138,8 @@ func (g *Game) draw(dst *ebiten.Image, s screen) {
 		g.drawTitle(dst)
 	case optioned:
 		g.drawOptions(dst)
+	case aboutShown:
+		g.drawAbout(dst)
 	case helped:
 		g.drawHelp(dst)
 	case arranged:

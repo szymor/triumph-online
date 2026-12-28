@@ -1,11 +1,26 @@
 # Triumph Online
 
-A top-down game of armies against alien bugs, based on *Triumph! War 2099* by Anthony Lopes (Darksun Games, 2001).
+A top-down game of armies against alien bugs, a remake of *Triumph! War 2099*.
 You lead a squad of AI troops through a campaign, skirmishes and online matches.
 
 **Status:** early development. The campaign, skirmishes and online play work. There is no official server yet, so online
 games need your own (see below). The browser version has no music.
 See the [implementation plan](docs/implementation-plan.md).
+
+## About
+
+| | Original | Remake |
+|---|---|---|
+| **Name** | *Triumph! War 2099* | Triumph Online |
+| **Author** | Anthony Lopes, Darksun Games | Szymon Morawski |
+| **Year** | 2001 | in development |
+
+In the original, one to four commanders shared a computer and led an army of AI troops through nine missions against the
+Kratte, a race of alien bugs. Anthony Lopes made its graphics, sounds, code and levels, all with Clickteam's Click & Create.
+
+The remake is a new program in Go. It follows the original's rules, uses its graphics, sounds, music and levels, and adds
+skirmishes, online play, bots and new screens. It is an unofficial fan project, not affiliated with or endorsed by the
+original's author. See [CREDITS.md](CREDITS.md).
 
 ## Controls
 

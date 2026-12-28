@@ -37,6 +37,7 @@ const (
 	titled
 	optioned
 	helped
+	aboutShown
 	briefed
 	arranged // the setup of a skirmish
 	reported // and its results
@@ -215,6 +216,8 @@ func (g *Game) Update() error {
 		} else {
 			g.menu.update()
 		}
+	case aboutShown:
+		g.updateAbout()
 	case helped:
 		g.updateHelp()
 	case briefed:

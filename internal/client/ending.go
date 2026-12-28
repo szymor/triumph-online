@@ -209,7 +209,11 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 		}
 	}
 	if page >= 0 {
-		g.paragraph(dst, g.assets.Objects["String 2 (3)"].Text[page], g.text.body, left, pageTop, width)
+		s := g.assets.Objects["String 2 (3)"].Text[page]
+		if page == 1 { // the original's author
+			s += remakeCredit
+		}
+		g.paragraph(dst, s, g.text.body, left, pageTop, width)
 	}
 	if n := (now-3600)/50 + 1; now >= 3600 {
 		rows := append(scored(g.campaign.Last), number{"Total merits", g.campaign.Merits})

@@ -140,7 +140,8 @@ func (g *Game) title() {
 		item{label: "Skirmish", act: g.setup},
 		item{label: "Online", act: g.online},
 		item{label: "Options", act: func() { g.options(g.title) }},
-		item{label: "How to play", act: g.help})
+		item{label: "How to play", act: g.help},
+		item{label: "About", act: g.about})
 	if canQuit {
 		m.items = append(m.items, item{label: "Quit", act: func() { g.quit = true }})
 	}
@@ -168,7 +169,7 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 	} else {
 		g.drawMenu(dst, &g.menu)
 	}
-	pen(dst, "After Triumph! War 2099 by Anthony Lopes, 2001", g.text.small, ScreenWidth-24, ScreenHeight-32, text.AlignEnd, grey)
+	pen(dst, "Remake by Szymon Morawski, after Triumph! War 2099 by Anthony Lopes, 2001", g.text.small, ScreenWidth-24, ScreenHeight-32, text.AlignEnd, grey)
 }
 
 func (g *Game) newCampaign() {

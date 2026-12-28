@@ -4,7 +4,11 @@
 
 *Triumph! War 2099* (2001): graphics, sound, coding, character and level design by **Anthony Lopes**, Darksun Games.
 
-Triumph Online is an unofficial fan project. It is not affiliated with or endorsed by the original author.
+## Remake
+
+*Triumph Online*: made by **Szymon Morawski**.
+
+It is an unofficial fan project. It is not affiliated with or endorsed by the original author.
 
 ## Assets
 
