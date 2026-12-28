@@ -124,6 +124,7 @@ type World struct {
 	tick      int
 	endTick   int
 	latched   map[int]bool
+	paces     map[paceID]*pace
 	touching  map[pair]bool
 	touched   map[pair]bool // the same, one tick ago
 	sounds    []Sound
@@ -164,7 +165,7 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 	cfg.Difficulty = min(max(cfg.Difficulty, 1), len(difficulties))
 	d := difficulties[cfg.Difficulty-1]
 	w := &World{level: l, solid: &l.Solid, mission: missionFor(l.Number), cfg: cfg, rand: rand.New(rand.NewPCG(cfg.Seed, 0)),
-		Players: make([]Player, cfg.Players), latched: map[int]bool{},
+		Players: make([]Player, cfg.Players), latched: map[int]bool{}, paces: map[paceID]*pace{},
 		touching: map[pair]bool{}, touched: map[pair]bool{},
 		krateHealth: d.krate, advancedHealth: d.advanced, growplantRoll: d.growplant}
 	w.mission.adapt(cfg.Mode)
@@ -356,11 +357,44 @@ func keep(list []*Entity, ok func(*Entity) bool) []*Entity {
 
 func (w *World) count(k Kind) int { return len(w.units[k]) }
 
-// every reports whether a timer with this interval fires in this tick. The original's timers all
-// start with the mission, so that everything on the same timer acts together.
+// every reports whether a timer with this interval fires in this tick. It starts with the mission and
+// never stops. This is for the original's rules that begin with their timer. The others need while.
 func (w *World) every(ms int) bool {
 	now := w.tick * msPerTick
 	return now/ms != (now-msPerTick)/ms
+}
+
+// paceID names the timer of a rule. A rule can have several, such as one for each player.
+type paceID struct {
+	rule  string
+	ms, n int
+}
+
+type pace struct {
+	left  int // milliseconds
+	asked int // the last tick in which the timer ran
+	fires bool
+}
+
+// while reports whether the timer of a rule fires in this tick. Call it only when the rule's other
+// conditions hold: the timer runs in these ticks and pauses in all others. The original's timers do the
+// same, because it does not look at a timer when a condition before it fails. There is one timer per rule
+// and not per unit, so everything that asks in the same tick gets the same answer.
+func (w *World) while(rule string, ms, n int) bool {
+	id := paceID{rule, ms, n}
+	p := w.paces[id]
+	if p == nil {
+		p = &pace{left: ms, asked: -1}
+		w.paces[id] = p
+	}
+	if p.asked != w.tick {
+		p.asked = w.tick
+		p.left -= msPerTick
+		if p.fires = p.left <= 0; p.fires {
+			p.left += ms
+		}
+	}
+	return p.fires
 }
 
 // once passes a condition on only in the tick in which it becomes true.

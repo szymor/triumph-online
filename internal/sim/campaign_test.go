@@ -71,7 +71,7 @@ func playMission(w *World) {
 func TestEveryMissionCanBeWon(t *testing.T) {
 	setup(t)
 	for _, m := range [...]struct{ number, players, seed int }{
-		{2, 1, 0}, {3, 1, 0}, {4, 1, 1}, {5, 1, 1}, {6, 3, 0}, {7, 4, 4}, {8, 3, 0}, {9, 4, 22},
+		{2, 1, 0}, {3, 1, 0}, {4, 1, 1}, {5, 1, 2}, {6, 3, 0}, {7, 4, 4}, {8, 3, 0}, {9, 4, 6},
 	} {
 		t.Run(fmt.Sprint(m.number), func(t *testing.T) {
 			t.Parallel()

@@ -188,16 +188,61 @@ func TestGrenade(t *testing.T) {
 
 func TestBiteKillsAndCommanderReturns(t *testing.T) {
 	w := empty(t)
-	c := w.Players[0].commander
-	w.put(Troop, 100, 600, 0)
-	w.put(Spit, c.px()+30, c.py(), 16)
-	w.run(30, Input{})
-	if alive := w.Players[0].commander != nil; alive || w.Score.CommandersLost != 1 {
-		t.Fatal("the commander survived alien spit")
+	w.mission.earliestWin = 1000 // there are no bugs
+	// The time since the mission began must not matter, and neither must an earlier death.
+	for lost, wait := range []int{0, 7 * TicksPerSecond, 333, 9*TicksPerSecond + 1} {
+		w.run(wait, Input{})
+		w.put(Troop, 100, 600, 0)
+		c := w.Players[0].commander
+		w.put(Spit, c.px()+30, c.py(), 16)
+		for n := 0; w.Players[0].commander != nil && n < 30; n++ {
+			w.run(1, Input{})
+		}
+		if alive := w.Players[0].commander != nil; alive || w.Score.CommandersLost != lost+1 {
+			t.Fatal("the commander survived alien spit")
+		}
+		dead := 0
+		for w.Players[0].commander == nil && dead < 20*TicksPerSecond {
+			w.run(1, Input{})
+			dead++
+		}
+		if dead < 10*TicksPerSecond-1 || dead > 10*TicksPerSecond+1 {
+			t.Errorf("death %d: the commander came back after %d ticks, want 10 seconds", lost+1, dead)
+		}
+		w.run(3*TicksPerSecond, Input{}) // until the shield is gone
+		if w.Phase != Playing {
+			t.Fatal("the mission ended")
+		}
 	}
-	w.run(10*TicksPerSecond, Input{})
-	if alive := w.Players[0].commander != nil; !alive {
-		t.Error("the commander did not come back after 10 seconds")
+}
+
+func TestTimersPause(t *testing.T) {
+	w := empty(t)
+	fired := func(ticks int, holds bool) (n int) {
+		for range ticks {
+			w.tick++
+			// Two units that ask in the same tick share the answer.
+			if holds {
+				a, b := w.while("test", 200, 0), w.while("test", 200, 0)
+				if a != b {
+					t.Fatal("two units got different answers")
+				}
+				if a {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if n := fired(9, true); n != 0 {
+		t.Errorf("fired %d times before its time", n)
+	}
+	fired(1000, false)
+	if n := fired(1, true); n != 1 {
+		t.Errorf("fired %d times after a pause, want 1", n)
+	}
+	if n := fired(100, true); n != 10 {
+		t.Errorf("fired %d times in 2 seconds, want 10", n)
 	}
 }
 

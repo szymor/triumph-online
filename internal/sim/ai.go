@@ -162,6 +162,10 @@ func (m *mind) functions() map[string]lua.LGFunction {
 			l.Push(lua.LBool(w.every(l.CheckInt(1))))
 			return 1
 		},
+		"during": func(l *lua.LState) int {
+			l.Push(lua.LBool(w.while(l.CheckString(1), l.CheckInt(2), l.OptInt(3, 0))))
+			return 1
+		},
 		"random": func(l *lua.LState) int {
 			l.Push(lua.LNumber(w.rand.IntN(l.CheckInt(1))))
 			return 1
@@ -288,7 +292,7 @@ func (m *mind) methods() map[string]lua.LGFunction {
 			return 0
 		},
 		"fire": func(l *lua.LState) int {
-			w.fire(unit(l, 1), l.CheckInt(2), l.CheckInt(3), l.CheckInt(4))
+			w.fire(unit(l, 1), troopGuns, l.CheckInt(2), l.CheckInt(3), l.CheckInt(4))
 			return 0
 		},
 		"shoot": func(l *lua.LState) int {

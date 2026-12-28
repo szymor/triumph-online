@@ -22,7 +22,8 @@ that it controls. Movement, hits, damage and death stay in Go.
 
 | Function | Meaning |
 |---|---|
-| `every(ms)` | whether a timer with this interval fires in this tick. All timers start with the mission |
+| `every(ms)` | whether a timer with this interval fires in this tick. It starts with the mission and never stops |
+| `during(rule, ms)`, `during(rule, ms, n)` | the same for a timer that pauses. Ask only when all other conditions of the rule hold: the timer runs in these ticks only. All units share the timer of a rule. `n` tells several timers of one rule apart |
 | `random(n)` | a whole number from 0 to n - 1 |
 | `seconds()` | the time since the start of the mission |
 | `once(rule, now)` | passes a condition on only at the moment it becomes true |

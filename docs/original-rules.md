@@ -24,6 +24,14 @@ Each section says how sure we are:
 
 Units turn as often as their rules say, usually every 0.1 s. A half turn then takes 1.6 s.
 
+**Timers** (decoded from the engine at `4368a9`, and the respawn measured): "every" is a countdown that belongs to one event.
+It only runs while the conditions written before it hold, pauses otherwise, and starts again when it fires. So an event that begins with its timer
+follows the mission's clock, while "button 1 held, every 0.25 s" counts only the time for which the button is held. All
+units share the timer of an event. The dumped scripts show the order of the conditions.
+
+Our respawn is simpler in one way: the original has one event, and so one countdown, for each way to still have an army
+(troops, or only a Troop Carrier, and so on). If that changed during the wait, another countdown took over. Ours always takes 10 s.
+
 Levels are 1024×768 and do not scroll. The status bar covers the top 32 rows.
 
 ### Speeds (decoded)
@@ -64,8 +72,8 @@ hit something or leave the level.
 ## Commander (decoded)
 
 - Dies from one bite or one alien spit.
-- Comes back 10 s later (on the script's 10-second clock) at the player's spawn point, as long as one troop, Troop Carrier,
-  Air Support or manned cannon is left.
+- Comes back 10 s after death at the player's spawn point, as long as one troop, Troop Carrier, Air Support or manned
+  cannon is left. Measured: 10.0 to 10.2 s in three deaths at different times.
 - Appears with a spawn shield. The shield destroys spit and bites, and does 5 damage to Krates and 50 to Advanced Krates.
 - Carries one gun at a time and up to 8 grenades. Starts with 1 grenade.
 - Bounces off walls, units, eggs, drums and canisters.

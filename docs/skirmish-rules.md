@@ -32,7 +32,7 @@ The original only has the campaign. These rules are new. Everything not listed h
 - A grenade explosion does 2. Friends cannot be hurt, but exploding barrels hurt everybody.
 - **Army limit:** the chosen army size for each team, but at most 100 troops on the level in all.
 - **Reserves:** two squads of 5 for each commander. Every 10 s, one arrives if the team has fewer than 4 troops.
-- Commanders come back every 10 s while their team has troops or reserves.
+- A commander comes back 10 s after death while the team has troops or reserves.
 - Reinforcements arrive at the base of the commander who picked them up. Aircraft fly from that side to the other.
 - A team without commanders, troops, reserves, aircraft and manned cannons is out. The last team wins.
 - **Sudden death** after 8 minutes: no reserves, no reinforcement pickups, and nobody comes back.

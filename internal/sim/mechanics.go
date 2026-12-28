@@ -146,19 +146,17 @@ func (w *World) structures() {
 
 	for _, k := range [...]Kind{Blaze, Slime} {
 		for _, f := range w.units[k] {
-			if k == Blaze && w.every(200) {
+			if k == Blaze && w.while("fire smokes", 200, 0) {
 				w.shoot(Smoke, f).Dir = uint8(w.rand.IntN(32))
 			}
-			if w.every(400) {
-				for _, e := range w.units[Krate] {
-					if w.overlap(f, e) {
-						w.stun(e, 1)
-					}
+			for _, e := range w.units[Krate] {
+				if w.overlap(f, e) && w.while("ground burns Krates", 400, int(k)) {
+					w.stun(e, 1)
 				}
-				for _, e := range w.units[Advanced] {
-					if w.overlap(f, e) {
-						e.damage++
-					}
+			}
+			for _, e := range w.units[Advanced] {
+				if w.overlap(f, e) && w.while("ground burns Advanced", 400, int(k)) {
+					e.damage++
 				}
 			}
 		}
@@ -169,7 +167,7 @@ func (w *World) structures() {
 			a.play(standing)
 		}
 		if a.is(standing) {
-			if w.every(1000) {
+			if w.while("alarm", 1000, 0) {
 				w.say(soundAlarm)
 			}
 			if a.finished {
@@ -360,11 +358,11 @@ func (w *World) siege() {
 	if m.crystal {
 		bugs += w.count(Advanced)
 	}
+	from, side := w.units[bugSpawner], 0
+	if other := w.units[bugSpawner2]; len(other) > 0 && w.itemRoll > 75 {
+		from, side = other, 1
+	}
 	arrive := func(k Kind) {
-		from := w.units[bugSpawner]
-		if other := w.units[bugSpawner2]; len(other) > 0 && w.itemRoll > 75 {
-			from = other
-		}
 		for _, s := range from {
 			if b := w.from(k, s); w.onWall(b) || w.outside(b) {
 				b.gone = true
@@ -372,10 +370,10 @@ func (w *World) siege() {
 		}
 	}
 	if w.killed[Krate] < m.siegeKrates {
-		if bugs < w.cfg.Cap && w.every(250) {
+		if bugs < w.cfg.Cap && w.while("Krates arrive", 250, side) {
 			arrive(Krate)
 		}
-	} else if w.killed[Advanced] < m.siegeAdvanced && bugs < w.cfg.Cap && w.every(500) {
+	} else if w.killed[Advanced] < m.siegeAdvanced && bugs < w.cfg.Cap && w.while("Advanced arrive", 500, side) {
 		arrive(Advanced)
 	}
 }
@@ -401,10 +399,10 @@ func (w *World) crystal() {
 			c.restore()
 		}
 		for _, b := range w.units[Beam] {
-			if w.every(400) {
+			if w.while("beam hums", 400, 0) {
 				w.say(soundBeam)
 			}
-			if w.every(50) && w.overlap(b, c) {
+			if w.overlap(b, c) && w.while("beam lifts", 50, 0) {
 				c.y -= one
 			}
 			if b.finished {
@@ -443,6 +441,8 @@ func (w *World) ziplines() {
 		}
 		if w.every(1000) {
 			z.roll1++
+		}
+		if w.while("zipline", 1000, 0) {
 			z.flag = true
 		}
 		// The drop waits for a place where the troop does not land in a wall.

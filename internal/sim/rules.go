@@ -77,13 +77,13 @@ func (w *World) control(n int, in Input) {
 	}
 
 	if in.Buttons&Shoot != 0 {
-		if in.Buttons&Command != 0 && p.Grenades > 0 && w.every(330) {
+		if in.Buttons&Command != 0 && p.Grenades > 0 && w.while("throw", 330, n) {
 			p.Grenades--
 			w.say(soundThrow)
 			w.shoot(Grenade, e)
 		}
-		w.fire(e, 250, 250, 180)
-		if p.suit != nil && w.every(330) {
+		w.fire(e, n, 250, 250, 180)
+		if w.while("suit gun", 330, n) && p.suit != nil {
 			w.shoot(Bullet, p.suit)
 			w.say(soundSuitGun)
 		}
@@ -118,17 +118,19 @@ func (w *World) control(n int, in Input) {
 	}
 }
 
-// fire shoots the gun that a soldier carries, if its timer fires.
-func (w *World) fire(e *Entity, auto, plasma, flame int) {
+const troopGuns = -1 // all troops share their timers
+
+// fire shoots the gun that a soldier carries, if its timer fires. Each commander has timers of their own.
+func (w *World) fire(e *Entity, owner, auto, plasma, flame int) {
 	switch {
-	case e.Weapon == Auto && w.every(auto):
+	case e.Weapon == Auto && w.while("auto gun", auto, owner):
 		w.say(soundGun)
 		w.shoot(Bullet, e)
-	case e.Weapon == Plasma && w.every(plasma):
+	case e.Weapon == Plasma && w.while("plasma gun", plasma, owner):
 		w.say(soundPlasma)
 		w.shoot(PlasmaFlash, e)
 		w.shoot(PlasmaBall, e)
-	case e.Weapon == Fire && w.every(flame):
+	case e.Weapon == Fire && w.while("flame gun", flame, owner):
 		w.say(soundFlame)
 		f := w.shoot(Flame, e)
 		f.Dir = turned(f.Dir, w.rand.IntN(2)-w.rand.IntN(2))
@@ -427,7 +429,7 @@ func (w *World) stun(e *Entity, damage int16) {
 
 func (w *World) vehicles() {
 	for _, e := range w.units[Carrier] {
-		if e.pause > 0 && w.every(1000) && !w.full(e.Team, 1) {
+		if e.pause > 0 && w.while("carrier unloads", 1000, 0) && !w.full(e.Team, 1) {
 			w.shoot(Troop, e)
 		}
 	}
@@ -530,10 +532,10 @@ func (w *World) explosives() {
 	for _, e := range w.units[Drum] {
 		switch {
 		case e.is(crouching):
-			if w.every(100) {
+			if w.while("drum explodes", 100, 0) {
 				w.shoot(Explosion, e).Dir = uint8(w.rand.IntN(32))
 			}
-			if w.every(140) {
+			if w.while("drum smokes", 140, 0) {
 				w.shoot(Smoke, e).Dir = uint8(w.rand.IntN(32))
 			}
 			if e.finished {
@@ -555,19 +557,20 @@ func (w *World) army() int {
 		w.count(ZiplineDrop) + w.manned()
 }
 
+// respawnTime is how long a commander stays dead, in milliseconds.
+const respawnTime = 10_000
+
 // respawn brings commanders back while they still have an army.
 func (w *World) respawn() {
-	if !w.every(10_000) {
-		return
-	}
+	squads := w.versus && w.every(respawnTime)
 	for n := range w.Players {
 		p := &w.Players[n]
 		// Counted before the squad is called, because it has not joined yet.
 		army := w.armyOf(p.Team) + w.Reserves(p.Team)
-		if w.versus {
+		if squads {
 			w.callReserves(n)
 		}
-		if p.commander == nil && army > 0 && !w.SuddenDeath() {
+		if p.commander == nil && army > 0 && !w.SuddenDeath() && w.while("respawn", respawnTime, n) {
 			w.spawnCommander(n, w.spawns[n])
 			w.add(Shield, w.spawns[n][0], w.spawns[n][1]).Team = p.Team
 		}
@@ -843,10 +846,10 @@ func (w *World) advanced() {
 	for _, e := range w.units[Advanced] {
 		switch {
 		case e.is(crouching):
-			if w.every(150) {
+			if w.while("advanced bursts", 150, 0) {
 				w.shoot(Splat, e)
 			}
-			if w.every(330) {
+			if w.while("advanced releases", 330, 0) {
 				w.shoot(Krate, e).Dir = uint8(w.rand.IntN(32))
 			}
 			if e.finished {
@@ -865,7 +868,7 @@ func (w *World) advanced() {
 // effects removes finished animations and adds smoke.
 func (w *World) effects() {
 	for _, x := range w.units[BigExplosion] {
-		if w.every(70) {
+		if w.while("explosion smokes", 70, 0) {
 			w.shoot(Smoke, x).Dir = uint8(w.rand.IntN(32))
 		}
 	}

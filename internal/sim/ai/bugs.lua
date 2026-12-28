@@ -11,10 +11,10 @@
 
 local hunting_soldiers = { [10] = true, [11] = true, [12] = true, [13] = true }
 
--- hunt decides where bugs go. Both kinds share it.
-local function hunt(all, wants_plants)
-	local new_mood, new_whim, looking = every(2000), every(100), every(330)
-	local turning, turning_fast = every(100), every(50)
+-- hunt decides where bugs go. Both kinds share it, but each has its own timers.
+local function hunt(all, kind)
+	local new_mood, new_whim = every(2000), every(100)
+	local notices, chases = kind .. " notices", kind .. " chases"
 	for i = 1, #all do
 		local bug = all[i]
 		if new_mood then
@@ -31,16 +31,14 @@ local function hunt(all, wants_plants)
 		end
 
 		-- A commander who comes close gets all the attention.
-		if looking then
-			for n = 1, PLAYERS do
-				local c = commander(n)
-				if c and bug:near(c) then
-					mood = commander_mood(n)
-					bug.mood = mood
-				end
+		for n = 1, PLAYERS do
+			local c = commander(n)
+			if c and bug:near(c) and during(notices, 330, n) then
+				mood = commander_mood(n)
+				bug.mood = mood
 			end
 		end
-		if turning and mood >= 6 and mood <= 9 then
+		if mood >= 6 and mood <= 9 and during(chases, 100, mood) then
 			local c = commander(mood - 5)
 			if c then
 				bug:turn_to(c)
@@ -52,11 +50,11 @@ local function hunt(all, wants_plants)
 		end
 
 		local prey
-		if turning and mood == 10 then
+		if mood == 10 and during(chases, 100, mood) then
 			prey = newest("Tank") or newest("GroundBot")
-		elseif turning_fast and mood == 11 then
+		elseif mood == 11 and during(chases, 50, mood) then
 			prey = newest("Troop")
-		elseif turning_fast and mood == 13 and wants_plants then
+		elseif mood == 13 and kind == "Krate" and during(chases, 50, mood) then
 			prey = newest("Growplant")
 		end
 		if prey then
@@ -112,9 +110,8 @@ local function bite(all, rule, boldness)
 
 	local first, touching = touched_troops(all)
 	first = bold(first, 10)
-	if every(3000) then
-		touching = bold(touching, 10)
-	else
+	touching = bold(touching, 10)
+	if #touching > 0 and not during(rule .. " again", 3000) then
 		touching = {}
 	end
 	if once(rule .. " troop", #first > 0) then
@@ -127,7 +124,7 @@ end
 
 -- A Krate thinks even while it is dying.
 function krates_think(all)
-	hunt(all, true)
+	hunt(all, "Krate")
 end
 
 function krates_attack(all)
@@ -172,13 +169,13 @@ end
 
 -- shadows moves the shadows of Krates in the air. They land when they touch a soldier.
 function shadows(all)
-	local new_mood, turning, turning_fast = every(2000), every(100), every(50)
+	local new_mood, new_whim = every(2000), every(100)
 	for i = 1, #all do
 		local s = all[i]
 		if new_mood then
 			s.mood = random(20)
 		end
-		if turning then
+		if new_whim then
 			s.whim = random(30)
 		end
 		local mood = s.mood
@@ -187,7 +184,7 @@ function shadows(all)
 		elseif mood >= 15 then
 			s:stop()
 		elseif mood <= 9 then
-			local c = turning and commander(mood - 5)
+			local c = during("Shadow chases", 100, mood) and commander(mood - 5)
 			if c then
 				s:turn_to(c)
 			end
@@ -195,7 +192,7 @@ function shadows(all)
 			local prey = newest("Troop")
 			if not prey then
 				s.mood = random(20)
-			elseif turning_fast then
+			elseif during("Shadow chases", 50, mood) then
 				s:turn_to(prey)
 			end
 		end
@@ -209,7 +206,7 @@ end
 -- Advanced Krates.
 
 function advanced_think(all)
-	hunt(all, false)
+	hunt(all, "Advanced")
 end
 
 function advanced_attack(all)

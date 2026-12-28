@@ -197,7 +197,7 @@ EXTERMINATION: destroy every bug and every egg.
 
 SURVIVAL: bugs drop from the sky in waves. Each wave is larger than the last. See how far you get.
 
-ARMY VS ARMY: there are no bugs. Up to four commanders lead their own armies, alone or in teams. Troops take four hits and commanders take six. A commander comes back every 10 seconds while the army has troops. Two squads per commander wait in reserve and arrive when the army is almost gone.
+ARMY VS ARMY: there are no bugs. Up to four commanders lead their own armies, alone or in teams. Troops take four hits and commanders take six. A commander comes back 10 seconds after death while the army has troops. Two squads per commander wait in reserve and arrive when the army is almost gone.
 
 After 8 minutes, sudden death begins: nobody comes back and nothing new arrives. After 12 minutes, the largest army wins.
 
