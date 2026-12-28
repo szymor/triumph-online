@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -170,7 +171,7 @@ func (g *Game) arrange(chosen int) {
 		g.sound.play("joint4")
 		g.title()
 	}
-	g.menu = menu{top: 165, left: 220, items: items, chosen: chosen}
+	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: items, chosen: chosen}
 }
 
 func (g *Game) fight() {
@@ -188,30 +189,23 @@ func (s *skirmish) record() string { return fmt.Sprintf("%d-%d", s.Level, s.Diff
 
 func (g *Game) drawSetup(dst *ebiten.Image) {
 	s := &g.skirmish
-	g.heading(dst, "SKIRMISH")
-	write(dst, modeGoals[s.Mode], g.text.body, ScreenWidth/2, 130, text.AlignCenter, white)
+	g.frame(dst, strings.ToUpper(modeNames[s.Mode]), "SKIRMISH", orbit)
 	g.drawMenu(dst, &g.menu)
 
-	const scale = 0.17
-	bottom := float64(g.menu.rect(len(g.menu.items) - 1).Max.Y)
-	y := max(bottom+6, 540)
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Scale(scale, scale)
-	op.GeoM.Translate(220, y)
-	op.Filter = ebiten.FilterLinear
-	dst.DrawImage(g.background, op)
-	note, c := "", color.Color(white)
+	y := g.drawPreview(dst, s.Level, sideLeft, pageTop+5, sideWidth)
+	pen(dst, g.level.Name, g.text.normal, sideLeft, y, text.AlignStart, orbit.label)
+	y = g.paragraph(dst, modeGoals[s.Mode], g.text.body, sideLeft, y+32, sideWidth)
+	note, c := "", white
 	switch {
 	case !s.ready():
 		note, c = "Choose a commander for another team first.", yellow
 	case s.Mode == sim.Versus:
 		note = "Difficulty is how well bots shoot."
 	case s.Mode == sim.Survival && g.records[s.record()] > 0:
-		note = fmt.Sprintf("Your record here: wave %d", g.records[s.record()])
+		note, c = fmt.Sprintf("Your record here: wave %d", g.records[s.record()]), yellow
 	}
-	write(dst, note, g.text.small, 220+scale*ScreenWidth+20, y+20, text.AlignStart, c)
-	write(dst, "Up, Down: choose     Left, Right: change     Esc: back", g.text.small, ScreenWidth/2, 742,
-		text.AlignCenter, grey)
+	pen(dst, note, g.text.body, sideLeft, y+2, text.AlignStart, c)
+	g.foot(dst, "Up, Down: choose     Left, Right: change     Esc: back")
 }
 
 // report shows how a skirmish went.
@@ -225,38 +219,37 @@ func (g *Game) report() {
 	}
 	g.screen = reported
 	g.sound.playMusic("thewait-3", true)
-	g.menu = menu{top: 580, items: []item{
+	g.menu = menu{top: reportMenu, left: pageLeft, width: mainWidth, items: []item{
 		{label: "Play again", act: g.fight}, {label: "Change the setup", act: g.setup}, {label: "Title", act: g.title}}}
 }
 
+const reportMenu = 500
+
 func (g *Game) drawReport(dst *ebiten.Image) {
 	f := g.game.Frame()
-	title := "DEFEAT"
+	title, l := "DEFEAT", ruins
 	switch {
 	case f.Mode == sim.Survival:
-		title = fmt.Sprintf("WAVE %d", f.Wave)
+		title, l = fmt.Sprintf("WAVE %d", f.Wave), orbit
 	case f.Mode == sim.Versus && f.Winner < 0:
-		title = "DRAW"
+		title, l = "DRAW", orbit
 	case f.Result(g.game.Slot()) == sim.Won:
-		title = "VICTORY"
+		title, l = "VICTORY", triumph
 	}
-	g.heading(dst, title)
-	s := f.Tick / sim.TicksPerSecond
-	line := fmt.Sprintf("%s, %s, %d:%02d", modeNames[f.Mode], g.level.Name, s/60, s%60)
-	write(dst, line, g.text.normal, ScreenWidth/2, 130, text.AlignCenter, white)
-	switch f.Mode {
-	case sim.Versus:
-		row := func(y float64, c color.Color, cells ...any) {
+	g.frame(dst, strings.ToUpper(modeNames[f.Mode]), title, l)
+	y := float64(pageTop)
+	if f.Mode == sim.Versus {
+		row := func(face *text.GoTextFace, c color.RGBA, cells ...string) {
 			for i, v := range cells {
 				align := text.AlignEnd
 				if i == 0 {
 					align = text.AlignStart
 				}
-				write(dst, fmt.Sprint(v), g.text.normal, [...]float64{190, 460, 640, 850}[i], y, align, c)
+				pen(dst, v, face, [...]float64{pageLeft, 350, 510, pageLeft + mainWidth}[i], y, align, c)
 			}
 		}
-		row(210, grey, "Team", "Kills", "Troops lost", "Commanders lost")
-		y := 260.0
+		row(g.text.body, orbit.label, "TEAM", "KILLS", "TROOPS LOST", "COMMANDERS LOST")
+		y += 34
 		for t, team := range teams {
 			if !g.plays(t) {
 				continue
@@ -264,22 +257,29 @@ func (g *Game) drawReport(dst *ebiten.Image) {
 			name := team.name
 			if int8(t) == f.Winner {
 				name += " (winner)"
+				g.ramp(dst, pageLeft-8, y-5, mainWidth, 38, faded(team.colour, 0.3))
 			}
-			row(y, team.colour, name, f.Teams[t].Kills, f.Teams[t].TroopsLost, f.Teams[t].CommandersLost)
-			y += 44
+			n := f.Teams[t]
+			row(g.text.normal, team.colour, name, sprint(n.Kills), sprint(n.TroopsLost), sprint(n.CommandersLost))
+			y += 42
 		}
-	default:
-		g.results(dst, 312, 220, f.Score, 0, 4)
-		if g.net != nil {
-			break // records are for games on this computer
-		}
-		if f.Mode == sim.Survival && f.Wave > g.best {
-			write(dst, "A new record!", g.text.menu, ScreenWidth/2, 420, text.AlignCenter, yellow)
-		} else if f.Mode == sim.Survival {
-			write(dst, fmt.Sprintf("Your record: wave %d", g.best), g.text.normal, ScreenWidth/2, 420, text.AlignCenter, grey)
+	} else {
+		y = g.table(dst, scored(f.Score), pageLeft, y, mainWidth)
+		switch {
+		case f.Mode != sim.Survival || g.net != nil: // records are for games on this computer
+		case f.Wave > g.best:
+			pen(dst, "A new record!", g.text.menu, pageLeft, y+14, text.AlignStart, yellow)
+		default:
+			pen(dst, fmt.Sprintf("Your record: wave %d", g.best), g.text.normal, pageLeft, y+14, text.AlignStart, grey)
 		}
 	}
 	g.drawMenu(dst, &g.menu)
+
+	y = g.drawPreview(dst, g.level.Number, sideLeft, pageTop+5, sideWidth)
+	s := f.Tick / sim.TicksPerSecond
+	pen(dst, g.level.Name, g.text.normal, sideLeft, y, text.AlignStart, orbit.label)
+	pen(dst, fmt.Sprintf("%d:%02d", s/60, s%60), g.text.normal, sideLeft+sideWidth, y, text.AlignEnd, white)
+	g.foot(dst, "Up, Down: choose     Enter: go")
 }
 
 // plays reports whether a team takes part.
@@ -290,44 +290,6 @@ func (g *Game) plays(team int) bool {
 		}
 	}
 	return false
-}
-
-// drawModeStatus adds what the original's display has no place for.
-func (g *Game) drawModeStatus(dst *ebiten.Image) {
-	f := g.game.Frame()
-	switch f.Mode {
-	case sim.Survival:
-		s := "Get ready"
-		if f.Wave > 0 {
-			s = fmt.Sprintf("Wave %d", f.Wave)
-		}
-		write(dst, s, g.text.normal, ScreenWidth/2, 36, text.AlignCenter, yellow)
-	case sim.Versus:
-		n := 0
-		for t := range teams {
-			if g.plays(t) {
-				n++
-			}
-		}
-		x := ScreenWidth/2 - float64(n-1)*65
-		for t, team := range teams {
-			if !g.plays(t) {
-				continue
-			}
-			s := fmt.Sprintf("%s %d", team.name, f.Teams[t].Troops)
-			if r := f.Teams[t].Reserves; r > 0 {
-				s += fmt.Sprintf(" +%d", r)
-			}
-			write(dst, s, g.text.body, x, 36, text.AlignCenter, team.colour)
-			x += 130
-		}
-		if f.Phase == sim.Playing && !f.Team(g.game.Slot()).Alive {
-			write(dst, "Your army is gone. The others fight on. Esc: leave", g.text.normal, ScreenWidth/2, 70,
-				text.AlignCenter, white)
-		} else if f.Phase == sim.Playing && f.SuddenDeath {
-			write(dst, "Sudden death: nobody comes back", g.text.normal, ScreenWidth/2, 70, text.AlignCenter, yellow)
-		}
-	}
 }
 
 type uniform struct {

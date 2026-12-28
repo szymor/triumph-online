@@ -15,6 +15,8 @@ Building the game does not need the original.
 | `levels/` | The nine missions. |
 | `screens/` | Title, options, briefings and endings, in the same format. |
 | `screens/granade.png`, `screens/smallship.png` | Two pictures for the endings, from files next to the original game. The background colour was made transparent. |
+| `ui/background.png` | The title's picture without the original's lettering. Added by hand, not extracted. |
+| `ui/logo.svg`, `ui/logo.png`, `ui/logo-small.png` | The logo of Triumph Online, drawn by `tools/logo/logo.py`. The game uses the PNG files. |
 | `sounds/`, `music/` | OGG Vorbis. |
 | `midi/` | The original music. Not part of the built game. |
 

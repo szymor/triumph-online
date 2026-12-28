@@ -16,11 +16,18 @@ import (
 	"github.com/szymor/triumph-online/internal/storage"
 )
 
-// Every original level fills one screen of this size. The window can be any
-// size; Ebitengine scales the picture and keeps its proportions.
+// The size of the picture that the game draws, in the shape of a wide screen. The window can have any size; Ebitengine
+// scales the picture and keeps its proportions.
 const (
-	ScreenWidth  = 1024
+	ScreenWidth  = 1366
 	ScreenHeight = 768
+)
+
+// The battlefield is as large as a level. It fills the height of the screen, between two panels.
+const (
+	FieldWidth  = 1024
+	FieldHeight = 768
+	PanelWidth  = (ScreenWidth - FieldWidth) / 2
 )
 
 type screen int
@@ -85,8 +92,11 @@ type Game struct {
 	updated time.Time
 
 	background *ebiten.Image
-	view       *ebiten.Image // the battlefield during the finale
+	view       *ebiten.Image // the battlefield
 	edges      *ebiten.Image
+	fading     *ebiten.Image
+	previews   map[int]*ebiten.Image
+	letters    map[casting][]letter
 	scenes     map[string]*ebiten.Image
 	pages      []*ebiten.Image
 	pictures   map[*level.Image]*ebiten.Image
@@ -103,6 +113,7 @@ func New(files storage.Storage, mission int) (*Game, error) {
 	}
 	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(),
 		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]line{},
+		previews: map[int]*ebiten.Image{}, letters: map[casting][]letter{},
 		uniforms: map[uniform]*ebiten.Image{}, muted: map[int]bool{}, levelNames: map[int]string{}, records: map[string]int{}, skirmish: defaultSkirmish()}
 	if g.text, err = loadFonts(); err != nil {
 		return nil, err
@@ -326,7 +337,7 @@ func (g *Game) pause() {
 	if g.net != nil {
 		leave = item{label: "Leave the game", act: g.leaveRoom}
 	}
-	g.menu = menu{top: 320, items: []item{
+	g.menu = menu{top: 330, left: (ScreenWidth - 380) / 2, width: 380, items: []item{
 		{label: "Resume", act: g.unpause},
 		{label: "Options", act: func() { g.options(g.pause) }},
 		leave,

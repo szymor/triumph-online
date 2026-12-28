@@ -149,7 +149,7 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 
 	// The camera moves closer.
 	p := part(t, 0, 2.6)
-	g.film(dst, l, part(t, 0, 0.9), 1+0.1*p*p*(3-2*p)+0.012*max(0, t-2.6), ScreenWidth/2, ScreenHeight/2)
+	g.film(dst, l, part(t, 0, 0.9), 1+0.36*p*p*(3-2*p)+0.012*max(0, t-2.6), FieldWidth/2, FieldHeight/2)
 	if l.flash && t < 0.35 {
 		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(l.top, 0.75*(1-t/0.35)), false)
 	}

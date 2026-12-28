@@ -281,6 +281,9 @@ The mission's music starts when the level begins to open, but nothing moves and 
 
 ## Differences in Triumph Online
 
+- **Screen:** the picture is 1366×768 (16:9). The battlefield keeps its 1024×768 in the middle, and the status bar moved to
+  panels at its sides, so that the top 32 rows of a level can be seen. All menus and texts are laid out anew. The endings
+  show the middle of the original's scenes, or fill the sides with stars.
 - **Transitions:** a new intro replaces the opening of levels. It takes just as long, with only the music playing, and shows
   the level's name and goals. Space, Enter, Esc or a click skips it. Online games and all other screens start at once.
 - **Briefings:** the texts are the original's, but not in capitals. A map shows the level with the units that are there at the

@@ -46,24 +46,30 @@ func chance(n int) float64 {
 	return float64(h>>12) / (1 << 20)
 }
 
-// film draws the battlefield through a camera.
+// film draws the battle through a camera. The panels leave the screen when the camera moves closer.
 func (g *Game) film(dst *ebiten.Image, l *look, strength, zoom, x, y float64) {
-	if g.view == nil {
-		g.view = ebiten.NewImage(ScreenWidth, ScreenHeight)
+	if side := ScreenWidth/2 - FieldWidth/2*zoom; side > 0 {
+		g.drawPanels(dst, PanelWidth-side)
+		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(color.RGBA{A: 255}, 0.5*strength), false)
 	}
-	g.drawBattle(g.view)
-	g.camera(dst, g.view, l, strength, zoom, x, y)
+	g.camera(dst, g.field(), l, strength, zoom, x, y)
 }
 
-// camera draws a picture as large as the screen as seen by a camera that looks at a point. strength tells how much of the
-// look's colours to use.
+// camera draws a picture as seen by a camera that looks at a point. A zoom of 1 shows the picture in its own size. strength
+// tells how much of the look's colours to use.
 func (g *Game) camera(dst, picture *ebiten.Image, l *look, strength, zoom, x, y float64) {
 	if g.edges == nil {
 		g.edges = edges()
 	}
-	// The camera never shows anything outside of the picture.
-	w, h := ScreenWidth/2/zoom, ScreenHeight/2/zoom
-	x, y = max(w, min(ScreenWidth-w, x)), max(h, min(ScreenHeight-h, y))
+	// The camera shows nothing outside of the picture, unless the picture is smaller than the screen.
+	within := func(at, view, size float64) float64 {
+		if view >= size {
+			return size / 2
+		}
+		return max(view/2, min(size-view/2, at))
+	}
+	x = within(x, ScreenWidth/zoom, float64(picture.Bounds().Dx()))
+	y = within(y, ScreenHeight/zoom, float64(picture.Bounds().Dy()))
 	op := &colorm.DrawImageOptions{Filter: ebiten.FilterLinear}
 	op.GeoM.Translate(-x, -y)
 	op.GeoM.Scale(zoom, zoom)
@@ -180,7 +186,7 @@ func edges() *ebiten.Image {
 	for y := range ScreenHeight {
 		for x := range ScreenWidth {
 			d := math.Hypot(float64(x)-ScreenWidth/2, float64(y)-ScreenHeight/2)
-			p.SetRGBA(x, y, faded(white, part(d, 0.35*ScreenHeight, 0.68*ScreenWidth)))
+			p.SetRGBA(x, y, faded(white, part(d, 0.45*ScreenHeight, 0.62*ScreenWidth)))
 		}
 	}
 	return ebiten.NewImageFromImage(p)

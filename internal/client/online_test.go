@@ -13,10 +13,11 @@ import (
 	"github.com/szymor/triumph-online/internal/storage"
 )
 
-// together runs some clients until something is true.
+// together runs some clients until something is true. They play at the normal speed, because the server sends away clients
+// that send too much.
 func together(t *testing.T, what string, ok func() bool, games ...*Game) {
 	t.Helper()
-	for limit := time.Now().Add(20 * time.Second); !ok(); time.Sleep(5 * time.Millisecond) {
+	for limit := time.Now().Add(20 * time.Second); !ok(); time.Sleep(time.Second / sim.TicksPerSecond) {
 		for _, g := range games {
 			g.updateTest()
 			if g.net != nil {

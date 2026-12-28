@@ -36,7 +36,7 @@ func (g *Game) readInput() sim.Input {
 	f := g.game.Frame()
 	if s := f.Find(f.Players[g.game.Slot()].Commander); s != nil {
 		mx, my := ebiten.CursorPosition()
-		in.Aim = aim(float64(mx)-s.X, float64(my)-s.Y)
+		in.Aim = aim(float64(mx-PanelWidth)-s.X, float64(my)-s.Y)
 	}
 	return in
 }

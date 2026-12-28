@@ -2,11 +2,11 @@ package client
 
 import (
 	"image"
-	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 // item is one line of a menu. It either does something or has a value that can be changed.
@@ -15,29 +15,37 @@ type item struct {
 	act    func()
 	value  func() string
 	change func(by int)
+	hint   string // explains the line, in the options
 }
 
 type menu struct {
 	items  []item
 	chosen int
 	top    int // of the first line
-	left   int // of the labels. 0 centres them
+	left   int
+	width  int
+	dense  bool // smaller lines, for long menus
 	mx, my int
 	opened bool // a pointer that rests on a new menu chooses nothing
 }
 
-const lineHeight = 44
-
 func (m *menu) rect(i int) image.Rectangle {
-	y := m.top + i*lineHeight
-	if m.left == 0 {
-		return image.Rect(ScreenWidth/2-200, y, ScreenWidth/2+200, y+lineHeight-4)
+	height := 46
+	if m.dense {
+		height = 38
 	}
-	return image.Rect(m.left-10, y, ScreenWidth-m.left+10, y+lineHeight-4)
+	y := m.top + i*height
+	return image.Rect(m.left, y, m.left+m.width, y+height-4)
 }
+
+// bottom is the position below the last line.
+func (m *menu) bottom() int { return m.rect(len(m.items)).Min.Y }
 
 func (m *menu) update() {
 	n := len(m.items)
+	if n == 0 {
+		return
+	}
 	m.chosen = min(m.chosen, n-1)
 	switch {
 	case repeating(ebiten.KeyArrowUp), repeating(ebiten.KeyW):
@@ -70,24 +78,28 @@ func (m *menu) update() {
 }
 
 func (g *Game) drawMenu(dst *ebiten.Image, m *menu) {
+	face := g.text.menu
+	if m.dense {
+		face = g.text.normal
+	}
 	for n, i := range m.items {
-		c := color.Color(white)
-		if n == m.chosen {
-			c = yellow
-		}
 		r := m.rect(n)
-		y := float64(r.Min.Y + 4)
-		if m.left == 0 {
-			write(dst, i.label, g.text.menu, ScreenWidth/2, y, text.AlignCenter, c)
-			continue
+		x, y, w, h := float64(r.Min.X), float64(r.Min.Y), float64(r.Dx()), float64(r.Dy())
+		c, v := orbit.label, white
+		if n == m.chosen {
+			c, v = white, yellow
+			g.ramp(dst, x, y, w, h, faded(friend, 0.38))
+			vector.FillRect(dst, float32(x), float32(y), 4, float32(h), yellow, false)
 		}
-		write(dst, i.label, g.text.menu, float64(m.left), y, text.AlignStart, c)
+		y += (h - face.Size*1.25) / 2
+		pen(dst, i.label, face, x+18, y, text.AlignStart, c)
 		if i.value != nil {
-			v := i.value()
+			s := i.value()
 			if i.change != nil {
-				v = "‹ " + v + " ›"
+				s = "‹ " + s + " ›"
 			}
-			write(dst, v, g.text.menu, float64(ScreenWidth-m.left), y, text.AlignEnd, c)
+			free := w - 60 - text.Advance(i.label, face)
+			pen(dst, fit(s, face, free), face, x+w-14, y, text.AlignEnd, v)
 		}
 	}
 }

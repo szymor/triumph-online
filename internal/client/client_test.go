@@ -32,7 +32,7 @@ func TestChatText(t *testing.T) {
 	if n := len([]rune(c.text)); n != protocol.MaxChat {
 		t.Errorf("%d characters, want %d", n, protocol.MaxChat)
 	}
-	for range 10 {
+	for range 2 * chatLines {
 		c.add(chatLine{from: "a", text: "b"})
 	}
 	if len(c.lines) != chatLines {
@@ -185,7 +185,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 		if g.screen != briefed || g.campaign.Mission != n || g.level.Number != n {
 			t.Fatalf("screen %d, mission %d, level %d; want mission %d", g.screen, g.campaign.Mission, g.level.Number, n)
 		}
-		if w := g.sheet.words; w[len(w)-1].y+g.sheet.face.Size > briefingBottom {
+		if w := g.sheet.words; w[len(w)-1].y+g.sheet.face.Size > pageBottom {
 			t.Errorf("the briefing of mission %d ends at %.0f", n, w[len(w)-1].y)
 		}
 		if len(g.sheet.goals) == 0 || len(g.sheet.marks) == 0 {
@@ -220,11 +220,11 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 func TestHelpFits(t *testing.T) {
 	g := newTestGame(t, storage.Memory{})
 	for n, p := range helpPages {
-		if p.object != "" && g.helpPicture(n) == nil {
+		if p.object != "" && g.pictureOf(n) == nil {
 			t.Errorf("no picture of %q", p.object)
 		}
-		lines := wrapped(g.helpText(n), 784, func(s string) float64 { return text.Advance(s, g.text.body) })
-		if bottom := g.helpTop(n) + float64(len(lines))*g.text.body.Size*1.3; len(lines) < 1 || bottom > 725 {
+		words, bottom := justified(g.helpText(n), g.helpFace(n), helpLeft, pageTop, g.helpColumn(n))
+		if len(words) < 1 || bottom > pageBottom {
 			t.Errorf("page %q ends at %.0f", p.title, bottom)
 		}
 	}

@@ -93,7 +93,7 @@ func (g *Game) drawIntro(dst *ebiten.Image) {
 	t := (ticks - closingTicks) / sim.TicksPerSecond
 
 	// In the end the picture is exactly the one with which the game begins.
-	x, y := ScreenWidth/2.0, ScreenHeight/2.0
+	x, y := FieldWidth/2.0, FieldHeight/2.0
 	f := g.game.Frame()
 	if s := f.Find(f.Players[g.game.Slot()].Commander); s != nil {
 		x, y = s.X, s.Y

@@ -2,9 +2,9 @@ package client
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"image/color"
+	"strconv"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -134,12 +134,8 @@ func (g *Game) Draw(dst *ebiten.Image) {
 
 func (g *Game) draw(dst *ebiten.Image, s screen) {
 	switch s {
-	case starting:
-		dst.DrawImage(g.scene(sceneTitle), nil)
-		write(dst, "Press any key", g.text.menu, ScreenWidth/2, 560, text.AlignCenter, yellow)
-	case titled:
-		dst.DrawImage(g.scene(sceneTitle), nil)
-		g.drawMenu(dst, &g.menu)
+	case starting, titled:
+		g.drawTitle(dst)
 	case optioned:
 		g.drawOptions(dst)
 	case helped:
@@ -167,8 +163,20 @@ func (g *Game) draw(dst *ebiten.Image, s screen) {
 	}
 }
 
-// drawBattle draws everything that takes part in the battle, and the counters.
+// drawBattle draws the battlefield between the panels.
 func (g *Game) drawBattle(dst *ebiten.Image) {
+	g.drawPanels(dst, 0)
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(PanelWidth, 0)
+	dst.DrawImage(g.field(), op)
+}
+
+// field draws everything that takes part in the battle, on a picture of its own.
+func (g *Game) field() *ebiten.Image {
+	if g.view == nil {
+		g.view = ebiten.NewImage(FieldWidth, FieldHeight)
+	}
+	dst := g.view
 	dst.DrawImage(g.background, nil)
 
 	// The rules run 50 times a second. Drawing between two ticks keeps movement smooth on any screen.
@@ -190,7 +198,7 @@ func (g *Game) drawBattle(dst *ebiten.Image) {
 			}
 		}
 	}
-	g.hud(dst)
+	return dst
 }
 
 func (g *Game) drawMission(dst *ebiten.Image) {
@@ -198,12 +206,13 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 		g.drawFinale(dst)
 	} else {
 		g.drawBattle(dst)
+		g.drawNotes(dst)
 	}
 	if g.settings.Mouse && g.screen == playing && !g.finale.on {
 		x, y := ebiten.CursorPosition()
 		vector.StrokeCircle(dst, float32(x), float32(y), 8, 2, white, true)
 	}
-	g.drawChat(dst, ScreenHeight-34)
+	g.drawBattleChat(dst)
 	g.drawTrouble(dst)
 	if g.screen == paused {
 		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, shade, false)
@@ -211,7 +220,7 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 		if g.net != nil {
 			title = "THE GAME GOES ON"
 		}
-		write(dst, title, g.text.large, ScreenWidth/2, 200, text.AlignCenter, yellow)
+		pen(dst, title, g.text.large, ScreenWidth/2, 230, text.AlignCenter, white)
 		g.drawMenu(dst, &g.menu)
 	}
 }
@@ -230,80 +239,70 @@ func (g *Game) commanderSigns(dst *ebiten.Image, n int, bubble sim.Bubble, x, y 
 	}
 }
 
-func (g *Game) hud(dst *ebiten.Image) {
-	f := g.game.Frame()
-	for i, object := range [...]string{"P 5 (2)", "P 6 (2)", "P 7 (2)", "P 8", "P 9"} {
-		x := [...]float64{297, 402, 506, 609, 14}[i]
-		g.put(dst, g.first(object, "stopped"), x, 3, 1)
-	}
-	counter := g.assets.Objects["Grenades P1"].Counter
-	for i := range sim.MaxPlayers {
-		grenades := 0
-		if i < len(f.Players) {
-			grenades = int(f.Players[i].Grenades)
-		}
-		g.put(dst, counter.Images[grenades], [...]float64{356, 461, 565, 668}[i], 15, 1)
-	}
-	digits := g.assets.Objects["Counter 2"].Counter.Images
-	x := 99
-	for _, c := range []byte(reverse(fmt.Sprint(f.Team(g.game.Slot()).Troops))) {
-		i := digits[c-'0']
-		x -= i.Rect.Dx()
-		op := &ebiten.DrawImageOptions{}
-		op.GeoM.Translate(float64(x), float64(32-i.Rect.Dy()))
-		dst.DrawImage(g.picture(i), op)
-	}
-	s := f.Tick / sim.TicksPerSecond
-	write(dst, fmt.Sprintf("%02d:%02d:%02d", s/3600, s/60%60, s%60), g.text.small, 910, 4, text.AlignStart, green)
-	if g.fps {
-		s := fmt.Sprintf("%.0f FPS  %.0f TPS  %d bugs", ebiten.ActualFPS(), ebiten.ActualTPS(), f.Bugs)
-		if g.net != nil {
-			s += fmt.Sprintf("  %d ms", g.net.conn.Delay().Milliseconds())
-		}
-		write(dst, s,
-			g.text.small, ScreenWidth-10, 24, text.AlignEnd, white)
-	}
-	g.drawModeStatus(dst)
-}
+func sprint(v int) string { return strconv.Itoa(v) }
 
-func reverse(s string) string {
-	b := []byte(s)
-	for i := range len(b) / 2 {
-		b[i], b[len(b)-1-i] = b[len(b)-1-i], b[i]
-	}
-	return string(b)
-}
-
-// drawChat writes the last messages, with the text box below them.
-func (g *Game) drawChat(dst *ebiten.Image, y float64) {
+// drawBattleChat shows the last messages over the battlefield for a while, with the text box below them.
+func (g *Game) drawBattleChat(dst *ebiten.Image) {
+	const left, width, y = PanelWidth + 18, FieldWidth - 36, ScreenHeight - 34
 	if g.chat.open {
-		vector.FillRect(dst, 10, float32(y-4), ScreenWidth-20, 28, shade, false)
-		cursor := ""
-		if time.Now().UnixMilli()/500%2 == 0 {
-			cursor = "_"
-		}
-		to := "Say: "
-		if g.teamChat() {
-			to = "Say to everyone (Tab: team): "
-			if g.chat.team {
-				to = "Say to your team (Tab: everyone): "
-			}
-		}
-		write(dst, to+g.chat.text+cursor, g.text.small, 18, y, text.AlignStart, white)
+		vector.FillRect(dst, left-8, y-4, width+16, 28, shade, false)
+		write(dst, g.chatEntry(width), g.text.small, left, y, text.AlignStart, white)
 	}
-	for i := len(g.chat.lines) - 1; i >= 0; i-- {
-		l := g.chat.lines[i]
-		if !g.chat.open && g.screen != lobbied && g.screen != roomed && time.Since(l.at) > chatShown {
-			break
+	lines := g.chat.lines[max(0, len(g.chat.lines)-chatShort):]
+	for len(lines) > 0 && !g.chat.open && time.Since(lines[0].at) > chatShown {
+		lines = lines[1:]
+	}
+	g.drawChatLines(dst, lines, left, y, width, 0, write)
+}
+
+// drawChatBox shows the chat next to a menu.
+func (g *Game) drawChatBox(dst *ebiten.Image, y, height float64) {
+	bottom := y + height
+	pen(dst, "CHAT", g.text.body, sideLeft, y, text.AlignStart, orbit.label)
+	vector.FillRect(dst, sideLeft, float32(y+28), sideWidth, float32(height-28), faded(color.RGBA{A: 255}, 0.45), false)
+	vector.FillRect(dst, sideLeft, float32(bottom-34), sideWidth, 1, orbit.bottom, false)
+	if g.chat.open {
+		pen(dst, g.chatEntry(sideWidth-24), g.text.small, sideLeft+12, bottom-26, text.AlignStart, white)
+	} else {
+		pen(dst, "Press T to write", g.text.small, sideLeft+12, bottom-26, text.AlignStart, faded(grey, 0.6))
+	}
+	g.drawChatLines(dst, g.chat.lines, sideLeft+12, bottom-40, sideWidth-24, y+34,
+		func(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, align text.Align, c color.Color) {
+			pen(dst, s, face, x, y, align, c.(color.RGBA))
+		})
+}
+
+// chatEntry is the text box. Only the end of a long text fits.
+func (g *Game) chatEntry(width float64) string {
+	to := "Say: "
+	if g.teamChat() {
+		to = "To all (Tab: team): "
+		if g.chat.team {
+			to = "To your team (Tab: all): "
 		}
-		y -= 24
-		s, c := l.from+": "+l.text, color.Color(yellow)
+	}
+	return to + tail(g.chat.text+blink(), g.text.small, width-text.Advance(to, g.text.small))
+}
+
+// drawChatLines writes messages upwards from a position, as long as there is room.
+func (g *Game) drawChatLines(dst *ebiten.Image, lines []chatLine, x, y, width, top float64,
+	write func(*ebiten.Image, string, *text.GoTextFace, float64, float64, text.Align, color.Color)) {
+	const height = 22
+	for i := len(lines) - 1; i >= 0; i-- {
+		l := lines[i]
+		s, c := l.from+": "+l.text, yellow
 		switch {
 		case l.from == "":
 			s, c = l.text, grey
 		case l.team:
 			s, c = l.from+" (team): "+l.text, green
 		}
-		write(dst, s, g.text.small, 18, y, text.AlignStart, c)
+		parts := wrapped(s, width, func(s string) float64 { return text.Advance(s, g.text.small) })
+		if y -= height * float64(len(parts)); y < top {
+			return
+		}
+		for n, p := range parts {
+			write(dst, p.text, g.text.small, x, y+height*float64(n), text.AlignStart, c)
+		}
 	}
 }

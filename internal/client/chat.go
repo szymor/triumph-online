@@ -12,7 +12,8 @@ import (
 )
 
 const (
-	chatLines = 6
+	chatLines = 30
+	chatShort = 6 // during a battle
 	chatShown = 8 * time.Second
 )
 

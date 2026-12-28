@@ -18,15 +18,11 @@ import (
 
 // The briefing before a mission: the orders on the left and a map with the goals and the last results on the right.
 const (
-	briefingLeft   = 56
-	briefingWidth  = 590
-	briefingTop    = 194
-	briefingBottom = 700
-	briefingBar    = 60
+	briefingWidth = 830
 
-	mapLeft  = 700
-	mapWidth = 268
-	mapScale = float64(mapWidth) / ScreenWidth
+	mapWidth = 300
+	mapLeft  = pageLeft + pageWidth - mapWidth
+	mapScale = float64(mapWidth) / FieldWidth
 )
 
 type sheet struct {
@@ -36,7 +32,6 @@ type sheet struct {
 	goals   []string
 	marks   []mark
 	letters []letter
-	half    *ebiten.Image // the level in half the size
 }
 
 // mark is a unit on the map.
@@ -96,20 +91,20 @@ func (g *Game) newSheet() sheet {
 	// Short orders are written in larger letters.
 	for _, s.face = range []*text.GoTextFace{g.text.normal, g.text.body} {
 		s.words = nil
-		y := float64(briefingTop)
+		y := float64(pageTop)
 		for _, p := range paragraphs {
 			var words []word
-			words, y = justified(p, s.face, briefingLeft, y, briefingWidth)
+			words, y = justified(p, s.face, pageLeft, y, briefingWidth)
 			s.words = append(s.words, words...)
 			y += s.face.Size * 0.7
 		}
-		if y <= briefingBottom {
+		if y <= pageBottom {
 			break
 		}
 	}
 	for _, o := range g.level.Objects {
 		x, y := float64(o.X), float64(o.Y)
-		if hostile, ok := markers[o.Object]; ok && x > 0 && y > 0 && x < ScreenWidth && y < ScreenHeight {
+		if hostile, ok := markers[o.Object]; ok && x > 0 && y > 0 && x < FieldWidth && y < FieldHeight {
 			s.marks = append(s.marks, mark{x, y, hostile})
 		}
 	}
@@ -122,9 +117,8 @@ func (g *Game) drawBriefing(dst *ebiten.Image) {
 	if g.screen == briefed {
 		t += min(1.0/sim.TicksPerSecond, time.Since(g.updated).Seconds())
 	}
-	g.camera(dst, g.scene(scenePlanet), orbit, 1, 1.25+0.08*math.Sin(t*0.07), ScreenWidth/2+90*math.Sin(t*0.05), ScreenHeight/2)
-	orbit.drift(dst, t, 0.6)
-	bars(dst, briefingBar)
+	g.space(dst, orbit, t)
+	g.brand(dst, part(t, 0, 0.5))
 
 	// The title
 	if s.letters == nil {
@@ -133,14 +127,14 @@ func (g *Game) drawBriefing(dst *ebiten.Image) {
 	write := func(s string, face *text.GoTextFace, x, y float64, align text.Align, c color.RGBA, at float64) {
 		fadeAt(dst, s, face, x, y, align, c, part(t, at, at+0.3))
 	}
-	write(fmt.Sprintf("MISSION %d OF %d", g.campaign.Mission, campaign.Missions), g.text.body, briefingLeft, 84, text.AlignStart, orbit.label, 0)
+	write(fmt.Sprintf("MISSION %d OF %d", g.campaign.Mission, campaign.Missions), g.text.body, pageLeft, 84, text.AlignStart, orbit.label, 0)
 	gap := 3 + 10*(1-ease(part(t, 0.1, 1.2)))
-	drawLetters(dst, s.letters, briefingLeft-2, 102, gap, t-0.1, 1)
-	vector.FillRect(dst, briefingLeft, 170, float32((mapLeft+mapWidth-briefingLeft)*ease(part(t, 0.2, 1))), 2, orbit.bottom, false)
+	drawLetters(dst, s.letters, pageLeft-2, 102, gap, t-0.1, 1)
+	vector.FillRect(dst, pageLeft, 170, float32(pageWidth*ease(part(t, 0.2, 1))), 2, orbit.bottom, false)
 
 	// The orders
 	for _, w := range s.words {
-		at := 0.3 + 0.0012*(w.y-briefingTop)
+		at := 0.3 + 0.0012*(w.y-pageTop)
 		p := part(t, at, at+0.35)
 		fadeAt(dst, w.text, s.face, w.x+10*(1-ease(p)), w.y, text.AlignStart, white, p)
 	}
@@ -187,24 +181,17 @@ func (g *Game) drawBriefing(dst *ebiten.Image) {
 // drawMap draws the level from above with the known units and returns the position below it.
 func (g *Game) drawMap(dst *ebiten.Image, t float64) float64 {
 	const (
-		top    = briefingTop
-		height = ScreenHeight * mapScale
+		top    = pageTop
+		height = FieldHeight * mapScale
 	)
 	tall := float32(height)
 	shown := part(t, 0.3, 0.8)
-	if g.sheet.half == nil {
-		// Two steps keep the small picture smooth.
-		g.sheet.half = ebiten.NewImage(ScreenWidth/2, ScreenHeight/2)
-		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
-		op.GeoM.Scale(0.5, 0.5)
-		g.sheet.half.DrawImage(g.background, op)
-	}
 	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
 	op.GeoM.Scale(2*mapScale, 2*mapScale)
 	op.GeoM.Translate(mapLeft, top)
 	op.ColorScale.Scale(0.78, 0.76, 0.84, 1)
 	op.ColorScale.ScaleAlpha(float32(shown))
-	dst.DrawImage(g.sheet.half, op)
+	dst.DrawImage(g.preview(g.level.Number), op)
 	for i := 1; i < 8; i++ {
 		c := faded(friend, 0.13*shown)
 		vector.FillRect(dst, float32(mapLeft+mapWidth*i/8), top, 1, tall, c, false)
@@ -228,7 +215,7 @@ func (g *Game) drawMap(dst *ebiten.Image, t float64) float64 {
 			c = enemy
 		}
 		x, y := mapLeft+m.x*mapScale, top+m.y*mapScale
-		since := scan - m.x/ScreenWidth
+		since := scan - m.x/FieldWidth
 		glow := 0.0
 		if since > 0 && since < 0.3 {
 			glow = 1 - since/0.3
@@ -238,13 +225,6 @@ func (g *Game) drawMap(dst *ebiten.Image, t float64) float64 {
 	}
 
 	// The corners of the frame
-	c := faded(orbit.bottom, shown)
-	out := 5 + 14*(1-ease(part(t, 0.3, 0.9)))
-	x0, y0, x1, y1 := float32(mapLeft-out), float32(top-out), float32(mapLeft+mapWidth+out), float32(top+height+out)
-	const long, wide = 22, 2
-	for _, p := range [][4]float32{{x0, y0, long, wide}, {x0, y0, wide, long}, {x1 - long, y0, long, wide}, {x1 - wide, y0, wide, long},
-		{x0, y1 - wide, long, wide}, {x0, y1 - long, wide, long}, {x1 - long, y1 - wide, long, wide}, {x1 - wide, y1 - long, wide, long}} {
-		vector.FillRect(dst, p[0], p[1], p[2], p[3], c, false)
-	}
+	corners(dst, mapLeft, top, mapWidth, height, 5+14*(1-ease(part(t, 0.3, 0.9))), faded(orbit.bottom, shown))
 	return top + height + 20
 }

@@ -2,11 +2,15 @@ package client
 
 import (
 	"fmt"
+	"image"
+	"image/color"
+	"math"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 
 	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/campaign"
@@ -26,10 +30,7 @@ func (g *Game) scene(name string) *ebiten.Image {
 	return g.scenes[name]
 }
 
-const (
-	sceneTitle  = "02-title"
-	scenePlanet = "22-continue"
-)
+const scenePlanet = "22-continue"
 
 // line is a part of a text. The last one of its paragraph is not stretched to the full width.
 type line struct {
@@ -68,7 +69,7 @@ func (g *Game) paragraph(dst *ebiten.Image, s string, face *text.GoTextFace, x, 
 	}
 	words, bottom := spread(lines, face, x, y, width)
 	for _, w := range words {
-		write(dst, w.text, face, w.x, w.y, text.AlignStart, green)
+		pen(dst, w.text, face, w.x, w.y, text.AlignStart, white)
 	}
 	return bottom
 }
@@ -116,7 +117,7 @@ func (g *Game) title() {
 	g.screen = titled
 	g.sound.playMusic("ncar-mix", true)
 	saved := g.store.campaign()
-	m := menu{top: 350}
+	m := menu{top: 340, left: titleLeft, width: 440}
 	if saved != nil {
 		m.items = append(m.items, item{label: fmt.Sprintf("Continue: mission %d", saved.Mission), act: func() {
 			g.campaign = *saved
@@ -128,7 +129,7 @@ func (g *Game) title() {
 			g.newCampaign()
 			return
 		}
-		g.menu = menu{top: 380, chosen: 1, items: []item{
+		g.menu = menu{top: 340, left: titleLeft, width: 440, chosen: 1, items: []item{
 			{label: "Give up the saved campaign", act: g.newCampaign}, {label: "Back", act: g.title}}}
 	}},
 		item{label: "Skirmish", act: g.setup},
@@ -139,6 +140,30 @@ func (g *Game) title() {
 		m.items = append(m.items, item{label: "Quit", act: func() { g.quit = true }})
 	}
 	g.menu = m
+}
+
+const titleLeft = 64
+
+// daylight leaves the colours of the title's picture as they are.
+var daylight = &look{edge: color.RGBA{8, 6, 20, 255}, rise: true,
+	motes:      [3]color.RGBA{{255, 240, 176, 255}, {255, 170, 60, 255}, {255, 110, 40, 255}},
+	saturation: 1, light: 1, red: 1, blue: 1}
+
+func (g *Game) drawTitle(dst *ebiten.Image) {
+	t := seconds()
+	// The picture has the shape of an old screen. The camera shows its upper part, where the faces are.
+	g.camera(dst, g.image("ui/background.png"), daylight, 1, 1.36+0.02*math.Sin(t*0.2), 512, 300+14*math.Sin(t*0.13))
+	g.ramp(dst, 0, 0, 760, ScreenHeight, faded(color.RGBA{4, 10, 24, 255}, 0.94))
+	daylight.drift(dst, t, 0.8)
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(titleLeft-20, 56)
+	dst.DrawImage(g.image("ui/logo.png"), op)
+	if g.screen == starting {
+		fadeAt(dst, "Press any key", g.text.menu, titleLeft+18, 352, text.AlignStart, yellow, 0.65+0.35*math.Sin(t*4))
+	} else {
+		g.drawMenu(dst, &g.menu)
+	}
+	pen(dst, "After Triumph! War 2099 by Anthony Lopes, 2001", g.text.small, ScreenWidth-24, ScreenHeight-32, text.AlignEnd, grey)
 }
 
 func (g *Game) newCampaign() {
@@ -198,22 +223,31 @@ func (g *Game) options(back func()) {
 	again := func() { g.options(back) }
 	difficulty := number("Difficulty", &s.Difficulty, 1, campaign.MinDifficulty, campaign.MaxDifficulty)
 	difficulty.value = func() string { return difficultyNames[s.Difficulty-1] }
+	hinted := func(i item, hint string) item {
+		i.hint = hint
+		return i
+	}
 	g.back = func() {
 		g.store.save("settings", g.settings)
 		g.sound.play("joint4")
 		g.stopTest()
 		back()
 	}
-	g.menu = menu{top: 130, left: 180, items: []item{
-		difficulty,
-		number("Army size (craze-o-meter)", &s.Cap, 5, campaign.MinCap, campaign.MaxCap),
+	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: []item{
+		hinted(difficulty, "How dangerous the bugs are. It counts from the next new campaign. A skirmish has its own."),
+		hinted(number("Army size (craze-o-meter)", &s.Cap, 5, campaign.MinCap, campaign.MaxCap),
+			"How many units may fight at the same time. It counts from the next new campaign. A skirmish has its own."),
 		number("Sound volume", &s.Sound, 1, 0, maxVolume),
 		number("Music volume", &s.Music, 1, 0, maxVolume),
-		toggle("Aim with the mouse", &s.Mouse),
-		toggle("Full screen", &s.Fullscreen),
-		{label: "Name", value: func() string { return s.Name }, act: func() { g.askName(again) }},
-		{label: "Server", value: func() string { return s.Server }, act: func() { g.askServer(again) }},
-		{label: "Test the connection", value: func() string { return g.tested }, act: g.testServer},
+		hinted(toggle("Aim with the mouse", &s.Mouse),
+			"The commander aims at the pointer. The left button fires and the right button gives orders. M switches it at any time."),
+		hinted(toggle("Full screen", &s.Fullscreen), "F11 switches it at any time."),
+		{label: "Name", value: func() string { return s.Name }, act: func() { g.askName(again) },
+			hint: "Other players see it in online games."},
+		{label: "Server", value: func() string { return s.Server }, act: func() { g.askServer(again) },
+			hint: "The computer that holds the rooms for online games. Anyone can run one."},
+		{label: "Test the connection", value: func() string { return g.tested }, act: g.testServer,
+			hint: "Tells whether the server answers, and how fast."},
 		{label: "Back", act: func() { g.back() }},
 	}}
 	g.screen = optioned
@@ -227,24 +261,12 @@ func (g *Game) applySettings() {
 }
 
 func (g *Game) drawOptions(dst *ebiten.Image) {
-	g.heading(dst, "OPTIONS")
+	g.frame(dst, "TRIUMPH ONLINE", "OPTIONS", orbit)
 	g.drawMenu(dst, &g.menu)
-	write(dst, "Difficulty and army size count from the next new campaign. A skirmish has its own.", g.text.small, ScreenWidth/2, 650,
-		text.AlignCenter, grey)
-	write(dst, "Up, Down: choose     Left, Right: change     Esc: back", g.text.small, ScreenWidth/2, 720,
-		text.AlignCenter, grey)
-}
-
-// planet is the background of all screens with text. The original's is brighter, which hides the letters.
-func (g *Game) planet(dst *ebiten.Image) {
-	op := &ebiten.DrawImageOptions{}
-	op.ColorScale.Scale(0.35, 0.35, 0.35, 1)
-	dst.DrawImage(g.scene(scenePlanet), op)
-}
-
-func (g *Game) heading(dst *ebiten.Image, title string) {
-	g.planet(dst)
-	write(dst, title, g.text.large, ScreenWidth/2, 54, text.AlignCenter, green)
+	if m := &g.menu; m.chosen < len(m.items) {
+		g.paragraph(dst, m.items[m.chosen].hint, g.text.body, sideLeft+20, pageTop+8, sideWidth-20)
+	}
+	g.foot(dst, "Up, Down: choose     Left, Right: change     Esc: back")
 }
 
 // The instructions are the original's own, one page for each picture.
@@ -280,21 +302,43 @@ func (g *Game) help() {
 	g.sound.play("menu1")
 }
 
+// The help has the list of its pages on the left, and the text next to it.
+const (
+	helpLeft    = 420
+	helpWidth   = pageLeft + pageWidth - helpLeft
+	helpPicture = 150 // the width of the column for the picture
+	helpLine    = 24
+)
+
+func helpRect(page int) image.Rectangle {
+	y := pageTop - 4 + page*helpLine
+	return image.Rect(pageLeft, y, helpLeft-40, y+helpLine)
+}
+
 func (g *Game) updateHelp() {
-	by := 0
+	page := g.page
 	switch {
 	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
 		g.sound.play("joint4")
 		g.title()
 		return
-	case repeating(ebiten.KeyArrowLeft), repeating(ebiten.KeyA),
+	case inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft):
+		x, y := ebiten.CursorPosition()
+		page++
+		for i := range helpPages {
+			if image.Pt(x, y).In(helpRect(i)) {
+				page = i
+			}
+		}
+	case repeating(ebiten.KeyArrowLeft), repeating(ebiten.KeyA), repeating(ebiten.KeyArrowUp), repeating(ebiten.KeyW),
 		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight):
-		by = -1
-	case repeating(ebiten.KeyArrowRight), repeating(ebiten.KeyD), confirmed():
-		by = 1
+		page--
+	case repeating(ebiten.KeyArrowRight), repeating(ebiten.KeyD), repeating(ebiten.KeyArrowDown), repeating(ebiten.KeyS),
+		confirmed():
+		page++
 	}
-	if by != 0 {
-		g.page = (g.page + by + len(helpPages)) % len(helpPages)
+	if page != g.page {
+		g.page = (page + len(helpPages)) % len(helpPages)
 		g.sound.play("menu1")
 	}
 }
@@ -321,8 +365,8 @@ func (g *Game) helpText(page int) string {
 	return s
 }
 
-// helpPicture returns a page's picture, or nil.
-func (g *Game) helpPicture(page int) *ebiten.Image {
+// pictureOf returns a page's picture, or nil.
+func (g *Game) pictureOf(page int) *ebiten.Image {
 	name := helpPages[page].object
 	o := g.assets.Objects[name]
 	if o == nil {
@@ -369,28 +413,48 @@ func (g *Game) terminalOnWall() *ebiten.Image {
 	return dst
 }
 
-// helpTop returns where the text of a page begins.
-func (g *Game) helpTop(page int) float64 {
-	if i := g.helpPicture(page); i != nil {
-		return helpPictureTop + float64(2*i.Bounds().Dy()) + 25
+// helpColumn returns the width of a page's text.
+func (g *Game) helpColumn(page int) float64 {
+	if g.pictureOf(page) != nil {
+		return helpWidth - helpPicture - 30
 	}
-	return helpPictureTop + 10
+	return helpWidth
 }
 
-const helpPictureTop = 135
+// helpFace returns the letters of a page. Long texts have smaller ones.
+func (g *Game) helpFace(page int) *text.GoTextFace {
+	face := g.text.body
+	if _, bottom := justified(g.helpText(page), face, helpLeft, pageTop, g.helpColumn(page)); bottom > pageBottom {
+		face = g.text.small
+	}
+	return face
+}
 
 func (g *Game) drawHelp(dst *ebiten.Image) {
-	g.heading(dst, helpPages[g.page].title)
-	y := g.helpTop(g.page)
-	if i := g.helpPicture(g.page); i != nil {
+	g.frame(dst, "HOW TO PLAY", helpPages[g.page].title, orbit)
+	for i, p := range helpPages {
+		r, c := helpRect(i), orbit.label
+		if i == g.page {
+			c = white
+			g.ramp(dst, float64(r.Min.X), float64(r.Min.Y), float64(r.Dx()), helpLine-2, faded(friend, 0.38))
+			vector.FillRect(dst, float32(r.Min.X), float32(r.Min.Y), 4, helpLine-2, yellow, false)
+		}
+		pen(dst, p.title, g.text.small, float64(r.Min.X+14), float64(r.Min.Y+1), text.AlignStart, c)
+	}
+	if i := g.pictureOf(g.page); i != nil {
+		w, h := float64(i.Bounds().Dx()), float64(i.Bounds().Dy())
+		// Pixels stay sharp when they grow by a whole number.
+		size := max(1, math.Floor(min(4, (helpPicture-6)/w, 130/h)))
+		const left = helpLeft + helpWidth - helpPicture
+		vector.FillRect(dst, left, pageTop, helpPicture, helpPicture, faded(color.RGBA{190, 170, 110, 255}, 0.28), false)
+		corners(dst, left, pageTop, helpPicture, helpPicture, 5, orbit.bottom)
 		op := &ebiten.DrawImageOptions{}
-		op.GeoM.Scale(2, 2)
-		op.GeoM.Translate(ScreenWidth/2-float64(i.Bounds().Dx()), helpPictureTop)
+		op.GeoM.Scale(size, size)
+		op.GeoM.Translate(left+math.Round((helpPicture-w*size)/2), pageTop+math.Round((helpPicture-h*size)/2))
 		dst.DrawImage(i, op)
 	}
-	g.paragraph(dst, g.helpText(g.page), g.text.body, 120, y, 784)
-	write(dst, fmt.Sprintf("Page %d of %d     Left, Right: turn the page     Esc: back", g.page+1, len(helpPages)),
-		g.text.small, ScreenWidth/2, 730, text.AlignCenter, grey)
+	g.paragraph(dst, g.helpText(g.page), g.helpFace(g.page), helpLeft, pageTop, g.helpColumn(g.page))
+	g.foot(dst, fmt.Sprintf("Page %d of %d     Up, Down: turn the page     Esc: back", g.page+1, len(helpPages)))
 }
 
 // The briefings.
@@ -428,20 +492,10 @@ func (g *Game) brief() {
 	g.sound.playMusic("thewait-3", true)
 }
 
-// results writes the first lines of a mission's score.
-func (g *Game) results(dst *ebiten.Image, x, y float64, s sim.Score, total, lines int) {
-	for i, l := range []struct {
-		label string
-		value int
-	}{{"CASUALTIES:", s.TroopsLost}, {"PLAYER CASUALTIES:", s.CommandersLost}, {"BUG KILLS:", s.Kills},
-		{"MERITS THIS MISSION:", s.Merits()}, {"TOTAL MERITS:", total}}[:lines] {
-		face := g.text.normal
-		if i == 4 {
-			face = g.text.menu
-		}
-		write(dst, l.label, face, x, y+float64(i*42), text.AlignStart, green)
-		write(dst, fmt.Sprint(l.value), face, x+400, y+float64(i*42), text.AlignEnd, green)
-	}
+// scored lists the numbers of a mission.
+func scored(s sim.Score) []number {
+	return []number{{"Bug kills", s.Kills}, {"Troops lost", s.TroopsLost}, {"Commanders lost", s.CommandersLost},
+		{"Merits", s.Merits()}}
 }
 
 // After a lost mission.
@@ -462,22 +516,38 @@ func (g *Game) askRetry() {
 		g.sound.play("joint4")
 		g.title()
 	}
-	g.menu = menu{top: 420, items: []item{{label: "Yes", act: yes}, {label: "No", act: no}}}
+	g.menu = menu{top: 400, left: pageLeft, width: mainWidth, items: []item{{label: "Yes", act: yes}, {label: "No", act: no}}}
 	if !g.campaign.CanRetry() {
 		g.menu.items = []item{{label: "Mission aborted", act: no}}
 	}
 }
 
 func (g *Game) drawRetry(dst *ebiten.Image) {
-	g.heading(dst, "MISSION FAILED")
-	s := "THE MISSION WAS A FAILURE! THE UNIT WAS LOST. WE STILL HAVE A LOCK ON THEIR LAST POSITION.\n\n"
-	s += fmt.Sprintf("LAST MISSION: %d\n\n", g.campaign.Mission)
+	g.frame(dst, fmt.Sprintf("MISSION %d OF %d", g.campaign.Mission, campaign.Missions), "MISSION FAILED", ruins)
+	s := "The unit was lost. We still have a lock on their last position.\n\n"
 	if g.campaign.CanRetry() {
-		s += fmt.Sprintf("SEND MORE TROOPS FOR %d MERITS?", campaign.RetryCost)
+		s += fmt.Sprintf("Send more troops for %d merits?", campaign.RetryCost)
 	} else {
-		s += fmt.Sprintf("NOT ENOUGH MERITS! MORE TROOPS COST %d.", campaign.RetryCost)
+		s += fmt.Sprintf("There are not enough merits. More troops cost %d.", campaign.RetryCost)
 	}
-	g.paragraph(dst, s, g.text.normal, 140, 165, 744)
+	g.paragraph(dst, s, g.text.normal, pageLeft, pageTop+10, mainWidth)
 	g.drawMenu(dst, &g.menu)
-	write(dst, fmt.Sprintf("TOTAL MERITS: %d", g.campaign.Merits), g.text.menu, 120, 650, text.AlignStart, green)
+	y := g.drawPreview(dst, g.campaign.Mission, sideLeft+96, pageTop, 400)
+	g.table(dst, []number{{"Total merits", g.campaign.Merits}}, sideLeft+96, y+6, 400)
+	g.foot(dst, "Up, Down: choose     Enter: go")
+}
+
+// ruins and triumph are the looks of pages after a defeat and a victory.
+var (
+	ruins   = aftermath(defeated, 0.12)
+	triumph = aftermath(victorious, 0.8)
+)
+
+func aftermath(result *look, saturation float64) *look {
+	l := *result
+	l.saturation, l.light, l.edge = saturation, 0.36, result.edge
+	if result == victorious {
+		l.hue = -60 * math.Pi / 180
+	}
+	return &l
 }

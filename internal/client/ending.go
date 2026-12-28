@@ -2,7 +2,6 @@ package client
 
 import (
 	"image/color"
-	"image/png"
 	"math"
 	"math/rand/v2"
 
@@ -11,7 +10,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 
-	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/campaign"
 	"github.com/szymor/triumph-online/internal/sim"
 )
@@ -26,19 +24,6 @@ type ending struct {
 	ship    *ebiten.Image
 }
 
-func loadPicture(name string) (*ebiten.Image, error) {
-	f, err := assets.FS.Open("screens/" + name + ".png")
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	i, err := png.Decode(f)
-	if err != nil {
-		return nil, err
-	}
-	return ebiten.NewImageFromImage(i), nil
-}
-
 func (g *Game) end() {
 	if err := g.store.Remove("campaign"); err != nil {
 		g.fail(err)
@@ -47,8 +32,8 @@ func (g *Game) end() {
 	e := ending{real: g.campaign.Difficulty >= campaign.RealEnding}
 	e.credits = !e.real
 	var err error
-	if e.grenade, err = loadPicture("granade"); err == nil {
-		e.ship, err = loadPicture("smallship")
+	if e.grenade, err = loadPicture("screens/granade.png"); err == nil {
+		e.ship, err = loadPicture("screens/smallship.png")
 	}
 	if err != nil {
 		g.fail(err)
@@ -114,20 +99,30 @@ func (g *Game) updateEnding() {
 	}
 }
 
+// The scenes have the shape of an old screen. A part of them fills the width of the screen.
+const (
+	endingZoom = float64(ScreenWidth) / FieldWidth
+	endingBar  = 76 // the soldiers stand on the lower bar
+)
+
 func (g *Game) drawEnding(dst *ebiten.Image) {
 	if g.ending.credits {
 		g.drawCredits(dst)
 		return
 	}
 	e, now := &g.ending, g.ending.now()
+	if g.view == nil {
+		g.view = ebiten.NewImage(FieldWidth, FieldHeight)
+	}
+	view := g.view
 	// The view moves from one soldier to the other after six seconds, at 12.5 pixels per tick.
-	scroll := clamp((now-600)*sim.TicksPerSecond/100*25/2, 0, ScreenWidth)
+	scroll := clamp((now-600)*sim.TicksPerSecond/100*25/2, 0, FieldWidth)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(-float64(scroll), 0)
-	dst.Fill(color.Black)
-	dst.DrawImage(g.scene("23-end01"), op)
+	view.Fill(color.Black)
+	view.DrawImage(g.scene("23-end01"), op)
 	show := func(object, animation string, x, y int) {
-		g.put(dst, g.first(object, animation), float64(x-scroll), float64(y), 1)
+		g.put(view, g.first(object, animation), float64(x-scroll), float64(y), 1)
 	}
 	if e.shake >= 90 {
 		show("Active 4", "stopped", 188, 508)
@@ -139,12 +134,6 @@ func (g *Game) drawEnding(dst *ebiten.Image) {
 		pose = "walking"
 	}
 	show("Active (6)", pose, 1614, 465)
-	lines := g.assets.Objects["String (13)"].Text
-	if now >= 200 && now < 600 {
-		write(dst, lines[0], g.text.normal, ScreenWidth/2, 630, text.AlignCenter, white)
-	} else if now >= 800 {
-		write(dst, lines[1], g.text.normal, ScreenWidth/2, 630, text.AlignCenter, white)
-	}
 	if t := float64(now-1125) / 100; t >= 0 {
 		// The grenade comes at the viewer: it rises, falls, spins and grows.
 		n := t * sim.TicksPerSecond
@@ -155,18 +144,33 @@ func (g *Game) drawEnding(dst *ebiten.Image) {
 		op.GeoM.Scale(size, size)
 		op.GeoM.Translate(float64(1560-scroll), 400-n*20+n*n/2*0.55)
 		op.Filter = ebiten.FilterLinear
-		dst.DrawImage(e.grenade, op)
+		view.DrawImage(e.grenade, op)
 	}
+	g.camera(dst, view, daylight, 0, endingZoom, FieldWidth/2, 380)
+	bars(dst, endingBar)
+	lines := g.assets.Objects["String (13)"].Text
+	say := func(s string, from, to float64) {
+		t := float64(now) / 100
+		fade(dst, s, g.text.normal, ScreenWidth/2, ScreenHeight-52, white, part(t, from, from+0.3)*(1-part(t, to-0.3, to)))
+	}
+	say(lines[0], 2, 6)
+	say(lines[1], 8, 20)
 }
 
 func (g *Game) drawCredits(dst *ebiten.Image) {
 	e, now := &g.ending, g.ending.now()
-	scene, x, y := "25-cheeze-end", 330.0, 450.0
+	t := float64(now) / 100
+	const width, shipLeft = 390, 70
+	left := float64(pageLeft + pageWidth - width)
+	// The stars fill the screen, and the ship flies on the left of them.
+	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
+	op.GeoM.Scale(endingZoom, endingZoom)
+	op.GeoM.Translate(0, (ScreenHeight-FieldHeight*endingZoom)/2)
+	dst.DrawImage(g.scene("25-cheeze-end"), op)
 	if e.real {
-		scene, y = "24-end02", 560
-	}
-	dst.DrawImage(g.scene(scene), nil)
-	if e.real {
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(-shipLeft, 0)
+		dst.DrawImage(g.scene("24-end02"), op)
 		for _, t := range shipsAt {
 			// Each ship shrinks by a tenth every two ticks on its way from the lower left to the big ship.
 			if age := float64(now-t) / 100; age >= 0 && age < 1.5 {
@@ -174,34 +178,47 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 				op := &ebiten.DrawImageOptions{}
 				op.GeoM.Translate(-190, -115)
 				op.GeoM.Scale(size, size)
-				op.GeoM.Translate(-60+(375+60)*min(1, age), 566-(566-307)*min(1, age))
+				op.GeoM.Translate(-shipLeft-60+(375+60)*min(1, age), 566-(566-307)*min(1, age))
 				op.Filter = ebiten.FilterLinear
 				dst.DrawImage(e.ship, op)
 			}
 		}
+	} else {
+		left = (ScreenWidth - width) / 2
+	}
+	arriving.drift(dst, t, 0.4)
+	bars(dst, pageBar)
+	dark := faded(color.RGBA{A: 255}, 0.7*part(t, 6.5, 7.2))
+	if e.real {
+		vector.FillRect(dst, float32(left-24), pageBar, float32(ScreenWidth-left+24), ScreenHeight-2*pageBar, dark, false)
+	} else {
+		vector.FillRect(dst, float32(left-24), pageBar, width+48, ScreenHeight-2*pageBar, dark, false)
+	}
+	logo := g.image("ui/logo-small.png")
+	if now >= showsAt[0] {
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(left, 92)
+		op.ColorScale.ScaleAlpha(float32(part(t, 6.9, 7.4)))
+		dst.DrawImage(logo, op)
+		vector.FillRect(dst, float32(left), 170, float32(width*ease(part(t, 6.9, 7.9))), 2, orbit.bottom, false)
 	}
 	page := -1
-	for i, t := range showsAt {
-		if now >= t {
+	for i, at := range showsAt {
+		if now >= at {
 			page = i
 		}
 	}
 	if page >= 0 {
-		top := 330.0
-		if !e.real {
-			top = 200
-		}
-		vector.FillRect(dst, 190, float32(top-14), 660, 190, shade, false)
-		g.paragraph(dst, g.assets.Objects["String 2 (3)"].Text[page], g.text.body, 210, top, 620)
+		g.paragraph(dst, g.assets.Objects["String 2 (3)"].Text[page], g.text.body, left, pageTop, width)
 	}
 	if n := (now-3600)/50 + 1; now >= 3600 {
-		vector.FillRect(dst, float32(x-20), float32(y-20), 440, 220, shade, false)
-		g.results(dst, x, y-10, g.campaign.Last, g.campaign.Merits, min(n, 5))
+		rows := append(scored(g.campaign.Last), number{"Total merits", g.campaign.Merits})
+		g.table(dst, rows[:min(n, len(rows))], left, 430, width)
 	}
 	if now >= creditsRead {
 		if !e.real {
-			write(dst, g.assets.Objects["String 4 (2)"].Text[0], g.text.normal, ScreenWidth/2, 680, text.AlignCenter, yellow)
+			pen(dst, g.assets.Objects["String 4 (2)"].Text[0], g.text.normal, ScreenWidth/2, 652, text.AlignCenter, yellow)
 		}
-		write(dst, "press Space to continue", g.text.small, ScreenWidth-20, 742, text.AlignEnd, grey)
+		g.foot(dst, "Press Space to continue")
 	}
 }

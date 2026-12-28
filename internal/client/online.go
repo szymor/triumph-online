@@ -3,8 +3,8 @@ package client
 import (
 	"errors"
 	"fmt"
-	"image/color"
 	"math"
+	"regexp"
 	"strings"
 	"time"
 
@@ -313,6 +313,13 @@ func (g *Game) join(s *protocol.Start) {
 		return
 	}
 	n.names, g.reading = s.Names, false
+	if s.Settings.Mode == sim.Campaign {
+		var err error
+		if g.orders, err = g.briefing(s.Settings.Level); err != nil {
+			g.fail(err)
+			return
+		}
+	}
 	n.game = session.NewRemote(g.assets, g.rules, g.level, s.Slot, n.conn.SendInputs)
 	g.send(protocol.Request{Type: protocol.Loaded})
 	g.prompt = prompt{title: "GET READY", hint: "Waiting for the other players…"}
@@ -325,7 +332,7 @@ func (g *Game) debrief() {
 	g.net.game = nil
 	g.screen = reported
 	g.sound.playMusic("thewait-3", true)
-	g.menu = menu{top: 580, items: []item{{label: "Back to the room", act: g.enterRoom},
+	g.menu = menu{top: reportMenu, left: pageLeft, width: mainWidth, items: []item{{label: "Back to the room", act: g.enterRoom},
 		{label: "Leave the room", act: g.leaveRoom}}}
 }
 
@@ -385,7 +392,7 @@ func (g *Game) lobbyMenu() {
 			state = "playing"
 		}
 		items = append(items, item{label: fmt.Sprintf("%s: %s", r.Host, modeNames[r.Settings.Mode]),
-			value: func() string { return g.levelName(r.Settings.Level) + ", " + state },
+			value: func() string { return state + ", " + g.levelName(r.Settings.Level) },
 			act:   func() { g.send(protocol.Request{Type: protocol.Join, Code: r.Code}) }})
 	}
 	if pages > 1 {
@@ -401,11 +408,11 @@ func (g *Game) lobbyMenu() {
 		g.disconnect()
 		g.title()
 	}
-	g.setItems(items, 110, 110)
+	g.setItems(items)
 }
 
 // setItems replaces the lines of a menu and keeps the chosen one, as others may change it at any time.
-func (g *Game) setItems(items []item, top, left int) {
+func (g *Game) setItems(items []item) {
 	chosen := 0
 	if g.menu.chosen < len(g.menu.items) {
 		chosen = g.menu.chosen
@@ -416,7 +423,7 @@ func (g *Game) setItems(items []item, top, left int) {
 			}
 		}
 	}
-	g.menu.items, g.menu.top, g.menu.left = items, top, left
+	g.menu.items, g.menu.top, g.menu.left, g.menu.width, g.menu.dense = items, pageTop, pageLeft, mainWidth, true
 	g.menu.chosen = min(chosen, len(items)-1)
 }
 
@@ -494,22 +501,23 @@ func (g *Game) teamChat() bool {
 }
 
 func (g *Game) drawLobby(dst *ebiten.Image) {
-	g.heading(dst, "ONLINE")
+	g.frame(dst, strings.ToUpper(g.settings.Server), "ONLINE", orbit)
 	g.drawMenu(dst, &g.menu)
 	if len(g.net.rooms) == 0 {
-		write(dst, "There are no public rooms yet.", g.text.body, ScreenWidth/2, 320, text.AlignCenter, grey)
+		pen(dst, "There are no public rooms yet.", g.text.body, pageLeft+18, float64(g.menu.bottom()+16), text.AlignStart, grey)
 	}
+	g.drawChatBox(dst, pageTop, pageBottom-pageTop)
 	g.drawFoot(dst, "Up, Down: choose     Enter: go     T: chat     Esc: back")
 }
 
 func (g *Game) drawFoot(dst *ebiten.Image, keys string) {
 	if n := g.net; n.notice != "" && time.Since(n.noticed) < 6*time.Second {
-		write(dst, n.notice, g.text.body, ScreenWidth/2, 588, text.AlignCenter, yellow)
+		pen(dst, fit(n.notice, g.text.body, mainWidth), g.text.body, pageLeft, pageBottom-26, text.AlignStart, yellow)
 	}
-	g.drawChat(dst, 734)
-	if !g.chat.open {
-		write(dst, keys, g.text.small, ScreenWidth/2, 740, text.AlignCenter, grey)
+	if g.chat.open {
+		keys = "Enter: send     Esc: cancel"
 	}
+	g.foot(dst, keys)
 	g.drawTrouble(dst)
 }
 
@@ -530,22 +538,20 @@ func (g *Game) drawWait(dst *ebiten.Image) {
 	if g.net != nil && !g.net.welcome {
 		title, hint = "ONLINE", "Connecting to "+g.settings.Server+"…"
 	}
-	g.heading(dst, title)
-	g.paragraph(dst, hint, g.text.normal, 160, 280, 704)
-	write(dst, "Esc: back to the title", g.text.small, ScreenWidth/2, 720, text.AlignCenter, grey)
+	g.frame(dst, "TRIUMPH ONLINE", title, orbit)
+	g.paragraph(dst, hint, g.text.normal, pageLeft, pageTop+10, 900)
+	g.foot(dst, "Esc: back to the title")
 	g.drawTrouble(dst)
 }
 
 func (g *Game) drawPrompt(dst *ebiten.Image) {
-	g.heading(dst, g.prompt.title)
-	cursor := " "
-	if time.Now().UnixMilli()/500%2 == 0 {
-		cursor = "_"
-	}
-	vector.FillRect(dst, 110, 295, ScreenWidth-220, 56, shade, false)
-	write(dst, g.prompt.text+cursor, g.text.menu, ScreenWidth/2, 303, text.AlignCenter, white)
-	write(dst, g.prompt.hint, g.text.body, ScreenWidth/2, 380, text.AlignCenter, grey)
-	write(dst, "Enter: done     Esc: back", g.text.small, ScreenWidth/2, 720, text.AlignCenter, grey)
+	const y, height = pageTop + 20, 60
+	g.frame(dst, "TRIUMPH ONLINE", g.prompt.title, orbit)
+	g.ramp(dst, pageLeft, y, pageWidth, height, faded(friend, 0.38))
+	vector.FillRect(dst, pageLeft, y, 4, height, yellow, false)
+	pen(dst, tail(g.prompt.text+blink(), g.text.menu, pageWidth-40), g.text.menu, pageLeft+20, y+11, text.AlignStart, white)
+	pen(dst, g.prompt.hint, g.text.body, pageLeft+20, y+height+16, text.AlignStart, grey)
+	g.foot(dst, "Enter: done     Esc: back")
 }
 
 // A room.
@@ -692,7 +698,7 @@ func (g *Game) roomMenu() {
 		g.sound.play("joint4")
 		g.leaveRoom()
 	}
-	g.setItems(items, 104, 180)
+	g.setItems(items)
 }
 
 // playerMenu is what can be done about another player. It is left for the room by any change there.
@@ -724,7 +730,7 @@ func (g *Game) playerMenu(t protocol.Seat) {
 	}
 	items = append(items, item{label: "Back", act: back})
 	g.back = back
-	g.menu = menu{top: 200, left: 180, items: items}
+	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: items}
 }
 
 func (g *Game) showBriefing() {
@@ -737,22 +743,45 @@ func (g *Game) showBriefing() {
 	g.reading = true
 }
 
+var gaps = regexp.MustCompile(`\n\s*\n`)
+
 func (g *Game) drawRoom(dst *ebiten.Image) {
 	r := g.net.room
 	if g.reading {
-		g.heading(dst, g.prompt.title)
-		g.paragraph(dst, g.prompt.hint, g.text.body, 120, 145, 784)
-		write(dst, "press any key to go back", g.text.small, ScreenWidth/2, 738, text.AlignCenter, green)
+		g.frame(dst, "MISSION BRIEFING", strings.ToUpper(g.levelName(r.Settings.Level)), orbit)
+		orders := sentences(strings.TrimSpace(goal.ReplaceAllString(g.prompt.hint, "")))
+		orders = gaps.ReplaceAllString(orders, "\n\n")
+		g.paragraph(dst, orders, g.text.body, pageLeft, pageTop, briefingWidth)
+		y := g.drawPreview(dst, r.Settings.Level, mapLeft, pageTop+5, mapWidth)
+		pen(dst, "OBJECTIVES", g.text.body, mapLeft, y, text.AlignStart, orbit.label)
+		y += 28
+		for _, s := range goals(g.prompt.hint) {
+			y = g.paragraph(dst, sentences(s), g.text.body, mapLeft, y, mapWidth) + 4
+		}
+		g.foot(dst, "Press any key to go back")
 		return
 	}
-	g.heading(dst, "ROOM "+r.Code)
-	g.drawMenu(dst, &g.menu)
-	if r.Settings.Mode == sim.Campaign {
-		write(dst, fmt.Sprintf("Merits: %d", r.Merits), g.text.normal, ScreenWidth-30, 20, text.AlignEnd, color.Color(green))
-	}
+	label := "ONLINE"
 	if r.Playing {
-		write(dst, "The game goes on.", g.text.normal, 30, 20, text.AlignStart, grey)
+		label = "THE GAME GOES ON"
 	}
+	g.frame(dst, label, "ROOM "+r.Code, orbit)
+	g.drawMenu(dst, &g.menu)
+
+	const small = 240
+	bottom := g.drawPreview(dst, r.Settings.Level, sideLeft, pageTop+5, small)
+	x, width := float64(sideLeft+small+24), float64(sideWidth-small-24)
+	pen(dst, g.levelName(r.Settings.Level), g.text.normal, x, pageTop, text.AlignStart, orbit.label)
+	about := modeGoals[r.Settings.Mode]
+	if r.Settings.Mode == sim.Campaign {
+		about = fmt.Sprintf("Mission %d of %d. The campaign goes on from here, and merits belong to the room.",
+			r.Settings.Level, campaign.Missions)
+	}
+	y := g.paragraph(dst, about, g.text.small, x, pageTop+34, width)
+	if r.Settings.Mode == sim.Campaign {
+		pen(dst, fmt.Sprintf("Merits: %d", r.Merits), g.text.normal, x, y+8, text.AlignStart, yellow)
+	}
+	g.drawChatBox(dst, bottom+4, pageBottom-bottom-4)
 	g.drawFoot(dst, "Left, Right: change     Enter: choose     T: chat     Esc: leave")
 }
 
