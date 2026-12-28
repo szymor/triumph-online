@@ -258,7 +258,7 @@ class Printer:
         parent, flags, x, y = struct.unpack_from("<HHhh", data, 0)
         if parent == 0xFFFF:
             return f"({x}, {y})"
-        relation = " (action point)" if flags & 1 else ""
+        relation = (" (action point)" if flags & 2 else "") + (" (same direction)" if flags & 4 else "")
         return f"({x:+d}, {y:+d}) from {self.name(parent)}{relation}"
 
     def param(self, code, data):

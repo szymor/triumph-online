@@ -19,7 +19,7 @@
 6: timer equals 11 s
       > [Active] set animation 'Walking' (1)
 7: timer equals 11.25 s
-      > create [granade] at (+0, +0) from [Active]
+      > create [granade] at (+0, +0) from [Active] (action point)
       > [granade] set centre 101 103
 8: timer is before 12.75 s
    & [granade] number of objects > 0

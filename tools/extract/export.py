@@ -108,6 +108,13 @@ def describe_object(app, obj):
     if obj.kind == fusion.COUNTER:
         at = fusion.u16(obj.data, 10) + 2
         d["counter"] = dict(zip(("start", "min", "max"), struct.unpack_from("<3i", obj.data, at)))
+        display = fusion.u16(obj.data, 12)
+        if display:
+            # Style 1 shows digits (0-9 - + . e), style 4 shows one image per value.
+            style, _, count = struct.unpack_from("<3H", obj.data, display + 10)
+            if style in (1, 4):
+                d["counter"]["style"] = {1: "digits", 4: "images"}[style]
+                d["counter"]["images"] = list(struct.unpack_from(f"<{count}H", obj.data, display + 16))
     return d
 
 
@@ -173,7 +180,10 @@ def export_frames(app, out, rules_dir, keys):
             if obj.kind in (fusion.BACKDROP, fusion.QUICK_BACKDROP):
                 d["backdrops"].append(backdrop(obj, i))
             else:
-                d["objects"].append({"object": keys[i.object], "x": i.x, "y": i.y})
+                placed = {"object": keys[i.object], "x": i.x, "y": i.y}
+                if i.parent_type:
+                    placed["template"] = True
+                d["objects"].append(placed)
         if n in missions:
             name = f"levels/{missions.index(n) + 1}-{slug(frame.name)}"
         else:

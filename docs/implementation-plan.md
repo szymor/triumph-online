@@ -89,6 +89,7 @@ Go 1.27, Ebitengine v2.10, `coder/websocket` v1.8 and `ebitenui` v0.7 for menus.
 - Settings go through a small storage interface: a file on desktop, local storage in the browser.
 - No reliance on multiple threads in the client.
 - Audio starts only after the first click or key press.
+- The browser client leaves out the music, so the game downloads faster. Sound effects stay. Linux and Windows keep both.
 - `scripts/check.sh` builds the client for WebAssembly from M0, so breakage shows up early.
 
 ## 4. Milestones
@@ -123,6 +124,20 @@ unit and weapon.
 - **Load test:** several full rooms without graphics, recording CPU and memory per room.
 
 **Done when** Desert Canyon can be won and lost, and the load test shows a safe number of rooms for the VPS.
+
+Desert Canyon already needed tanks, reinforcements, air support, growplants and Advanced Krates, so these are done here
+instead of in M3.
+
+**Load test result** (`go run ./cmd/triumph-load`, 4 random players, highest difficulty, on a Ryzen 3 PRO 4450U):
+
+| Rooms | Troop and bug limit | Threads | Average tick | CPU per room | Memory per room |
+|---|---|---|---|---|---|
+| 20 | 50 | 1 | 0.03 ms | 0.14% of a thread | 67 kB |
+| 200 | 50 | 8 | 0.06 ms | 0.29% of a thread | 67 kB |
+| 100 | 100 | 8 | 0.07 ms | 0.34% of a thread | 68 kB |
+
+A tick may take 20 ms. At half load, one thread could run about 150 rooms' rules. This leaves out networking, which does
+not exist yet and will probably be the real limit. Until M6 measures it on the VPS, plan for 25 rooms per core.
 
 ### M3: Campaign
 - Remaining mechanics: doors, terminals, reinforcements, air strikes, tanks, cannons, breakable walls, telepads,

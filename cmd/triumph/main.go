@@ -10,10 +10,14 @@ import (
 )
 
 func main() {
+	game, err := client.New()
+	if err != nil {
+		log.Fatal(err)
+	}
 	ebiten.SetWindowTitle("Triumph Online")
 	ebiten.SetWindowSize(client.ScreenWidth, client.ScreenHeight)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	if err := ebiten.RunGame(client.New()); err != nil {
+	if err := ebiten.RunGame(game); err != nil {
 		log.Fatal(err)
 	}
 }

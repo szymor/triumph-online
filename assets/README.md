@@ -22,7 +22,8 @@ Building the game does not need the original.
 - `backdrops` are drawn first, in order. Their `x`, `y` is the top left corner.
   - A backdrop has either an `image` or a `colour`. With a `size`, the image is repeated to fill it and cut off at the edge.
   - `solid` means units cannot pass: `box` blocks the whole rectangle, `shape` only the visible pixels.
-- `objects` are drawn on top. Their `x`, `y` is where the image's hotspot goes. Objects outside the level are templates.
+- `objects` are drawn on top. Their `x`, `y` is where the image's hotspot goes. An
+  object marked `template` is not in the level at the start. The rules create it later.
 - `blend: "or"` combines the bits of the colour with the picture behind it.
 
 ## Objects

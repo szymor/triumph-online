@@ -103,6 +103,10 @@ commander.
   - `b` 0–5: turn toward a Krate. 11–12: an egg. 13–14: the level's objective marker.
   - When attacking, `b` 0–10 and 13–14 turn toward a Krate instead.
 - They turn every 0.1 s.
+- All of them turn toward the same Krate: the newest one. The same goes for eggs and tanks, and for Krates that turn
+  toward troops. This is **inferred**. It fits three recordings of an idle Desert Canyon better than the other choices
+  tried, such as spreading the targets. Troops alive after 20, 40, 60 and 80 s: about 17, 11, 6 and 2 in the recordings,
+  and 19, 10, 5 and 2.5 in our rules.
 
 | Weapon | Fires every | When defending |
 | --- | --- | --- |
@@ -253,3 +257,9 @@ The game also contains a "cheeze end" screen for easy or cheated wins. No rule l
 | Player 2 | Arrows | Numpad * | Numpad − |
 
 Button 1 fires, opens doors and uses terminals. Button 2 gives orders. Both together throw grenades.
+
+## Differences in Triumph Online
+
+- **Merits:** the original counts several deaths at the same moment as one. We count each of them.
+- **Commander and walls:** a commander slides along walls. How the original handles this has not been checked, so it is a
+  **guess**. So is the way units bounce.

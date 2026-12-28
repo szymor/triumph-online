@@ -14,7 +14,7 @@
     {"object": "String 6", "x": 330, "y": 645},
     {"object": "String 7", "x": 330, "y": 675},
     {"object": "String 8", "x": 330, "y": 705},
-    {"object": "smallship", "x": 0, "y": 0},
+    {"object": "smallship", "x": 0, "y": 0, "template": true},
     {"object": "Active (5)", "x": 375, "y": 307},
     {"object": "Score", "x": 517, "y": 604},
     {"object": "Score 3", "x": 487, "y": 664},

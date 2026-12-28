@@ -246,22 +246,22 @@
    & every 0.33 s
       > play sound 'GRENADE'
       > [Grenades P1] subtract from counter 1
-      > create [Trown Grenade] at (+0, +0) from [Commander1] (action point)
+      > create [Trown Grenade] at (+0, +0) from [Commander1] (action point) (same direction)
 57: [Commander1] flag is on 0
    & player 1: control held button 1
    & every 0.25 s
       > play sound 'M 162'
-      > create [bullet] at (+0, +0) from [Commander1] (action point)
+      > create [bullet] at (+0, +0) from [Commander1] (action point) (same direction)
 58: [Commander1] flag is on 1
    & player 1: control held button 1
    & every 0.25 s
-      > create [Plasma Ball] at (+0, +0) from [Commander1] (action point)
-      > create [Plasma Flash] at (+0, +0) from [Commander1] (action point)
+      > create [Plasma Ball] at (+0, +0) from [Commander1] (action point) (same direction)
+      > create [Plasma Flash] at (+0, +0) from [Commander1] (action point) (same direction)
       > play sound 'plasma 3'
 59: [Commander1] flag is on 2
    & player 1: control held button 1
    & every 0.18 s
-      > create [Flame] at (+0, +0) from [Commander1] (action point)
+      > create [Flame] at (+0, +0) from [Commander1] (action point) (same direction)
       > play sound 'flame (2)'
 60: player 1: control pressed button 2
    & not player 1: control held button 1
@@ -517,22 +517,22 @@
    & [Troop] value #2 > 5
    & [Troop] value #0 <> 4
    & every 0.4 s
-      > create [bullet] at (+0, +0) from [Troop] (action point)
+      > create [bullet] at (+0, +0) from [Troop] (action point) (same direction)
       > play sound 'M 162'
 120: [Troop] flag is on 1
    & [Troop] value #2 <= 10
    & [Troop] value #2 > 5
    & every 0.35 s
    & [Troop] value #0 <> 4
-      > create [Plasma Flash] at (+0, +0) from [Troop] (action point)
-      > create [Plasma Ball] at (+0, +0) from [Troop] (action point)
+      > create [Plasma Flash] at (+0, +0) from [Troop] (action point) (same direction)
+      > create [Plasma Ball] at (+0, +0) from [Troop] (action point) (same direction)
       > play sound 'plasma 3'
 121: [Troop] flag is on 2
    & [Troop] value #2 <= 10
    & [Troop] value #2 > 5
    & every 0.25 s
    & [Troop] value #0 <> 4
-      > create [Flame] at (+0, +0) from [Troop] (action point)
+      > create [Flame] at (+0, +0) from [Troop] (action point) (same direction)
       > play sound 'flame (2)'
 122: [Troop] flag is on 0
    & [Troop] value #2 <= 10
@@ -540,21 +540,21 @@
    & every 0.2 s
    & [Troop] value #0 = 4
       > play sound 'M 162'
-      > create [bullet] at (+0, +0) from [Troop] (action point)
+      > create [bullet] at (+0, +0) from [Troop] (action point) (same direction)
 123: [Troop] flag is on 1
    & [Troop] value #2 <= 10
    & [Troop] value #2 > 5
    & every 0.25 s
    & [Troop] value #0 = 4
-      > create [Plasma Flash] at (+0, +0) from [Troop] (action point)
-      > create [Plasma Ball] at (+0, +0) from [Troop] (action point)
+      > create [Plasma Flash] at (+0, +0) from [Troop] (action point) (same direction)
+      > create [Plasma Ball] at (+0, +0) from [Troop] (action point) (same direction)
       > play sound 'plasma 3'
 124: [Troop] flag is on 2
    & [Troop] value #2 <= 10
    & [Troop] value #2 > 5
    & every 0.2 s
    & [Troop] value #0 = 4
-      > create [Flame] at (+0, +0) from [Troop] (action point)
+      > create [Flame] at (+0, +0) from [Troop] (action point) (same direction)
       > play sound 'flame (2)'
 125: [Krate attack] is overlapping [Troop]
       > [Krate attack] destroy
@@ -632,7 +632,7 @@
    & every 0.05 s
       > [Direction Calculator] turn [Krate Ground Bug] (+0, +0) from [growplant]
 152: [Krate Ground Bug] collides with [growplant]
-      > create [Evolving Bug] at (+0, +0) from [Krate Ground Bug] (action point)
+      > create [Evolving Bug] at (+0, +0) from [Krate Ground Bug] (same direction)
       > [growplant] destroy
       > [Krate Ground Bug] destroy
 153: [Krate Ground Bug] animation finished 'Falling' (8)
@@ -674,13 +674,13 @@
    & [Krate Ground Bug] value #0 < [DIFFICULTY VALUES].value 0
    & only once while true
       > play sound 'A-spit'
-      > create [Alien Spit] at (+0, +0) from [Krate Ground Bug] (action point)
+      > create [Alien Spit] at (+0, +0) from [Krate Ground Bug] (action point) (same direction)
 162: [Krate Ground Bug] value #2 = 6
    & [Krate Ground Bug] value #1 <= 2
    & [Krate Ground Bug] value #0 < [DIFFICULTY VALUES].value 0
    & only once while true
       > play sound 'A-spit'
-      > create [Alien Spit] at (+0, +0) from [Krate Ground Bug] (action point)
+      > create [Alien Spit] at (+0, +0) from [Krate Ground Bug] (action point) (same direction)
 163: [Krate Ground Bug] collides with [Commander1]
    & [Krate Ground Bug] value #1 <= 20
    & only once while true
@@ -720,7 +720,7 @@
 169: [Krate Ground Bug] animation is playing 'Climbing' (9)
    & [Krate Ground Bug] animation frame = 1
    & only once while true
-      > create [Krate attack] at (+0, +0) from [Krate Ground Bug] (action point)
+      > create [Krate attack] at (+0, +0) from [Krate Ground Bug] (action point) (same direction)
 170: [Krate Ground Bug] animation finished 'Climbing' (9)
       > [Krate Ground Bug] restore animation
       > [Krate Ground Bug] stop
@@ -837,10 +837,10 @@
       > [Large explosive drum] set animation 'Crouch downg' (10)
 217: [Large explosive drum] animation is playing 'Crouch downg' (10)
    & every 0.1 s
-      > create [Grenade Explosion] at (+0, +0) from [Large explosive drum]
+      > create [Grenade Explosion] at (+0, +0) from [Large explosive drum] (action point)
 218: [Large explosive drum] animation is playing 'Crouch downg' (10)
    & every 0.14 s
-      > create [Smoke] at (+0, +0) from [Large explosive drum]
+      > create [Smoke] at (+0, +0) from [Large explosive drum] (action point)
 219: [Large explosive drum] animation finished 'Crouch downg' (10)
       > [Large explosive drum] destroy
 220: start of frame
@@ -851,7 +851,7 @@
 222: [Troop Carrier] is stopped
    & every 1 s
    & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value
-      > create [Troop] at (+0, +0) from [Troop Carrier] (action point)
+      > create [Troop] at (+0, +0) from [Troop Carrier] (action point) (same direction)
       > [Troop Carrier] turn on flag 0
 223: [Troop Carrier] speed = 10
    & only once while true
@@ -865,11 +865,11 @@
    & [Air Support] is inside the play area
    & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value
    & not [Air Support] is overlapping a backdrop
-      > create [Drop troop] at (+0, +0) from [Air Support] (action point)
+      > create [Drop troop] at (+0, +0) from [Air Support] (same direction)
       > [Air Support] bring to front
 227: every 0.33 s
    & [Air Support] is inside the play area
-      > create [bullet] at (+0, +0) from [Air Support] (action point)
+      > create [bullet] at (+0, +0) from [Air Support] (action point) (same direction)
       > play sound 'M 162'
 228: every 1 s
    & [Air Support] is inside the play area
@@ -965,7 +965,7 @@
       > [Alien Spit] destroy
 263: [Big Explosion] animation is playing 'Stopped' (0)
    & every 0.07 s
-      > create [Smoke] at (+0, +0) from [Big Explosion]
+      > create [Smoke] at (+0, +0) from [Big Explosion] (action point)
 264: [Big Explosion] animation finished 'Stopped' (0)
       > [Big Explosion] destroy
 265: [Big Explosion] is outside the play area
@@ -975,59 +975,59 @@
 267: [Troop] number of objects > 0
    & [Commander1] none left
    & every 10 s
-      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point] (action point)
 268: [Troop] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Air Support] number of objects > 0
    & [Commander1] none left
    & every 10 s
-      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point] (action point)
 269: [Troop] number of objects = 0
    & [Air Support] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Commander1] none left
    & every 10 s
-      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point] (action point)
 270: [Troop] number of objects = 0
    & [Troop Carrier] number of objects = 0
    & [Air Support] number of objects > 0
    & [Commander1] none left
    & every 10 s
-      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point]
+      > create [Commander1] at (+0, +0) from [P1 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P1 Spawn Point] (action point)
 271: [Troop] number of objects > 0
    & [Commander 2] none left
    & every 10 s
    & global value #0 >= 2
-      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point] (action point)
 272: [Troop] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Air Support] number of objects > 0
    & [Commander 2] none left
    & every 10 s
    & global value #0 >= 2
-      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point] (action point)
 273: [Troop] number of objects = 0
    & [Air Support] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Commander 2] none left
    & every 10 s
    & global value #0 >= 2
-      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point] (action point)
 274: [Troop] number of objects = 0
    & [Troop Carrier] number of objects = 0
    & [Air Support] number of objects > 0
    & [Commander 2] none left
    & every 10 s
    & global value #0 >= 2
-      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point]
+      > create [Commander 2] at (+0, +0) from [P2 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P2 Spawn Point] (action point)
 275: [Commander 2] collides with the background
       > [Commander 2] bounce
 276: [Commander 2] leaves the play area
@@ -1106,22 +1106,22 @@
    & every 0.33 s
       > play sound 'GRENADE'
       > [Grenades P 2] subtract from counter 1
-      > create [Trown Grenade] at (+0, +0) from [Commander 2] (action point)
+      > create [Trown Grenade] at (+0, +0) from [Commander 2] (action point) (same direction)
 293: [Commander 2] flag is on 0
    & player 2: control held button 1
    & every 0.25 s
       > play sound 'M 162'
-      > create [bullet] at (+0, +0) from [Commander 2] (action point)
+      > create [bullet] at (+0, +0) from [Commander 2] (action point) (same direction)
 294: [Commander 2] flag is on 1
    & player 2: control held button 1
    & every 0.25 s
-      > create [Plasma Ball] at (+0, +0) from [Commander 2] (action point)
-      > create [Plasma Flash] at (+0, +0) from [Commander 2] (action point)
+      > create [Plasma Ball] at (+0, +0) from [Commander 2] (action point) (same direction)
+      > create [Plasma Flash] at (+0, +0) from [Commander 2] (action point) (same direction)
       > play sound 'plasma 3'
 295: [Commander 2] flag is on 2
    & player 2: control held button 1
    & every 0.18 s
-      > create [Flame] at (+0, +0) from [Commander 2] (action point)
+      > create [Flame] at (+0, +0) from [Commander 2] (action point) (same direction)
       > play sound 'flame (2)'
 296: player 2: control pressed button 2
    & not player 2: control held button 1
@@ -1252,7 +1252,7 @@
 335: [Tank] value #2 <= 15
    & [Tank] value #2 > 10
    & every 0.2 s
-      > create [bullet] at (+0, +0) from [Tank] (action point)
+      > create [bullet] at (+0, +0) from [Tank] (action point) (same direction)
       > play sound 'gun2'
 336: [Krate attack] is overlapping [Tank]
       > [Krate attack] destroy
@@ -1357,14 +1357,14 @@
    & [Advanced Krate Bug] value #1 <= 2
    & only once while true
       > play sound 'A-spit'
-      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point)
+      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point) (same direction)
 369: not [Advanced Krate Bug] is overlapping [Commander1]
    & [Advanced Krate Bug] value #2 = 6
    & [Advanced Krate Bug] value #1 <= 2
    & [Commander1] number of objects > 0
    & only once while true
       > play sound 'A-spit'
-      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point)
+      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point) (same direction)
 370: [Advanced Krate Bug] collides with [Commander1]
    & [Advanced Krate Bug] value #1 <= 15
    & only once while true
@@ -1377,7 +1377,7 @@
    & [Commander 2] number of objects > 0
    & only once while true
       > play sound 'A-spit'
-      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point)
+      > create [Alien Spit] at (+0, +0) from [Advanced Krate Bug] (action point) (same direction)
 372: [Advanced Krate Bug] collides with [Commander 2]
    & [Advanced Krate Bug] value #1 <= 20
    & only once while true
@@ -1405,7 +1405,7 @@
 376: [Advanced Krate Bug] animation is playing 'Climbing' (9)
    & [Advanced Krate Bug] animation frame = 1
    & only once while true
-      > create [Krate attack] at (+0, +0) from [Advanced Krate Bug] (action point)
+      > create [Krate attack] at (+0, +0) from [Advanced Krate Bug] (action point) (same direction)
 377: [Advanced Krate Bug] animation finished 'Climbing' (9)
       > [Advanced Krate Bug] restore animation
       > [Advanced Krate Bug] stop
@@ -1414,9 +1414,9 @@
    & only once while true
    & [Krate Ground Bug] number of objects < [MAX CHARACTER LIMIT].counter value
    & [Advanced Krate Bug] is inside the play area
-      > create [Krate Ground Bug] at (+0, +0) from [Advanced Krate Bug]
+      > create [Krate Ground Bug] at (+0, +0) from [Advanced Krate Bug] (action point)
       > [Advanced Krate Bug] bring to front
-      > create [splat] at (+0, +0) from [Advanced Krate Bug]
+      > create [splat] at (+0, +0) from [Advanced Krate Bug] (action point)
       > play sound 'BA-sound'
 379: [Advanced Krate Bug] value #0 >= [DIFFICULTY VALUES].value 1
       > [Advanced Krate Bug] stop
@@ -1427,10 +1427,10 @@
       > [Advanced Krate Bug] destroy
 381: [Advanced Krate Bug] animation is playing 'Crouch down' (10)
    & every 0.15 s
-      > create [splat] at (+0, +0) from [Advanced Krate Bug]
+      > create [splat] at (+0, +0) from [Advanced Krate Bug] (action point)
 382: [Advanced Krate Bug] animation is playing 'Crouch down' (10)
    & every 0.33 s
-      > create [Krate Ground Bug] at (+0, +0) from [Advanced Krate Bug]
+      > create [Krate Ground Bug] at (+0, +0) from [Advanced Krate Bug] (action point)
 383: [Advanced Krate Bug] x position > 1024
       > [Advanced Krate Bug] destroy
 384: [Advanced Krate Bug] x position < 0
@@ -1517,22 +1517,22 @@
    & every 0.33 s
       > play sound 'GRENADE'
       > [Grenades P 3] subtract from counter 1
-      > create [Trown Grenade] at (+0, +0) from [Commander 3] (action point)
+      > create [Trown Grenade] at (+0, +0) from [Commander 3] (action point) (same direction)
 405: [Commander 3] flag is on 0
    & player 3: control held button 1
    & every 0.25 s
       > play sound 'M 162'
-      > create [bullet] at (+0, +0) from [Commander 3] (action point)
+      > create [bullet] at (+0, +0) from [Commander 3] (action point) (same direction)
 406: [Commander 3] flag is on 1
    & player 3: control held button 1
    & every 0.25 s
-      > create [Plasma Ball] at (+0, +0) from [Commander 3] (action point)
-      > create [Plasma Flash] at (+0, +0) from [Commander 3] (action point)
+      > create [Plasma Ball] at (+0, +0) from [Commander 3] (action point) (same direction)
+      > create [Plasma Flash] at (+0, +0) from [Commander 3] (action point) (same direction)
       > play sound 'plasma 3'
 407: [Commander 3] flag is on 2
    & player 3: control held button 1
    & every 0.18 s
-      > create [Flame] at (+0, +0) from [Commander 3] (action point)
+      > create [Flame] at (+0, +0) from [Commander 3] (action point) (same direction)
       > play sound 'flame (2)'
 408: player 3: control pressed button 2
    & not player 3: control held button 1
@@ -1649,22 +1649,22 @@
    & every 0.33 s
       > play sound 'GRENADE'
       > [Grenades P 4] subtract from counter 1
-      > create [Trown Grenade] at (+0, +0) from [Commander 4] (action point)
+      > create [Trown Grenade] at (+0, +0) from [Commander 4] (action point) (same direction)
 434: [Commander 4] flag is on 0
    & player 4: control held button 1
    & every 0.25 s
       > play sound 'M 162'
-      > create [bullet] at (+0, +0) from [Commander 4] (action point)
+      > create [bullet] at (+0, +0) from [Commander 4] (action point) (same direction)
 435: [Commander 4] flag is on 1
    & player 4: control held button 1
    & every 0.25 s
-      > create [Plasma Ball] at (+0, +0) from [Commander 4] (action point)
-      > create [Plasma Flash] at (+0, +0) from [Commander 4] (action point)
+      > create [Plasma Ball] at (+0, +0) from [Commander 4] (action point) (same direction)
+      > create [Plasma Flash] at (+0, +0) from [Commander 4] (action point) (same direction)
       > play sound 'plasma 3'
 436: [Commander 4] flag is on 2
    & player 4: control held button 1
    & every 0.18 s
-      > create [Flame] at (+0, +0) from [Commander 4] (action point)
+      > create [Flame] at (+0, +0) from [Commander 4] (action point) (same direction)
       > play sound 'flame (2)'
 437: player 4: control pressed button 2
    & not player 4: control held button 1
@@ -1711,62 +1711,62 @@
    & [Commander 3] none left
    & every 10 s
    & global value #0 >= 3
-      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point] (action point)
 448: [Troop] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Air Support] number of objects > 0
    & [Commander 3] none left
    & every 10 s
    & global value #0 >= 3
-      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point] (action point)
 449: [Troop] number of objects = 0
    & [Air Support] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Commander 3] none left
    & every 10 s
    & global value #0 >= 3
-      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point] (action point)
 450: [Troop] number of objects = 0
    & [Troop Carrier] number of objects = 0
    & [Air Support] number of objects > 0
    & [Commander 3] none left
    & every 10 s
    & global value #0 >= 3
-      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point]
+      > create [Commander 3] at (+0, +0) from [P3 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P3 Spawn Point] (action point)
 451: [Troop] number of objects > 0
    & [Commander 4] none left
    & every 10 s
    & global value #0 >= 4
-      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point] (action point)
 452: [Troop] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Air Support] number of objects > 0
    & [Commander 4] none left
    & every 10 s
    & global value #0 >= 4
-      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point] (action point)
 453: [Troop] number of objects = 0
    & [Air Support] number of objects = 0
    & [Troop Carrier] number of objects > 0
    & [Commander 4] none left
    & every 10 s
    & global value #0 >= 4
-      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point] (action point)
 454: [Troop] number of objects = 0
    & [Troop Carrier] number of objects = 0
    & [Air Support] number of objects > 0
    & [Commander 4] none left
    & every 10 s
    & global value #0 >= 4
-      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point)
-      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point]
+      > create [Commander 4] at (+0, +0) from [P4 Spawn Point] (action point) (same direction)
+      > create [player SPAWN shield] at (+0, +0) from [P4 Spawn Point] (action point)
 455: [Word Bubble P 3] animation finished 'Bouncing' (5)
       > [Word Bubble P 3] destroy
 456: [Word Bubble P 3] animation finished 'Stand up' (11)
@@ -1816,14 +1816,14 @@
 474: [Grenade Explosion] collides with [growplant]
       > [growplant] destroy
 475: [Drop troop] animation finished 'Stopped' (0)
-      > create [Troop] at (+0, +0) from [Drop troop] (action point)
+      > create [Troop] at (+0, +0) from [Drop troop] (same direction)
       > [Drop troop] destroy
 476: [Drop troop] is outside the play area
       > [Drop troop] destroy
 477: [Evolving Bug] is outside the play area
       > [Evolving Bug] destroy
 478: [Evolving Bug] animation finished 'Stopped' (0)
-      > create [Advanced Krate Bug] at (+0, +0) from [Evolving Bug] (action point)
+      > create [Advanced Krate Bug] at (+0, +0) from [Evolving Bug] (same direction)
       > [Evolving Bug] destroy
 479: [Evolving Bug] animation is playing 'Stopped' (0)
    & [Evolving Bug] is inside the play area
@@ -1884,7 +1884,7 @@
    & [Troop] number of objects < [MAX CHARACTER LIMIT].counter value - 5
    & only once while true
    & timer is after 1 s
-      > create [Ground Reinforcements] at (+0, +0) from [ITEM CREATOR 2]
+      > create [Ground Reinforcements] at (+0, +0) from [ITEM CREATOR 2] (action point)
 500: [ITEM CREATOR 2] value #0 >= 6
    & [ITEM CREATOR 2] value #0 <= 8
    & [Airial Reinforcements] number of objects <= 4
@@ -2137,7 +2137,7 @@
 575: player 1: control held button 1
    & every 0.33 s
    & [smac P1] is overlapping [Commander1]
-      > create [bullet] at (+0, +0) from [smac P1] (action point)
+      > create [bullet] at (+0, +0) from [smac P1] (action point) (same direction)
       > play sound 'smac'
 576: [Alien Spit] collides with [smac P1]
    & only once while true
@@ -2172,7 +2172,7 @@
 583: player 2: control held button 1
    & every 0.33 s
    & [smac P 2] is overlapping [Commander 2]
-      > create [bullet] at (+0, +0) from [smac P 2] (action point)
+      > create [bullet] at (+0, +0) from [smac P 2] (action point) (same direction)
       > play sound 'smac'
 584: [Alien Spit] collides with [smac P 2]
    & only once while true
@@ -2207,7 +2207,7 @@
 591: player 3: control held button 1
    & every 0.33 s
    & [smac P 3] is overlapping [Commander 3]
-      > create [bullet] at (+0, +0) from [smac P 3] (action point)
+      > create [bullet] at (+0, +0) from [smac P 3] (action point) (same direction)
       > play sound 'smac'
 592: [Alien Spit] collides with [smac P 3]
    & only once while true
@@ -2242,7 +2242,7 @@
 599: player 4: control held button 1
    & every 0.33 s
    & [smac P 4] is overlapping [Commander 4]
-      > create [bullet] at (+0, +0) from [smac P 4] (action point)
+      > create [bullet] at (+0, +0) from [smac P 4] (action point) (same direction)
       > play sound 'smac'
 600: [Alien Spit] collides with [smac P 4]
    & only once while true
@@ -2317,7 +2317,7 @@
 624: [Breakable wall] value #0 >= 5
    & only once while true
       > play sound 'SHATTER'
-      > create [dust] at (+0, +0) from [Breakable wall]
+      > create [dust] at (+0, +0) from [Breakable wall] (action point)
       > create [dust] at (-1, +31) from [Breakable wall]
       > create [dust] at (+0, +58) from [Breakable wall]
       > [Breakable wall] destroy
@@ -2358,7 +2358,7 @@
 640: [Breakable wall 2] value #0 >= 5
    & only once while true
       > play sound 'SHATTER'
-      > create [dust] at (+0, +0) from [Breakable wall 2]
+      > create [dust] at (+0, +0) from [Breakable wall 2] (action point)
       > create [dust] at (-1, +31) from [Breakable wall 2]
       > create [dust] at (+0, +58) from [Breakable wall 2]
       > [Breakable wall 2] destroy

@@ -1,0 +1,359 @@
+// Package sim holds the game rules. It takes player inputs and advances the
+// game one tick at a time.
+//
+// It must not depend on graphics, audio, files, clocks or networking, because
+// the client runs it for single-player and the server runs it for online play.
+//
+// The rules follow the scripts in docs/original-rules, including their order.
+package sim
+
+import (
+	"math/rand/v2"
+
+	"github.com/szymor/triumph-online/internal/level"
+)
+
+const (
+	TicksPerSecond = 50
+	MaxPlayers     = 4
+	MaxGrenades    = 8
+
+	msPerTick = 1000 / TicksPerSecond
+)
+
+// Buttons is the set of controls that a player holds.
+type Buttons uint8
+
+const (
+	Up Buttons = 1 << iota
+	Down
+	Left
+	Right
+	Shoot   // with Command: throw a grenade
+	Command // opens the order bubble, then a direction picks the order
+)
+
+// Input is what one player does during one tick.
+type Input struct {
+	Buttons Buttons
+	Aim     uint8 // 0 faces the way the player walks, 1-32 is direction 0-31
+}
+
+// Config describes a mission to play.
+type Config struct {
+	Players    int
+	Difficulty int // 1 to 5
+	Cap        int // the most troops, and the most bugs, at one time
+	Seed       uint64
+}
+
+// Bubble is the state of a player's order bubble.
+type Bubble uint8
+
+const (
+	NoBubble Bubble = iota
+	Asking
+	Told // Told+Order shows the order that was given
+)
+
+const bubbleTicks = 50
+
+// Player is the part of a player's state that outlives their commander.
+type Player struct {
+	Grenades int
+	Bubble   Bubble
+
+	commander *Entity
+	held      Buttons
+	age       int // ticks since the bubble changed
+}
+
+// Phase tells whether the mission is still going on.
+type Phase uint8
+
+const (
+	Playing Phase = iota
+	Won
+	Lost
+)
+
+// Score counts what merits are made of.
+type Score struct{ TroopsLost, CommandersLost, Kills int }
+
+func (s Score) Merits() int { return 4*s.Kills - s.TroopsLost - s.CommandersLost }
+
+type pair struct{ a, b uint32 }
+
+// World is one running mission.
+type World struct {
+	Players []Player
+	Score   Score
+	Phase   Phase
+	Over    bool // the end banner has been shown for long enough
+
+	level *level.Level
+	defs  *[kinds]definition
+	rand  *rand.Rand
+	cfg   Config
+
+	units [kinds][]*Entity
+	order []*Entity // every entity in the order they are drawn
+	added []*Entity
+	ids   uint32
+
+	tick      int
+	endTick   int
+	latched   map[int]bool
+	touching  map[pair]bool
+	touched   map[pair]bool // the same, one tick ago
+	sounds    []Sound
+	objective [2]int
+	spawns    [MaxPlayers][2]int
+
+	krateHealth, advancedHealth int16
+	growplantRoll               int16
+}
+
+// Rules holds what every mission shares. It is read-only, so many worlds can use it at once.
+type Rules struct{ defs [kinds]definition }
+
+func NewRules(a *level.Assets) *Rules { return &Rules{define(a)} }
+
+var difficulties = [5]struct {
+	krate, advanced, growplant int16
+	medium, easy               bool // whether eggs under these markers are removed
+}{{2, 20, 22, true, true}, {3, 40, 23, false, true}, {4, 50, 24, true, false}, {5, 65, 25, false, false},
+	{6, 80, 27, false, false}}
+
+// New starts a mission.
+func New(r *Rules, l *level.Level, cfg Config) *World {
+	cfg.Players = min(max(cfg.Players, 1), MaxPlayers)
+	cfg.Difficulty = min(max(cfg.Difficulty, 1), len(difficulties))
+	d := difficulties[cfg.Difficulty-1]
+	w := &World{level: l, defs: &r.defs, cfg: cfg, rand: rand.New(rand.NewPCG(cfg.Seed, 0)),
+		Players: make([]Player, cfg.Players), latched: map[int]bool{},
+		touching: map[pair]bool{}, touched: map[pair]bool{},
+		krateHealth: d.krate, advancedHealth: d.advanced, growplantRoll: d.growplant}
+	for i := range w.Players {
+		w.Players[i].Grenades = 1
+	}
+
+	byName := map[string]Kind{}
+	for k, name := range objectNames {
+		byName[name] = Kind(k)
+	}
+	var markers [][2]int
+	starts := [MaxPlayers][2]int{}
+	for _, o := range l.Objects {
+		switch o.Object {
+		case "OBJECTIVE1":
+			w.objective = [2]int{o.X, o.Y}
+		case "P1 Spawn Point", "P2 Spawn Point", "P3 Spawn Point", "P4 Spawn Point":
+			w.spawns[o.Object[1]-'1'] = [2]int{o.X + 15, o.Y + 1}
+		case "medium", "easy":
+			if o.Object == "medium" && d.medium || o.Object == "easy" && d.easy {
+				markers = append(markers, [2]int{o.X, o.Y})
+			}
+		}
+		k, ok := byName[o.Object]
+		if !ok {
+			continue
+		}
+		if k == Commander {
+			starts[0] = [2]int{o.X, o.Y}
+			continue
+		}
+		e := w.add(k, o.X, o.Y)
+		// Vehicles start outside and drive in. Everything else outside is a leftover.
+		if w.outside(e) && k != Carrier && k != AirSupport && k != itemCreator && k != groundSpawner {
+			e.gone = true
+		}
+	}
+	for i := range w.Players {
+		if i > 0 {
+			starts[i] = w.spawns[i]
+		}
+		w.spawnCommander(i, starts[i])
+	}
+	w.settle()
+	for _, e := range w.units[Egg] {
+		for _, m := range markers {
+			if abs(e.px()-m[0]) < 34 && abs(e.py()-m[1]) < 31 {
+				e.gone = true
+			}
+		}
+	}
+	w.settle()
+	w.sounds = nil
+	return w
+}
+
+func abs(v int) int { return max(v, -v) }
+
+// add creates an entity. It joins the game at the end of the tick.
+func (w *World) add(k Kind, x, y int) *Entity {
+	w.ids++
+	d := &w.defs[k]
+	e := &Entity{ID: w.ids, Kind: k, Player: -1, speed: int32(d.object.Speed) * 256}
+	e.saved = e.speed
+	e.place(x, y)
+	if m := d.object.Directions; m != 0 {
+		for {
+			if e.Dir = uint8(w.rand.IntN(32)); m>>e.Dir&1 != 0 {
+				break
+			}
+		}
+	}
+	if d.anims[appearing] != nil {
+		e.play(appearing)
+	} else {
+		e.restore()
+	}
+	w.added = append(w.added, e)
+	return e
+}
+
+// from creates an entity at another one's position.
+func (w *World) from(k Kind, e *Entity) *Entity { return w.add(k, e.px(), e.py()) }
+
+// shoot creates an entity at another one's muzzle, facing the same way.
+func (w *World) shoot(k Kind, e *Entity) *Entity {
+	i := w.image(e)
+	s := w.add(k, e.px()-i.HotX+i.ActionX, e.py()-i.HotY+i.ActionY)
+	s.Dir = e.Dir
+	return s
+}
+
+// kill takes an entity out of the game. Its last animation, if it has one, is still shown.
+func (w *World) kill(e *Entity) {
+	if e.gone || e.leaving {
+		return
+	}
+	switch e.Kind {
+	case Troop:
+		w.Score.TroopsLost++
+	case Commander:
+		w.Score.CommandersLost++
+		w.Players[e.Player].commander = nil
+		w.Players[e.Player].Bubble = NoBubble
+	}
+	if w.defs[e.Kind].anims[disappearing] == nil {
+		e.gone = true
+		return
+	}
+	e.leaving = true
+	e.speed, e.saved = 0, 0
+	e.play(disappearing)
+}
+
+// settle adds the new entities and drops the ones that are gone.
+func (w *World) settle() {
+	for _, e := range w.added {
+		w.units[e.Kind] = append(w.units[e.Kind], e)
+		w.order = append(w.order, e)
+	}
+	clear(w.added)
+	w.added = w.added[:0]
+	for k := range w.units {
+		w.units[k] = keep(w.units[k], func(e *Entity) bool { return !e.gone && !e.leaving })
+	}
+	w.order = keep(w.order, func(e *Entity) bool { return !e.gone })
+}
+
+func keep(list []*Entity, ok func(*Entity) bool) []*Entity {
+	out := list[:0]
+	for _, e := range list {
+		if ok(e) {
+			out = append(out, e)
+		}
+	}
+	clear(list[len(out):])
+	return out
+}
+
+func (w *World) count(k Kind) int { return len(w.units[k]) }
+
+// every reports whether a timer with this interval fires in this tick. The original's timers all
+// start with the mission, so that everything on the same timer acts together.
+func (w *World) every(ms int) bool {
+	now := w.tick * msPerTick
+	return now/ms != (now-msPerTick)/ms
+}
+
+// once passes a condition on only in the tick in which it becomes true.
+func (w *World) once(id int, now bool) bool {
+	before := w.latched[id]
+	w.latched[id] = now
+	return now && !before
+}
+
+// contact reports whether two entities touch now but did not one tick ago.
+func (w *World) contact(a, b *Entity) bool {
+	if !w.overlap(a, b) {
+		return false
+	}
+	p := pair{a.ID, b.ID}
+	w.touching[p] = true
+	return !w.touched[p]
+}
+
+// Step advances the mission by one tick. Missing inputs count as idle.
+func (w *World) Step(inputs []Input) {
+	if w.Over {
+		return
+	}
+	w.tick++
+	w.sounds = w.sounds[:0]
+	w.touching, w.touched = w.touched, w.touching
+	clear(w.touching)
+
+	for _, e := range w.order {
+		e.prevX, e.prevY = e.x, e.y
+		w.animate(e)
+	}
+	for i := range w.Players {
+		var in Input
+		if i < len(inputs) {
+			in = inputs[i]
+		}
+		w.control(i, in)
+	}
+	w.move()
+	w.rules()
+	w.settle()
+	w.end()
+}
+
+// Tick returns the number of ticks since the start.
+func (w *World) Tick() int { return w.tick }
+
+// Troops returns the number of troops alive.
+func (w *World) Troops() int { return w.count(Troop) }
+
+// Bugs returns the number of bugs and eggs alive.
+func (w *World) Bugs() int {
+	return w.count(Krate) + w.count(Advanced) + w.count(Evolving) + w.count(Egg)
+}
+
+// Sounds returns what is heard in this tick. The slice is reused by the next Step.
+func (w *World) Sounds() []Sound { return w.sounds }
+
+// Sprites appends everything visible to a slice, in drawing order.
+func (w *World) Sprites(out []Sprite) []Sprite {
+	for _, e := range w.order {
+		if e.Kind != Bite && e.Kind != itemCreator && e.Kind != groundSpawner {
+			out = append(out, w.sprite(e))
+		}
+	}
+	return out
+}
+
+// Position returns where a player's commander is.
+func (w *World) Position(player int) (x, y, prevX, prevY float64, alive bool) {
+	e := w.Players[player].commander
+	if e == nil {
+		return 0, 0, 0, 0, false
+	}
+	s := w.sprite(e)
+	return s.X, s.Y, s.PrevX, s.PrevY, true
+}

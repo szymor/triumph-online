@@ -127,7 +127,7 @@ func TestReferencesExist(t *testing.T) {
 		t.Errorf("found %d levels, want 9", levels)
 	}
 	for name := range music {
-		data, err := FS.ReadFile("music/" + name + ".ogg")
+		data, err := Music.ReadFile("music/" + name + ".ogg")
 		if err != nil {
 			t.Error(err)
 		} else if !strings.HasPrefix(string(data), "OggS") {

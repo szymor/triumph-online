@@ -64,6 +64,8 @@ def draw(assets, level):
                 picture = tiled(picture, b["size"])
         put(faded(picture, b.get("opacity", 1)), b["x"], b["y"], b.get("blend"))
     for o in level["objects"]:
+        if o.get("template"):
+            continue
         obj = assets.objects[o["object"]]
         if "stopped" in obj.get("animations", {}) and any(word in obj["name"] for word in FIXED):
             handle = next(iter(obj["animations"]["stopped"].values()))["images"][0]
