@@ -86,7 +86,9 @@ func (s *skirmish) ready() bool {
 	return false
 }
 
-var modeNames = map[sim.Mode]string{sim.Extermination: "Extermination", sim.Survival: "Survival",
+const skirmishModes = 3 // all but the campaign
+
+var modeNames = map[sim.Mode]string{sim.Campaign: "Campaign", sim.Extermination: "Extermination", sim.Survival: "Survival",
 	sim.Versus: "Army vs Army"}
 
 var modeGoals = map[sim.Mode]string{
@@ -135,7 +137,7 @@ func (g *Game) arrange(chosen int) {
 	plain := func(v int) string { return fmt.Sprint(v) }
 	items := []item{
 		{label: "Mode", value: func() string { return modeNames[s.Mode] }, change: func(by int) {
-			s.Mode = sim.Extermination + sim.Mode((int(s.Mode-sim.Extermination)+by+len(modeNames))%len(modeNames))
+			s.Mode = sim.Extermination + sim.Mode((int(s.Mode-sim.Extermination)+by+skirmishModes)%skirmishModes)
 			g.sound.play("menu")
 			g.arrange(0)
 		}},
@@ -214,10 +216,10 @@ func (g *Game) drawSetup(dst *ebiten.Image) {
 
 // report shows how a skirmish went.
 func (g *Game) report() {
-	w := g.world
+	f := g.game.Frame()
 	if s := &g.skirmish; s.Mode == sim.Survival {
-		if g.best = g.records[s.record()]; w.Wave > g.best {
-			g.records[s.record()] = w.Wave
+		if g.best = g.records[s.record()]; f.Wave > g.best {
+			g.records[s.record()] = f.Wave
 			g.store.save("records", g.records)
 		}
 	}
@@ -228,21 +230,21 @@ func (g *Game) report() {
 }
 
 func (g *Game) drawReport(dst *ebiten.Image) {
-	w := g.world
+	f := g.game.Frame()
 	title := "DEFEAT"
 	switch {
-	case w.Mode() == sim.Survival:
-		title = fmt.Sprintf("WAVE %d", w.Wave)
-	case w.Mode() == sim.Versus && w.Winner < 0:
+	case f.Mode == sim.Survival:
+		title = fmt.Sprintf("WAVE %d", f.Wave)
+	case f.Mode == sim.Versus && f.Winner < 0:
 		title = "DRAW"
-	case w.Result(0) == sim.Won:
+	case f.Result(g.game.Slot()) == sim.Won:
 		title = "VICTORY"
 	}
 	g.heading(dst, title)
-	s := w.Tick() / sim.TicksPerSecond
-	line := fmt.Sprintf("%s, %s, %d:%02d", modeNames[w.Mode()], g.level.Name, s/60, s%60)
+	s := f.Tick / sim.TicksPerSecond
+	line := fmt.Sprintf("%s, %s, %d:%02d", modeNames[f.Mode], g.level.Name, s/60, s%60)
 	write(dst, line, g.text.normal, ScreenWidth/2, 130, text.AlignCenter, white)
-	switch w.Mode() {
+	switch f.Mode {
 	case sim.Versus:
 		row := func(y float64, c color.Color, cells ...any) {
 			for i, v := range cells {
@@ -260,17 +262,20 @@ func (g *Game) drawReport(dst *ebiten.Image) {
 				continue
 			}
 			name := team.name
-			if int8(t) == w.Winner {
+			if int8(t) == f.Winner {
 				name += " (winner)"
 			}
-			row(y, team.colour, name, w.Stats[t].Kills, w.Stats[t].TroopsLost, w.Stats[t].CommandersLost)
+			row(y, team.colour, name, f.Teams[t].Kills, f.Teams[t].TroopsLost, f.Teams[t].CommandersLost)
 			y += 44
 		}
 	default:
-		g.results(dst, 312, 220, w.Score, 0, 4)
-		if w.Mode() == sim.Survival && w.Wave > g.best {
+		g.results(dst, 312, 220, f.Score, 0, 4)
+		if g.net != nil {
+			break // records are for games on this computer
+		}
+		if f.Mode == sim.Survival && f.Wave > g.best {
 			write(dst, "A new record!", g.text.menu, ScreenWidth/2, 420, text.AlignCenter, yellow)
-		} else if w.Mode() == sim.Survival {
+		} else if f.Mode == sim.Survival {
 			write(dst, fmt.Sprintf("Your record: wave %d", g.best), g.text.normal, ScreenWidth/2, 420, text.AlignCenter, grey)
 		}
 	}
@@ -279,7 +284,7 @@ func (g *Game) drawReport(dst *ebiten.Image) {
 
 // plays reports whether a team takes part.
 func (g *Game) plays(team int) bool {
-	for _, p := range g.world.Players {
+	for _, p := range g.game.Frame().Players {
 		if int(p.Team) == team {
 			return true
 		}
@@ -289,12 +294,12 @@ func (g *Game) plays(team int) bool {
 
 // drawModeStatus adds what the original's display has no place for.
 func (g *Game) drawModeStatus(dst *ebiten.Image) {
-	w := g.world
-	switch w.Mode() {
+	f := g.game.Frame()
+	switch f.Mode {
 	case sim.Survival:
 		s := "Get ready"
-		if w.Wave > 0 {
-			s = fmt.Sprintf("Wave %d", w.Wave)
+		if f.Wave > 0 {
+			s = fmt.Sprintf("Wave %d", f.Wave)
 		}
 		write(dst, s, g.text.normal, ScreenWidth/2, 36, text.AlignCenter, yellow)
 	case sim.Versus:
@@ -309,17 +314,17 @@ func (g *Game) drawModeStatus(dst *ebiten.Image) {
 			if !g.plays(t) {
 				continue
 			}
-			s := fmt.Sprintf("%s %d", team.name, w.TeamTroops(t))
-			if r := w.Reserves(int8(t)); r > 0 {
+			s := fmt.Sprintf("%s %d", team.name, f.Teams[t].Troops)
+			if r := f.Teams[t].Reserves; r > 0 {
 				s += fmt.Sprintf(" +%d", r)
 			}
 			write(dst, s, g.text.body, x, 36, text.AlignCenter, team.colour)
 			x += 130
 		}
-		if w.Phase == sim.Playing && !w.Alive(0) {
+		if f.Phase == sim.Playing && !f.Team(g.game.Slot()).Alive {
 			write(dst, "Your army is gone. The others fight on. Esc: leave", g.text.normal, ScreenWidth/2, 70,
 				text.AlignCenter, white)
-		} else if w.Phase == sim.Playing && w.SuddenDeath() {
+		} else if f.Phase == sim.Playing && f.SuddenDeath {
 			write(dst, "Sudden death: nobody comes back", g.text.normal, ScreenWidth/2, 70, text.AlignCenter, yellow)
 		}
 	}

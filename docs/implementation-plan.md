@@ -177,6 +177,15 @@ difficulty with three commanders.
 **Done when** 4 players on separate machines finish a match in each mode, including with 150 ms of simulated delay and
 one player reconnecting.
 
+**Result:** automatic tests let four network clients finish a match in each mode, with 150 ms of delay and one of them
+reconnecting. They run on one computer, so a match between people on separate machines still has to be tried.
+- **Traffic:** about 5 to 7 kB/s to each player. The server sends 25 frames a second, and only what has changed.
+- **Prediction:** the client runs the real movement rules for its own commander. In the test, the server's answer moves it
+  by less than 0.1 pixels on average. Everything else is shown at least 60 ms late, so that it moves evenly.
+- **Shots** come from the server, so they appear after the delay, a little behind a running commander.
+- **Campaign:** merits belong to the room and are gone with it. The host can choose any mission to go on from.
+- **Not encrypted** until M6 adds TLS.
+
 ### M6: First release
 - Server settings through a config file, flags and environment variables.
 - TLS with automatic certificates, a systemd unit and a self-hosting guide.

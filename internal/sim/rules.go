@@ -62,6 +62,18 @@ func heading(b Buttons) int {
 
 var commanderBlockers = []Kind{Drum, Canister, Advanced, Tank, Egg, Chemical}
 
+// lead turns and moves a commander.
+func (w *World) lead(e *Entity, in Input) {
+	dir := heading(in.Buttons)
+	if dir >= 0 {
+		e.Dir = uint8(dir)
+	}
+	if in.Aim > 0 && in.Aim <= 32 {
+		e.Dir = in.Aim - 1
+	}
+	w.steer(e, dir, commanderBlockers)
+}
+
 // control applies one player's input.
 func (w *World) control(n int, in Input) {
 	p := &w.Players[n]
@@ -71,14 +83,7 @@ func (w *World) control(n int, in Input) {
 	if e == nil {
 		return
 	}
-	dir := heading(in.Buttons)
-	if dir >= 0 {
-		e.Dir = uint8(dir)
-	}
-	if in.Aim > 0 && in.Aim <= 32 {
-		e.Dir = in.Aim - 1
-	}
-	w.steer(e, dir, commanderBlockers)
+	w.lead(e, in)
 	if pressed&Shoot != 0 {
 		w.use(e)
 	}

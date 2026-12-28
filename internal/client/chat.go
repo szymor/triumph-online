@@ -7,50 +7,73 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+
+	"github.com/szymor/triumph-online/internal/protocol"
 )
 
 const (
-	chatLength = 100 // runes in one message
-	chatLines  = 6
-	chatShown  = 8 * time.Second
+	chatLines = 6
+	chatShown = 8 * time.Second
 )
 
 type chatLine struct {
+	id         int // of the player, on a server
 	from, text string
+	team       bool
 	at         time.Time
 }
 
-// chat is a text box and the last few messages. For now, messages only go to the player's own screen.
+// textBox is a line that the player types.
+type textBox struct {
+	text string
+	most int // runes
+}
+
+func (b *textBox) update() {
+	b.typed(string(ebiten.AppendInputChars(nil)))
+	if repeating(ebiten.KeyBackspace) {
+		_, size := utf8.DecodeLastRuneInString(b.text)
+		b.text = b.text[:len(b.text)-size]
+	}
+}
+
+func (b *textBox) typed(s string) {
+	r := append([]rune(b.text), []rune(s)...)
+	b.text = string(r[:min(len(r), b.most)])
+}
+
+func entered() bool {
+	return inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadEnter)
+}
+
+// chat is a text box and the last few messages.
 type chat struct {
+	textBox
 	open  bool
-	text  string
+	team  bool // write to the own team only
 	lines []chatLine
 }
 
-func (c *chat) update(name string) {
-	c.typed(string(ebiten.AppendInputChars(nil)))
-	if repeating(ebiten.KeyBackspace) {
-		_, size := utf8.DecodeLastRuneInString(c.text)
-		c.text = c.text[:len(c.text)-size]
-	}
+func newChat() chat { return chat{textBox: textBox{most: protocol.MaxChat}} }
+
+// update returns a message when the player has finished one.
+func (c *chat) update() (message string) {
+	c.textBox.update()
 	switch {
+	case inpututil.IsKeyJustPressed(ebiten.KeyTab):
+		c.team = !c.team
 	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
 		c.open, c.text = false, ""
-	case inpututil.IsKeyJustPressed(ebiten.KeyEnter), inpututil.IsKeyJustPressed(ebiten.KeyNumpadEnter):
-		if text := strings.TrimSpace(c.text); text != "" {
-			c.add(name, text)
-		}
+	case entered():
+		message = strings.TrimSpace(c.text)
 		c.open, c.text = false, ""
 	}
+	return message
 }
 
-func (c *chat) typed(s string) {
-	r := append([]rune(c.text), []rune(s)...)
-	c.text = string(r[:min(len(r), chatLength)])
-}
-
-func (c *chat) add(from, text string) {
-	c.lines = append(c.lines, chatLine{from, text, time.Now()})
+func (c *chat) add(l chatLine) {
+	l.at = time.Now()
+	c.lines = append(c.lines, l)
 	c.lines = c.lines[max(0, len(c.lines)-chatLines):]
 }
 

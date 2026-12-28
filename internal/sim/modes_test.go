@@ -13,6 +13,12 @@ func modeWorld(t *testing.T, m Mode, number, difficulty int, seed uint64, teams 
 	return missionWorld(t, number, cfg)
 }
 
+func result(w *World, player int) Phase {
+	var f Frame
+	w.Frame(&f)
+	return f.Result(player)
+}
+
 func levels(t *testing.T, f func(t *testing.T, number int)) {
 	setup(t)
 	for n := 1; n <= 9; n++ {
@@ -71,7 +77,7 @@ func TestVersusEndsEverywhere(t *testing.T) {
 				t.Fatalf("%d bugs", w.Bugs())
 			}
 			for i := range w.Players {
-				if got := w.Army(i); got < 6 {
+				if got := w.troopsOf(w.Players[i].Team); got < 6 {
 					t.Errorf("player %d starts with %d troops", i, got)
 				}
 				for j := range i {
@@ -87,7 +93,7 @@ func TestVersusEndsEverywhere(t *testing.T) {
 				t.Errorf("%v: phase %d after %d s", teams, w.Phase, w.tick/TicksPerSecond)
 			}
 			for i := range w.Players {
-				if got := w.Result(i) == Won; got != (w.Players[i].Team == w.Winner) {
+				if got := result(w, i) == Won; got != (w.Players[i].Team == w.Winner) {
 					t.Errorf("player %d of team %d, winner %d: won is %v", i, w.Players[i].Team, w.Winner, got)
 				}
 			}
@@ -170,7 +176,7 @@ func TestMatchEndsWithoutAnArmy(t *testing.T) {
 	w, a, _ := duel(t)
 	w.kill(a)
 	w.Step(nil)
-	if w.Phase != Won || w.Winner != 1 || w.Result(0) != Lost || w.Result(1) != Won {
+	if w.Phase != Won || w.Winner != 1 || result(w, 0) != Lost || result(w, 1) != Won {
 		t.Errorf("phase %d, winner %d", w.Phase, w.Winner)
 	}
 }
@@ -187,7 +193,7 @@ func TestTimeLimit(t *testing.T) {
 	w, _, _ = duel(t)
 	w.tick = timeLimit - 1
 	w.Step(nil)
-	if w.Phase != Won || w.Winner != -1 || w.Result(0) != Lost {
+	if w.Phase != Won || w.Winner != -1 || result(w, 0) != Lost {
 		t.Errorf("phase %d, winner %d; want a draw", w.Phase, w.Winner)
 	}
 }

@@ -17,14 +17,14 @@ var keys = map[ebiten.Key]sim.Buttons{
 }
 
 // readInput collects what the player does. With the mouse, the commander aims at the pointer.
-func readInput(w *sim.World, player int, mouse bool) sim.Input {
+func (g *Game) readInput() sim.Input {
 	var in sim.Input
 	for key, b := range keys {
 		if ebiten.IsKeyPressed(key) {
 			in.Buttons |= b
 		}
 	}
-	if !mouse {
+	if !g.settings.Mouse {
 		return in
 	}
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
@@ -33,9 +33,10 @@ func readInput(w *sim.World, player int, mouse bool) sim.Input {
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
 		in.Buttons |= sim.Command
 	}
-	if x, y, _, _, alive := w.Position(player); alive {
+	f := g.game.Frame()
+	if s := f.Find(f.Players[g.game.Slot()].Commander); s != nil {
 		mx, my := ebiten.CursorPosition()
-		in.Aim = aim(float64(mx)-x, float64(my)-y)
+		in.Aim = aim(float64(mx)-s.X, float64(my)-s.Y)
 	}
 	return in
 }

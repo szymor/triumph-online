@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -167,7 +168,8 @@ type Entity struct {
 	left        int32 // distance left on this step of a path
 	heading     uint8 // where a commander moves, which can differ from where they aim
 
-	def *definition
+	def     *definition
+	picture *level.Image // replaces the animations. For things that only a client knows about
 
 	leaving bool // plays its last animation and no longer takes part in the game
 	gone    bool
@@ -277,6 +279,9 @@ func (e *Entity) is(a Anim) bool { return e.forced && e.anim == a }
 func sequence(e *Entity) *level.Sequence { return e.def.anims[e.anim][e.Dir] }
 
 func (w *World) image(e *Entity) *level.Image {
+	if e.picture != nil {
+		return e.picture
+	}
 	s := sequence(e)
 	return s.Images[min(int(e.frame), len(s.Images)-1)]
 }
@@ -317,12 +322,23 @@ type Sprite struct {
 	Kind         Kind
 	Team         int8
 	Image        *level.Image
+	Solid        bool // blocks commanders
 	Opacity      float64
 	X, Y         float64
 	PrevX, PrevY float64 // where it was one tick ago
 }
 
 func (w *World) sprite(e *Entity) Sprite {
-	return Sprite{e.ID, e.Kind, e.Team, w.image(e), e.def.object.Opacity, float64(e.x) / one, float64(e.y) / one,
-		float64(e.prevX) / one, float64(e.prevY) / one}
+	return Sprite{ID: e.ID, Kind: e.Kind, Team: e.Team, Image: w.image(e), Solid: solid(e), Opacity: e.def.object.Opacity,
+		X: float64(e.x) / one, Y: float64(e.y) / one, PrevX: float64(e.prevX) / one, PrevY: float64(e.prevY) / one}
 }
+
+func solid(e *Entity) bool {
+	if e.gone || e.leaving || e.open || e.Kind == Advanced && e.is(crouching) {
+		return false
+	}
+	return slices.Contains(barriers[:], e.Kind) || slices.Contains(commanderBlockers, e.Kind)
+}
+
+// Valid reports whether there is such a kind.
+func (k Kind) Valid() bool { return k < kinds }

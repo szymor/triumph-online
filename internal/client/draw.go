@@ -92,6 +92,14 @@ func (g *Game) Draw(dst *ebiten.Image) {
 		g.drawRetry(dst)
 	case ended:
 		g.drawEnding(dst)
+	case lobbied:
+		g.drawLobby(dst)
+	case roomed:
+		g.drawRoom(dst)
+	case waited:
+		g.drawWait(dst)
+	case prompted:
+		g.drawPrompt(dst)
 	default:
 		g.drawMission(dst)
 	}
@@ -107,18 +115,23 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 	}
 	between := func(from, to float64) float64 { return from + (to-from)*t }
 
-	g.sprites = g.world.Sprites(g.sprites[:0])
-	for _, s := range g.sprites {
+	f := g.game.Frame()
+	for i := range f.Sprites {
+		s := &f.Sprites[i]
 		x, y := between(s.PrevX, s.X), between(s.PrevY, s.Y)
-		if g.world.Mode() == sim.Versus && s.Team >= 0 {
-			g.putTeam(dst, &s, x, y)
+		if f.Mode == sim.Versus && s.Team >= 0 {
+			g.putTeam(dst, s, x, y)
 		} else {
 			g.put(dst, s.Image, x, y, s.Opacity)
 		}
 	}
-	for n := range g.world.Players {
-		if x, y, px, py, alive := g.world.Position(n); alive {
-			g.commanderSigns(dst, n, between(px, x), between(py, y))
+	for n, p := range f.Players {
+		if s := f.Find(p.Commander); s != nil {
+			x, y := between(s.PrevX, s.X), between(s.PrevY, s.Y)
+			g.commanderSigns(dst, n, p.Bubble, x, y)
+			if g.net != nil && n < len(g.net.names) {
+				write(dst, g.net.names[n], g.text.small, x, y+22, text.AlignCenter, white)
+			}
 		}
 	}
 	g.hud(dst)
@@ -126,10 +139,15 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 		x, y := ebiten.CursorPosition()
 		vector.StrokeCircle(dst, float32(x), float32(y), 8, 2, white, true)
 	}
-	g.drawChat(dst)
+	g.drawChat(dst, ScreenHeight-34)
+	g.drawTrouble(dst)
 	if g.screen == paused {
 		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, shade, false)
-		write(dst, "PAUSED", g.text.large, ScreenWidth/2, 200, text.AlignCenter, yellow)
+		title := "PAUSED"
+		if g.net != nil {
+			title = "THE GAME GOES ON"
+		}
+		write(dst, title, g.text.large, ScreenWidth/2, 200, text.AlignCenter, yellow)
 		g.drawMenu(dst, &g.menu)
 	}
 }
@@ -141,14 +159,15 @@ var bubbles = map[sim.Bubble]string{sim.Asking: "stopped", sim.Told + sim.Bubble
 	sim.Told + sim.Bubble(sim.Attack): "stand up", sim.Told + sim.Bubble(sim.Follow): "climbing",
 	sim.Told + sim.Bubble(sim.Defend): "crouch down"}
 
-func (g *Game) commanderSigns(dst *ebiten.Image, n int, x, y float64) {
+func (g *Game) commanderSigns(dst *ebiten.Image, n int, bubble sim.Bubble, x, y float64) {
 	g.put(dst, g.first(labels[n], "stopped"), x, y, 1)
-	if name, ok := bubbles[g.world.Players[n].Bubble]; ok {
+	if name, ok := bubbles[bubble]; ok {
 		g.put(dst, g.first("Word Bubble P1", name), x+10, y-15, 1)
 	}
 }
 
 func (g *Game) hud(dst *ebiten.Image) {
+	f := g.game.Frame()
 	for i, object := range [...]string{"P 5 (2)", "P 6 (2)", "P 7 (2)", "P 8", "P 9"} {
 		x := [...]float64{297, 402, 506, 609, 14}[i]
 		g.put(dst, g.first(object, "stopped"), x, 3, 1)
@@ -156,29 +175,33 @@ func (g *Game) hud(dst *ebiten.Image) {
 	counter := g.assets.Objects["Grenades P1"].Counter
 	for i := range sim.MaxPlayers {
 		grenades := 0
-		if i < len(g.world.Players) {
-			grenades = g.world.Players[i].Grenades
+		if i < len(f.Players) {
+			grenades = int(f.Players[i].Grenades)
 		}
 		g.put(dst, counter.Images[grenades], [...]float64{356, 461, 565, 668}[i], 15, 1)
 	}
 	digits := g.assets.Objects["Counter 2"].Counter.Images
 	x := 99
-	for _, c := range []byte(reverse(fmt.Sprint(g.world.Army(0)))) {
+	for _, c := range []byte(reverse(fmt.Sprint(f.Team(g.game.Slot()).Troops))) {
 		i := digits[c-'0']
 		x -= i.Rect.Dx()
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Translate(float64(x), float64(32-i.Rect.Dy()))
 		dst.DrawImage(g.picture(i), op)
 	}
-	s := g.world.Tick() / sim.TicksPerSecond
+	s := f.Tick / sim.TicksPerSecond
 	write(dst, fmt.Sprintf("%02d:%02d:%02d", s/3600, s/60%60, s%60), g.text.small, 910, 4, text.AlignStart, green)
 	if g.fps {
-		write(dst, fmt.Sprintf("%.0f FPS  %.0f TPS  %d bugs", ebiten.ActualFPS(), ebiten.ActualTPS(), g.world.Bugs()),
+		s := fmt.Sprintf("%.0f FPS  %.0f TPS  %d bugs", ebiten.ActualFPS(), ebiten.ActualTPS(), f.Bugs)
+		if g.net != nil {
+			s += fmt.Sprintf("  %d ms", g.net.conn.Delay().Milliseconds())
+		}
+		write(dst, s,
 			g.text.small, ScreenWidth-10, 24, text.AlignEnd, white)
 	}
 	g.drawModeStatus(dst)
-	switch result := g.world.Result(0); {
-	case result != sim.Playing && g.world.Mode() == sim.Versus && g.world.Winner < 0:
+	switch result := f.Result(g.game.Slot()); {
+	case result != sim.Playing && f.Mode == sim.Versus && f.Winner < 0:
 		write(dst, "DRAW", g.text.large, ScreenWidth/2, 321, text.AlignCenter, yellow)
 	case result == sim.Won:
 		g.put(dst, g.first("Mission Complete", "stopped"), 331, 321, 1)
@@ -195,22 +218,36 @@ func reverse(s string) string {
 	return string(b)
 }
 
-func (g *Game) drawChat(dst *ebiten.Image) {
-	y := float64(ScreenHeight - 34)
+// drawChat writes the last messages, with the text box below them.
+func (g *Game) drawChat(dst *ebiten.Image, y float64) {
 	if g.chat.open {
 		vector.FillRect(dst, 10, float32(y-4), ScreenWidth-20, 28, shade, false)
 		cursor := ""
 		if time.Now().UnixMilli()/500%2 == 0 {
 			cursor = "_"
 		}
-		write(dst, "Say: "+g.chat.text+cursor, g.text.small, 18, y, text.AlignStart, white)
+		to := "Say: "
+		if g.teamChat() {
+			to = "Say to everyone (Tab: team): "
+			if g.chat.team {
+				to = "Say to your team (Tab: everyone): "
+			}
+		}
+		write(dst, to+g.chat.text+cursor, g.text.small, 18, y, text.AlignStart, white)
 	}
 	for i := len(g.chat.lines) - 1; i >= 0; i-- {
 		l := g.chat.lines[i]
-		if !g.chat.open && time.Since(l.at) > chatShown {
+		if !g.chat.open && g.screen != lobbied && g.screen != roomed && time.Since(l.at) > chatShown {
 			break
 		}
 		y -= 24
-		write(dst, l.from+": "+l.text, g.text.small, 18, y, text.AlignStart, yellow)
+		s, c := l.from+": "+l.text, color.Color(yellow)
+		switch {
+		case l.from == "":
+			s, c = l.text, grey
+		case l.team:
+			s, c = l.from+" (team): "+l.text, green
+		}
+		write(dst, s, g.text.small, 18, y, text.AlignStart, c)
 	}
 }

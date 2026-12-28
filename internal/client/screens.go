@@ -78,7 +78,7 @@ func (g *Game) title() {
 	g.screen = titled
 	g.sound.playMusic("ncar-mix", true)
 	saved := g.store.campaign()
-	m := menu{top: 380}
+	m := menu{top: 350}
 	if saved != nil {
 		m.items = append(m.items, item{label: fmt.Sprintf("Continue: mission %d", saved.Mission), act: func() {
 			g.campaign = *saved
@@ -94,6 +94,7 @@ func (g *Game) title() {
 			{label: "Give up the saved campaign", act: g.newCampaign}, {label: "Back", act: g.title}}}
 	}},
 		item{label: "Skirmish", act: g.setup},
+		item{label: "Online", act: g.online},
 		item{label: "Options", act: func() { g.options(g.title) }},
 		item{label: "How to play", act: g.help})
 	if canQuit {
@@ -156,20 +157,25 @@ func (g *Game) options(back func()) {
 			g.sound.play("menu")
 		}}
 	}
+	again := func() { g.options(back) }
 	difficulty := number("Difficulty", &s.Difficulty, 1, campaign.MinDifficulty, campaign.MaxDifficulty)
 	difficulty.value = func() string { return difficultyNames[s.Difficulty-1] }
 	g.back = func() {
 		g.store.save("settings", g.settings)
 		g.sound.play("joint4")
+		g.stopTest()
 		back()
 	}
-	g.menu = menu{top: 200, left: 220, items: []item{
+	g.menu = menu{top: 130, left: 180, items: []item{
 		difficulty,
 		number("Army size (craze-o-meter)", &s.Cap, 5, campaign.MinCap, campaign.MaxCap),
 		number("Sound volume", &s.Sound, 1, 0, maxVolume),
 		number("Music volume", &s.Music, 1, 0, maxVolume),
 		toggle("Aim with the mouse", &s.Mouse),
 		toggle("Full screen", &s.Fullscreen),
+		{label: "Name", value: func() string { return s.Name }, act: func() { g.askName(again) }},
+		{label: "Server", value: func() string { return s.Server }, act: func() { g.askServer(again) }},
+		{label: "Test the connection", value: func() string { return g.tested }, act: g.testServer},
 		{label: "Back", act: func() { g.back() }},
 	}}
 	g.screen = optioned
@@ -185,7 +191,7 @@ func (g *Game) applySettings() {
 func (g *Game) drawOptions(dst *ebiten.Image) {
 	g.heading(dst, "OPTIONS")
 	g.drawMenu(dst, &g.menu)
-	write(dst, "Difficulty and army size count from the next new campaign. A skirmish has its own.", g.text.small, ScreenWidth/2, 560,
+	write(dst, "Difficulty and army size count from the next new campaign. A skirmish has its own.", g.text.small, ScreenWidth/2, 650,
 		text.AlignCenter, grey)
 	write(dst, "Up, Down: choose     Left, Right: change     Esc: back", g.text.small, ScreenWidth/2, 720,
 		text.AlignCenter, grey)
@@ -222,7 +228,8 @@ var helpPages = []struct {
 	title, object string
 	paragraph     int // of the original's instructions
 }{
-	{"THE GAME", "", 0}, {"STAYING ALIVE", "", 0}, {"CONTROLS", "Commander1", -1}, {"SKIRMISH", "", -2}, {"TROOPS", "Troop", 2}, {"KRATTE GROUND BUG", "Krate Ground Bug", 3},
+	{"THE GAME", "", 0}, {"STAYING ALIVE", "", 0}, {"CONTROLS", "Commander1", -1}, {"SKIRMISH", "", -2}, {"ONLINE", "", -3},
+	{"TROOPS", "Troop", 2}, {"KRATTE GROUND BUG", "Krate Ground Bug", 3},
 	{"EGG", "Egg", 4}, {"ADVANCED KRATTE", "Advanced Krate Bug", 5}, {"EVOLVER PLANT", "growplant", 6},
 	{"CANNON", "cannon", 7}, {"AUTO GUN", "Auto Gun", 8}, {"PLASMA GUN", "Plasma Gun", 9}, {"FLAME GUN", "Flame Gun", 10},
 	{"GRENADE", "1 Grenade", 11}, {"REINFORCEMENTS", "Ground Reinforcements", 12},
@@ -261,6 +268,8 @@ func (g *Game) helpText(page int) string {
 		return controls
 	case -2:
 		return skirmishHelp
+	case -3:
+		return onlineHelp
 	}
 	s := g.assets.Objects["center text"].Text[p.paragraph]
 	s, _, _ = strings.Cut(s, "\n\nCLICK HERE") // to hear a sound

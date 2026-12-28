@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 
 	"github.com/szymor/triumph-online/internal/campaign"
+	"github.com/szymor/triumph-online/internal/protocol"
 	"github.com/szymor/triumph-online/internal/sim"
 	"github.com/szymor/triumph-online/internal/storage"
 )
@@ -20,18 +21,18 @@ func TestAim(t *testing.T) {
 }
 
 func TestChatText(t *testing.T) {
-	var c chat
+	c := newChat()
 	c.typed("Zażółć ")
 	c.typed("gęślą jaźń")
 	if c.text != "Zażółć gęślą jaźń" {
 		t.Errorf("got %q", c.text)
 	}
 	c.typed(strings.Repeat("ż", 200))
-	if n := len([]rune(c.text)); n != chatLength {
-		t.Errorf("%d characters, want %d", n, chatLength)
+	if n := len([]rune(c.text)); n != protocol.MaxChat {
+		t.Errorf("%d characters, want %d", n, protocol.MaxChat)
 	}
 	for range 10 {
-		c.add("a", "b")
+		c.add(chatLine{from: "a", text: "b"})
 	}
 	if len(c.lines) != chatLines {
 		t.Errorf("%d lines, want %d", len(c.lines), chatLines)
@@ -236,8 +237,8 @@ func TestSkirmishFromSetupToResults(t *testing.T) {
 	}
 	g.change(t, "Commander 3", "Blue bot")
 	play("Army vs Army")
-	if len(g.world.Players) != 3 || g.world.Players[0].Team != 1 || g.world.Players[2].Team != 0 {
-		t.Errorf("players %+v", g.world.Players)
+	if len(g.game.Frame().Players) != 3 || g.game.Frame().Players[0].Team != 1 || g.game.Frame().Players[2].Team != 0 {
+		t.Errorf("players %+v", g.game.Frame().Players)
 	}
 
 	g = newTestGame(t, files)

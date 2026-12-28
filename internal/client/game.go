@@ -3,7 +3,6 @@ package client
 
 import (
 	"fmt"
-	"io/fs"
 	"math/rand/v2"
 	"time"
 
@@ -13,6 +12,7 @@ import (
 	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/campaign"
 	"github.com/szymor/triumph-online/internal/level"
+	"github.com/szymor/triumph-online/internal/session"
 	"github.com/szymor/triumph-online/internal/sim"
 	"github.com/szymor/triumph-online/internal/storage"
 )
@@ -23,8 +23,6 @@ const (
 	ScreenWidth  = 1024
 	ScreenHeight = 768
 )
-
-const playerName = "Commander"
 
 type screen int
 
@@ -40,6 +38,10 @@ const (
 	paused
 	failed
 	ended
+	lobbied  // the rooms of a server
+	roomed   // one of them
+	waited   // for a server
+	prompted // for a line of text
 )
 
 // Game implements ebiten.Game.
@@ -47,7 +49,7 @@ type Game struct {
 	assets *level.Assets
 	rules  *sim.Rules
 	level  *level.Level
-	world  *sim.World
+	game   session.Game
 
 	store    store
 	settings settings
@@ -55,7 +57,6 @@ type Game struct {
 	skirmish skirmish
 	records  map[string]int // the best waves of Survival
 	best     int            // the record before the last game
-	bots     []*sim.Bot     // of every player but the first
 
 	screen screen
 	menu   menu
@@ -65,6 +66,14 @@ type Game struct {
 	ending ending
 	quit   bool
 	err    error
+
+	net        *online // nil when not connected
+	muted      map[int]bool
+	prompt     prompt
+	reading    bool // the briefing of a room
+	levelNames map[int]string
+	test       *session.Conn
+	tested     string // what came out
 
 	fps     bool
 	chat    chat
@@ -77,7 +86,6 @@ type Game struct {
 	pages      []*ebiten.Image
 	pictures   map[*level.Image]*ebiten.Image
 	uniforms   map[uniform]*ebiten.Image
-	sprites    []sim.Sprite
 	text       fonts
 	wrapped    map[string][]string
 }
@@ -90,7 +98,7 @@ func New(files storage.Storage, mission int) (*Game, error) {
 	}
 	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(),
 		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]string{},
-		uniforms: map[uniform]*ebiten.Image{}, records: map[string]int{}, skirmish: defaultSkirmish()}
+		uniforms: map[uniform]*ebiten.Image{}, muted: map[int]bool{}, levelNames: map[int]string{}, records: map[string]int{}, skirmish: defaultSkirmish()}
 	if g.text, err = loadFonts(); err != nil {
 		return nil, err
 	}
@@ -122,14 +130,8 @@ func New(files storage.Storage, mission int) (*Game, error) {
 func (g *Game) fail(err error) { g.err = err }
 
 func (g *Game) loadMission(n int) error {
-	names, err := fs.Glob(assets.FS, fmt.Sprintf("levels/%d-*.json", n))
-	if err != nil {
-		return err
-	}
-	if len(names) != 1 {
-		return fmt.Errorf("found %d levels for mission %d", len(names), n)
-	}
-	if g.level, err = g.assets.Load(assets.FS, names[0]); err != nil {
+	var err error
+	if g.level, err = g.assets.LoadNumber(assets.FS, n); err != nil {
 		return err
 	}
 	if g.background != nil {
@@ -146,13 +148,16 @@ func (g *Game) begin() {
 // start begins a game on the loaded level.
 func (g *Game) start(c sim.Config) {
 	c.Seed = rand.Uint64()
-	g.world = sim.New(g.rules, g.level, c)
-	g.bots = nil
-	for n := 1; n < c.Players; n++ {
-		g.bots = append(g.bots, sim.NewBot(g.world, n))
-	}
+	g.enter(session.NewLocal(g.rules, g.level, c))
+}
+
+// enter shows a game that runs on the loaded level.
+func (g *Game) enter(game session.Game) {
+	g.game = game
 	g.phase = sim.Playing
-	g.chat = chat{}
+	if g.net == nil {
+		g.chat = newChat()
+	}
 	g.screen = playing
 	g.sound.playMusic(g.level.Music, true)
 }
@@ -162,7 +167,7 @@ func (g *Game) Update() error {
 		g.settings.Fullscreen = !ebiten.IsFullscreen()
 		g.remember()
 	}
-	if !g.chat.open {
+	if !g.chat.open && g.screen != prompted {
 		if inpututil.IsKeyJustPressed(ebiten.KeyM) {
 			g.settings.Mouse = !g.settings.Mouse
 			g.remember()
@@ -176,6 +181,10 @@ func (g *Game) Update() error {
 		}
 	}
 	g.updated = time.Now()
+	g.updateTest()
+	if g.net != nil {
+		g.updateOnline()
+	}
 
 	escape := inpututil.IsKeyJustPressed(ebiten.KeyEscape)
 	switch g.screen {
@@ -209,6 +218,15 @@ func (g *Game) Update() error {
 		}
 	case ended:
 		g.updateEnding()
+	case lobbied, roomed:
+		g.updateRooms()
+	case waited:
+		if escape {
+			g.disconnect()
+			g.title()
+		}
+	case prompted:
+		g.prompt.update(g)
 	}
 	if g.err != nil {
 		return g.err
@@ -234,48 +252,54 @@ func (g *Game) play() {
 	var in sim.Input
 	switch {
 	case g.chat.open:
-		g.chat.update(playerName)
+		g.say(g.chat.update())
 	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
+		if g.pause(); g.net != nil {
+			break // nobody can stop an online game
+		}
 		g.sound.pause(true)
-		g.pause()
 		return
-	case inpututil.IsKeyJustPressed(ebiten.KeyEnter):
+	case entered():
 		g.chat.open = true
 	default:
-		in = readInput(g.world, 0, g.settings.Mouse)
+		in = g.readInput()
 	}
-	g.step(in)
+	if g.net == nil || g.net.alive() {
+		g.step(in)
+	}
 }
 
 // step runs one tick of the game and moves on when it is over.
 func (g *Game) step(in sim.Input) {
-	inputs := []sim.Input{in}
-	for _, b := range g.bots {
-		inputs = append(inputs, b.Play())
-	}
-	g.world.Step(inputs)
-	for _, s := range g.world.Sounds() {
+	g.game.Step(in)
+	f := g.game.Frame()
+	result := f.Result(g.game.Slot())
+	for _, s := range f.Sounds {
 		g.sound.play(string(s))
 	}
-	if g.world.Phase != g.phase {
-		g.phase = g.world.Phase
-		if g.world.Result(0) == sim.Won {
+	if f.Phase != g.phase {
+		g.phase = f.Phase
+		if result == sim.Won {
 			g.sound.playMusic("blz-s1", false)
 		} else {
 			g.sound.playMusic("wrvu23", false)
 		}
 	}
-	if !g.world.Over {
+	if !f.Over {
 		return
 	}
-	if g.world.Mode() != sim.Campaign {
+	if g.net != nil {
+		g.debrief()
+		return
+	}
+	if f.Mode != sim.Campaign {
 		g.report()
 		return
 	}
-	if g.phase == sim.Lost {
+	if result == sim.Lost {
 		g.campaign.Lose()
 	} else {
-		g.campaign.Win(g.world.Score)
+		g.campaign.Win(f.Score)
 	}
 	if g.campaign.Finished() {
 		g.end()
@@ -286,10 +310,14 @@ func (g *Game) step(in sim.Input) {
 
 func (g *Game) pause() {
 	g.screen = paused
+	leave := item{label: "Quit to the title", act: g.title}
+	if g.net != nil {
+		leave = item{label: "Leave the game", act: g.leaveRoom}
+	}
 	g.menu = menu{top: 320, items: []item{
 		{label: "Resume", act: g.unpause},
 		{label: "Options", act: func() { g.options(g.pause) }},
-		{label: "Quit to the title", act: g.title},
+		leave,
 	}}
 }
 

@@ -396,17 +396,6 @@ func (w *World) decide() {
 	w.endTick = w.tick
 }
 
-// Result returns how the game went for one player.
-func (w *World) Result(player int) Phase {
-	if w.versus && w.Phase == Won && w.Players[player].Team != w.Winner {
-		return Lost
-	}
-	return w.Phase
-}
-
-// Army returns the number of troops in a player's army.
-func (w *World) Army(player int) int { return w.troopsOf(w.Players[player].Team) }
-
 // sides gives every player a spawn point against other armies. Members of a team get neighbouring
 // ones. Chance decides who starts where, because the levels were not made to be fair.
 func (w *World) sides() {
@@ -437,12 +426,3 @@ var bases = map[int][][2]int{
 	8: {{44, 68}, {570, 130}, {972, 716}, {76, 716}},
 	9: {{44, 60}, {980, 60}, {980, 724}, {44, 724}},
 }
-
-// Alive reports whether a player's army is still in the game.
-func (w *World) Alive(player int) bool { return !w.versus || w.alive(w.Players[player].Team) }
-
-// Mode returns the mode of the game.
-func (w *World) Mode() Mode { return w.cfg.Mode }
-
-// TeamTroops returns the number of troops in a team.
-func (w *World) TeamTroops(team int) int { return w.troopsOf(int8(team)) }

@@ -60,6 +60,18 @@ const (
 	soundOrderDefend    Sound = "defend"
 )
 
+// AllSounds gives every sound a number for the network protocol.
+var AllSounds = [...]Sound{
+	soundGun, soundTankGun, soundPlasma, soundFlame, soundThrow, soundExplosion, soundBigExplosion, soundBounce,
+	soundTankHit, soundPickWeapon, soundPickGrenade, soundCrush, soundCommanderDies, soundTroopDies, soundKrateBorn,
+	soundKrateBites, soundKrateSpits, soundKrateDies, soundHatch, soundEggDies, soundMutate, soundAdvancedSpawns,
+	soundAdvancedDies, soundTruckComes, soundTruckGoes, soundFlyby, soundGroundReinf, soundAerialReinf,
+	soundGroundSupport, soundBlitz, soundCommanderReady, soundDoorOpens, soundDoorCloses, soundTerminal,
+	soundUnlock, soundMetal, soundShatter, soundAlarm, soundCannon, soundBot, soundSuit, soundSuitGun, soundJump,
+	soundTeleport, soundZipline, soundLanding, soundZiplineComes, soundCrystal, soundEnergy, soundBeam,
+	soundOrderNormal, soundOrderAttack, soundOrderFollow, soundOrderDefend,
+}
+
 // say plays a sound. The same sound is heard only once per tick.
 func (w *World) say(s Sound) {
 	for _, other := range w.sounds {

@@ -419,13 +419,3 @@ func (w *World) Sprites(out []Sprite) []Sprite {
 	}
 	return out
 }
-
-// Position returns where a player's commander is.
-func (w *World) Position(player int) (x, y, prevX, prevY float64, alive bool) {
-	e := w.Players[player].commander
-	if e == nil {
-		return 0, 0, 0, 0, false
-	}
-	s := w.sprite(e)
-	return s.X, s.Y, s.PrevX, s.PrevY, true
-}

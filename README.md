@@ -1,10 +1,10 @@
 # Triumph Online
 
 A top-down game of armies against alien bugs, based on *Triumph! War 2099* by Anthony Lopes (Darksun Games, 2001).
-You lead a squad of AI troops through a campaign, skirmishes and, later, online matches.
+You lead a squad of AI troops through a campaign, skirmishes and online matches.
 
-**Status:** early development. The campaign and skirmishes against or alongside bots can be played alone. Online play
-comes next. The browser version has no music.
+**Status:** early development. The campaign, skirmishes and online play work. There is no official server yet, so online
+games need your own (see below). The browser version has no music.
 See the [implementation plan](docs/implementation-plan.md).
 
 ## Controls
@@ -16,8 +16,8 @@ See the [implementation plan](docs/implementation-plan.md).
 | G, or V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |
 | M | Aim with the mouse: left button fires, right button gives orders, both throw a grenade |
-| Enter | Chat (only on your own screen for now) |
-| Esc, N, F11, F3 | Pause, mute, full screen, frame rate |
+| Enter | Chat. Tab switches between everyone and your team. T opens the chat in the lobby and in rooms |
+| Esc, N, F11, F3 | Pause (online games go on), mute, full screen, frame rate and delay |
 
 The menus work with the arrow keys and Enter, or with the mouse. "How to play" in the title menu explains every unit and
 pickup.
@@ -34,6 +34,20 @@ A single game on any of the nine levels, with up to three bots as allies or riva
 - **Army vs Army:** up to four commanders with their own armies, alone or in teams, and no bugs. Not available on Inside
   1st level.
 
+### Online
+
+Up to four players share a room, which is either public or needs its code. The host chooses the mode (the campaign too),
+the level and the bots. Bots also take over for players who lose their connection. They have a minute to come back.
+`/mute` and a name hides what somebody writes.
+
+To host games, run the server and let the others enter your address under Options, Server. It listens on TCP port 2099:
+
+```bash
+go run ./cmd/triumph-server
+```
+
+`-help` lists its limits. Connections are not encrypted yet; that comes with the first release.
+
 ## Building
 
 You need Go 1.27 or newer. On Linux you also need a C compiler and the X11, OpenGL and ALSA development files.
@@ -46,10 +60,6 @@ To start at a later mission, for testing (nothing is saved):
 
 ```bash
 go run ./cmd/triumph -mission 7
-```
-
-```bash
-go run ./cmd/triumph-server
 ```
 
 To see how many full rooms this computer can run at once, without graphics:

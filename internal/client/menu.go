@@ -38,6 +38,7 @@ func (m *menu) rect(i int) image.Rectangle {
 
 func (m *menu) update() {
 	n := len(m.items)
+	m.chosen = min(m.chosen, n-1)
 	switch {
 	case repeating(ebiten.KeyArrowUp), repeating(ebiten.KeyW):
 		m.chosen = (m.chosen + n - 1) % n
@@ -60,7 +61,8 @@ func (m *menu) update() {
 	switch {
 	case i.change != nil && (repeating(ebiten.KeyArrowLeft) || repeating(ebiten.KeyA) || clicked && right):
 		i.change(-1)
-	case i.change != nil && (repeating(ebiten.KeyArrowRight) || repeating(ebiten.KeyD) || clicked && left || enter):
+	case i.change != nil && (repeating(ebiten.KeyArrowRight) || repeating(ebiten.KeyD) ||
+		i.act == nil && (clicked && left || enter)):
 		i.change(1)
 	case i.act != nil && (clicked && left || enter):
 		i.act()
@@ -81,7 +83,11 @@ func (g *Game) drawMenu(dst *ebiten.Image, m *menu) {
 		}
 		write(dst, i.label, g.text.menu, float64(m.left), y, text.AlignStart, c)
 		if i.value != nil {
-			write(dst, "‹ "+i.value()+" ›", g.text.menu, float64(ScreenWidth-m.left), y, text.AlignEnd, c)
+			v := i.value()
+			if i.change != nil {
+				v = "‹ " + v + " ›"
+			}
+			write(dst, v, g.text.menu, float64(ScreenWidth-m.left), y, text.AlignEnd, c)
 		}
 	}
 }

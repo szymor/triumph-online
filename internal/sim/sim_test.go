@@ -168,11 +168,11 @@ func TestBiteKillsAndCommanderReturns(t *testing.T) {
 	w.put(Troop, 100, 600, 0)
 	w.put(Spit, c.px()+30, c.py(), 16)
 	w.run(30, Input{})
-	if _, _, _, _, alive := w.Position(0); alive || w.Score.CommandersLost != 1 {
+	if alive := w.Players[0].commander != nil; alive || w.Score.CommandersLost != 1 {
 		t.Fatal("the commander survived alien spit")
 	}
 	w.run(10*TicksPerSecond, Input{})
-	if _, _, _, _, alive := w.Position(0); !alive {
+	if alive := w.Players[0].commander != nil; !alive {
 		t.Error("the commander did not come back after 10 seconds")
 	}
 }

@@ -15,6 +15,7 @@ const Directions = 32
 
 // Image is one picture of the sprite pages.
 type Image struct {
+	Number           int
 	Page             int
 	Rect             image.Rectangle // on the page
 	HotX, HotY       int             // the point that is placed at the object's position
@@ -126,7 +127,7 @@ func LoadAssets(fsys fs.FS) (*Assets, error) {
 		a.Pages = append(a.Pages, page)
 	}
 	for id, i := range images {
-		img := &Image{Page: i[0], Rect: image.Rect(i[1], i[2], i[1]+i[3], i[2]+i[4]),
+		img := &Image{Number: id, Page: i[0], Rect: image.Rect(i[1], i[2], i[1]+i[3], i[2]+i[4]),
 			HotX: i[5], HotY: i[6], ActionX: i[7], ActionY: i[8], Mask: NewMask(i[3], i[4])}
 		page := a.Pages[i[0]]
 		for y := range i[4] {
@@ -139,6 +140,18 @@ func LoadAssets(fsys fs.FS) (*Assets, error) {
 		a.Images[id] = img
 	}
 	return a, a.loadObjects(fsys)
+}
+
+// LoadNumber reads the level of a mission.
+func (a *Assets) LoadNumber(fsys fs.FS, n int) (*Level, error) {
+	names, err := fs.Glob(fsys, fmt.Sprintf("levels/%d-*.json", n))
+	if err != nil {
+		return nil, err
+	}
+	if len(names) != 1 {
+		return nil, fmt.Errorf("found %d levels for mission %d", len(names), n)
+	}
+	return a.Load(fsys, names[0])
 }
 
 func (a *Assets) images(ids []int) ([]*Image, error) {
