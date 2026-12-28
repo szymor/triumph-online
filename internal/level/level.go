@@ -49,6 +49,8 @@ type Object struct {
 	Deceleration int
 	Directions   uint32 // possible starting directions
 	Steps        []Step
+	Loops        bool
+	BackAndForth bool
 	Opacity      float64
 	Animations   map[string]*Animation
 	Counter      *Counter
@@ -78,11 +80,13 @@ type Placement struct {
 
 type Level struct {
 	Name      string
+	Number    int // the mission's place in the campaign, or 0 for other screens
 	W, H      int
 	Music     string
 	Colour    [3]uint8
 	Backdrops []Backdrop
 	Objects   []Placement
+	Templates []string // objects that only the rules create
 	Solid     Mask
 }
 
@@ -128,7 +132,7 @@ func LoadAssets(fsys fs.FS) (*Assets, error) {
 		for y := range i[4] {
 			for x := range i[3] {
 				if _, _, _, alpha := page.At(i[1]+x, i[2]+y).RGBA(); alpha != 0 {
-					img.Mask.Set(x, y)
+					img.Mask.Set(x, y, true)
 				}
 			}
 		}
@@ -156,6 +160,7 @@ func (a *Assets) loadObjects(fsys fs.FS) error {
 			Speed, Deceleration int
 			Directions          uint32
 			Steps               [][4]int
+			Loops, BackAndForth bool
 		}
 		Animations map[string]map[string]struct {
 			Speed          [2]int
@@ -173,7 +178,8 @@ func (a *Assets) loadObjects(fsys fs.FS) error {
 	}
 	for key, src := range objects {
 		o := &Object{Name: src.Name, Speed: src.Movement.Speed, Deceleration: src.Movement.Deceleration,
-			Directions: src.Movement.Directions, Opacity: 1, Text: src.Text, Animations: map[string]*Animation{}}
+			Directions: src.Movement.Directions, Loops: src.Movement.Loops,
+			BackAndForth: src.Movement.BackAndForth, Opacity: 1, Text: src.Text, Animations: map[string]*Animation{}}
 		if src.Opacity != nil {
 			o.Opacity = *src.Opacity
 		}
@@ -246,6 +252,7 @@ func (a *Assets) Load(fsys fs.FS, name string) (*Level, error) {
 	}
 	l := &Level{Name: src.Name, W: src.Size[0], H: src.Size[1], Music: src.Music, Colour: src.Background,
 		Solid: NewMask(src.Size[0], src.Size[1])}
+	fmt.Sscanf(name, "levels/%d-", &l.Number)
 	for _, b := range src.Backdrops {
 		d := Backdrop{X: b.X, Y: b.Y, Colour: b.Colour, Opacity: 1, Or: b.Blend == "or"}
 		if b.Image != nil {
@@ -261,14 +268,12 @@ func (a *Assets) Load(fsys fs.FS, name string) (*Level, error) {
 			d.Opacity = *b.Opacity
 		}
 		l.Backdrops = append(l.Backdrops, d)
-		if b.Solid == "" {
-			continue
-		}
+		// Floor on top of a wall opens it. The caves are cut out of one big wall this way.
 		for y := range d.H {
 			for x := range d.W {
 				if b.Solid == "box" || d.Image == nil ||
 					d.Image.Mask.At(x%d.Image.Rect.Dx(), y%d.Image.Rect.Dy()) {
-					l.Solid.Set(d.X+x, d.Y+y)
+					l.Solid.Set(d.X+x, d.Y+y, b.Solid != "")
 				}
 			}
 		}
@@ -277,7 +282,9 @@ func (a *Assets) Load(fsys fs.FS, name string) (*Level, error) {
 		if a.Objects[o.Object] == nil {
 			return nil, fmt.Errorf("%s: no object %q", name, o.Object)
 		}
-		if !o.Template {
+		if o.Template {
+			l.Templates = append(l.Templates, o.Object)
+		} else {
 			l.Objects = append(l.Objects, Placement{o.Object, o.X, o.Y})
 		}
 	}

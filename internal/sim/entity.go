@@ -2,6 +2,9 @@ package sim
 
 import (
 	"math"
+	"regexp"
+	"strconv"
+	"strings"
 
 	"github.com/szymor/triumph-online/internal/level"
 )
@@ -45,18 +48,46 @@ const (
 	PlasmaGun
 	FlameGun
 	GrenadeItem
+	Door
+	Terminal
+	Sign // shows whether a door is locked
+	Alarm
+	BreakableWall
+	Glass
+	Dust
+	Blaze
+	Chemical
+	Slime
+	Cannon
+	DeadGunner
+	GroundBot
+	Jump   // a Krate that takes off
+	Shadow // the shadow of a jumping Krate
+	Landing
+	SuitItem
+	Suit // SMAC armour that a commander wears
+	Telepad
+	ZiplineDrop
+	Crystal
+	Beam
+	ziplineCreator
 	itemCreator
 	groundSpawner
+	bugSpawner
+	bugSpawner2
 	kinds
 )
 
-// objectNames are the keys of the kinds in objects.json.
+// objectNames are the names of the kinds in objects.json, without the number of a variant in brackets.
 var objectNames = [kinds]string{"Commander1", "Troop", "Krate Ground Bug", "Advanced Krate Bug", "Evolving Bug", "Egg",
 	"Tank", "Troop Carrier", "Air Support", "Drop troop", "bullet", "Plasma Ball", "Plasma Spark", "Plasma Flash", "Flame",
 	"Trown Grenade", "Alien Spit", "Krate attack", "Grenade Explosion", "Big Explosion", "Smoke", "splat", "blood",
 	"Small explosive canister", "Large explosive drum", "player SPAWN shield", "growplant", "Ground Reinforcements",
 	"Airial Reinforcements", "Ground Support", "BLITZ!", "Auto Gun", "Plasma Gun", "Flame Gun", "1 Grenade",
-	"ITEM CREATOR", "Ground spawner"}
+	"Door", "computer area", "locked/open", "allarm", "Breakable wall", "glass", "dust", "blaze", "chemical", "slime",
+	"cannon", "dead gunner", "ground bot", "alien jump", "alien shadow", "alien drop", "SMAC", "smac P1", "telepad",
+	"zipline drop", "Crystal", "tracktor beam", "zipline creator", "ITEM CREATOR", "Ground spawner", "alien spawner",
+	"alien spawner 2"}
 
 // Anim is an animation of an entity.
 type Anim uint8
@@ -70,11 +101,13 @@ const (
 	falling
 	climbing
 	crouching
+	standing
+	bouncing
 	anims
 )
 
 var animNames = [anims]string{"stopped", "walking", "running", "appearing", "disappearing", "falling", "climbing",
-	"crouch down"}
+	"crouch down", "stand up", "bouncing"}
 
 // Weapon is the gun that a soldier carries.
 type Weapon uint8
@@ -124,9 +157,16 @@ type Entity struct {
 	roll1       int16 // short-term random number that picks targets and attacks
 	roll2       int16 // longer-term random number that picks behaviour
 	flag        bool
+	number      uint8 // tells doors and terminals apart
+	locked      bool
+	open        bool
+	back        bool  // on the way back along a path
+	ghost       bool  // passes through walls
 	step, pause int16 // progress on a path
 	left        int32 // distance left on this step of a path
 	heading     uint8 // where a commander moves, which can differ from where they aim
+
+	def *definition
 
 	leaving bool // plays its last animation and no longer takes part in the game
 	gone    bool
@@ -139,29 +179,57 @@ type definition struct {
 }
 
 // brakes is the original's table for deceleration values, in 1/256 speed units per tick.
-var brakes = [...]int32{2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 144, 160, 176, 192,
-	208, 224, 240, 256, 272, 288, 320, 336, 352, 368, 384, 400, 416, 432, 448, 480, 512, 544, 560, 592, 624, 640, 672,
-	688, 720, 736, 768}
+var brakes = [...]int32{2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 144, 160, 176, 192, 208, 224, 240,
+	256, 272, 288, 320, 336, 352, 368, 384, 400, 416, 432, 448, 480, 512, 544, 560, 592, 624, 640, 672, 688, 720,
+	736, 768, 784, 816, 848, 864, 896, 928, 944, 976, 992, 1024, 1120, 1216, 1312, 1440, 1536, 1632, 1728, 1824,
+	1952, 2048, 2240, 2432, 2688, 2880, 3072, 3264, 3456, 3712, 3904, 4096, 6544, 4914, 5216, 5732, 6144, 6553,
+	6962, 7366, 7780, 8192, 9836, 11672, 13316, 14960, 16604, 18248, 19892, 21504, 25600}
 
-func define(a *level.Assets) (d [kinds]definition) {
-	for k := range d {
-		o := a.Objects[objectNames[k]]
-		d[k].object = o
-		for n, name := range animNames {
-			d[k].anims[n] = o.Animations[name]
-		}
-		// Most objects draw only one of these two.
-		if d[k].anims[stopped] == nil {
-			d[k].anims[stopped] = d[k].anims[walking]
-		}
-		if d[k].anims[walking] == nil {
-			d[k].anims[walking] = d[k].anims[stopped]
-		}
-		if o.Deceleration > 0 {
-			d[k].brake = brakes[o.Deceleration]
+func define(o *level.Object) *definition {
+	d := &definition{object: o}
+	for n, name := range animNames {
+		d.anims[n] = o.Animations[name]
+	}
+	// Most objects draw only one of these two.
+	for _, a := range [...]Anim{walking, crouching} {
+		if d.anims[stopped] == nil {
+			d.anims[stopped] = d.anims[a]
 		}
 	}
+	if d.anims[walking] == nil {
+		d.anims[walking] = d.anims[stopped]
+	}
+	if o.Deceleration > 0 {
+		d.brake = brakes[min(o.Deceleration, len(brakes)-1)]
+	}
 	return d
+}
+
+var variant = regexp.MustCompile(` \(\d+\)$`)
+
+// kindOf returns the kind of an object and its number. "Door 7 (2)" is a Door with number 7.
+func kindOf(object string) (k Kind, number uint8, ok bool) {
+	name := variant.ReplaceAllString(object, "")
+	for k, n := range objectNames {
+		if n == name {
+			return Kind(k), 1, true
+		}
+	}
+	switch name {
+	case "ITEM CREATOR 2":
+		return itemCreator, 1, true
+	case "telepad 2":
+		return Telepad, 2, true
+	case "Breakable wall 2":
+		return BreakableWall, 2, true
+	}
+	for prefix, k := range map[string]Kind{"Door ": Door, "computer area ": Terminal, "glass ": Glass} {
+		if digits, found := strings.CutPrefix(name, prefix); found {
+			n, err := strconv.Atoi(digits)
+			return k, uint8(n), err == nil
+		}
+	}
+	return 0, 0, false
 }
 
 var cos, sin [level.Directions]float64
@@ -205,10 +273,10 @@ func (e *Entity) restore() {
 // is reports whether a forced animation is playing.
 func (e *Entity) is(a Anim) bool { return e.forced && e.anim == a }
 
-func (w *World) sequence(e *Entity) *level.Sequence { return w.defs[e.Kind].anims[e.anim][e.Dir] }
+func sequence(e *Entity) *level.Sequence { return e.def.anims[e.anim][e.Dir] }
 
 func (w *World) image(e *Entity) *level.Image {
-	s := w.sequence(e)
+	s := sequence(e)
 	return s.Images[min(int(e.frame), len(s.Images)-1)]
 }
 
@@ -223,7 +291,7 @@ func (w *World) animate(e *Entity) {
 			e.anim, e.frame, e.part, e.loops = a, 0, 0, 0
 		}
 	}
-	s := w.sequence(e)
+	s := sequence(e)
 	if s.Repeat != 0 && int(e.loops) >= s.Repeat {
 		return
 	}
@@ -253,6 +321,6 @@ type Sprite struct {
 }
 
 func (w *World) sprite(e *Entity) Sprite {
-	return Sprite{e.ID, e.Kind, w.image(e), w.defs[e.Kind].object.Opacity, float64(e.x) / one, float64(e.y) / one,
+	return Sprite{e.ID, e.Kind, w.image(e), e.def.object.Opacity, float64(e.x) / one, float64(e.y) / one,
 		float64(e.prevX) / one, float64(e.prevY) / one}
 }

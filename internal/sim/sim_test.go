@@ -237,7 +237,7 @@ func TestPlantMakesAdvancedKrate(t *testing.T) {
 
 func TestWinAndLose(t *testing.T) {
 	w := empty(t)
-	w.run(earliestWin-1, Input{})
+	w.run(35*TicksPerSecond-1, Input{})
 	if w.Phase != Playing {
 		t.Fatal("won too early")
 	}

@@ -13,7 +13,7 @@ func TestOverlapMatchesPixelByPixel(t *testing.T) {
 	random := func() Mask {
 		m := NewMask(1+r.IntN(140), 1+r.IntN(30))
 		for range r.IntN(60) {
-			m.Set(r.IntN(m.W), r.IntN(m.H))
+			m.Set(r.IntN(m.W), r.IntN(m.H), true)
 		}
 		return m
 	}

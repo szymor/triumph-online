@@ -3,7 +3,6 @@ package client
 import (
 	"bytes"
 	"fmt"
-	"image"
 	"image/color"
 	"time"
 
@@ -24,7 +23,7 @@ var (
 	shade  = color.RGBA{0, 0, 0, 170}
 )
 
-type fonts struct{ small, normal, large *text.GoTextFace }
+type fonts struct{ small, body, normal, menu, large *text.GoTextFace }
 
 func loadFonts() (fonts, error) {
 	src, err := text.NewGoTextFaceSource(bytes.NewReader(gobold.TTF))
@@ -32,7 +31,7 @@ func loadFonts() (fonts, error) {
 		return fonts{}, err
 	}
 	face := func(size float64) *text.GoTextFace { return &text.GoTextFace{Source: src, Size: size} }
-	return fonts{face(16), face(22), face(48)}, nil
+	return fonts{face(16), face(18), face(22), face(30), face(48)}, nil
 }
 
 func write(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, align text.Align, c color.Color) {
@@ -72,6 +71,29 @@ func (g *Game) first(object, animation string) *level.Image {
 }
 
 func (g *Game) Draw(dst *ebiten.Image) {
+	switch g.screen {
+	case starting:
+		dst.DrawImage(g.scene(sceneTitle), nil)
+		write(dst, "Press any key", g.text.menu, ScreenWidth/2, 560, text.AlignCenter, yellow)
+	case titled:
+		dst.DrawImage(g.scene(sceneTitle), nil)
+		g.drawMenu(dst, &g.menu)
+	case optioned:
+		g.drawOptions(dst)
+	case helped:
+		g.drawHelp(dst)
+	case briefed:
+		g.drawBriefing(dst)
+	case failed:
+		g.drawRetry(dst)
+	case ended:
+		g.drawEnding(dst)
+	default:
+		g.drawMission(dst)
+	}
+}
+
+func (g *Game) drawMission(dst *ebiten.Image) {
 	dst.DrawImage(g.background, nil)
 
 	// The rules run 50 times a second. Drawing between two ticks keeps movement smooth on any screen.
@@ -91,38 +113,15 @@ func (g *Game) Draw(dst *ebiten.Image) {
 		}
 	}
 	g.hud(dst)
-	if g.mouse && g.screen == playing {
+	if g.settings.Mouse && g.screen == playing {
 		x, y := ebiten.CursorPosition()
 		vector.StrokeCircle(dst, float32(x), float32(y), 8, 2, white, true)
 	}
 	g.drawChat(dst)
-
-	switch g.screen {
-	case starting:
-		g.panel(dst, "DESERT CANYON", "Remove all bugs from the area",
-			"W A S D: move     V: fire     B: orders     G: grenade",
-			"After B:  W attack   A normal   S defend   D follow",
-			"M: aim with the mouse     N: mute     Enter: chat", "Esc: pause     F11: full screen", "",
-			"Press Space to start")
-	case paused:
-		g.panel(dst, "PAUSED")
-		for i, name := range pauseItems {
-			c := color.Color(grey)
-			if i == g.item {
-				c = yellow
-			}
-			r := menuRect(i)
-			write(dst, name, g.text.normal, ScreenWidth/2, float64(r.Min.Y+6), text.AlignCenter, c)
-		}
-	case finished:
-		title := "MISSION COMPLETE"
-		if g.world.Phase == sim.Lost {
-			title = "MISSION FAILED"
-		}
-		s := g.world.Score
-		g.panel(dst, title, fmt.Sprintf("Bugs killed: %d", s.Kills), fmt.Sprintf("Troops lost: %d", s.TroopsLost),
-			fmt.Sprintf("Commanders lost: %d", s.CommandersLost), "", fmt.Sprintf("Merits: %d", s.Merits()), "",
-			"Press Space to play again, or Esc to quit")
+	if g.screen == paused {
+		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, shade, false)
+		write(dst, "PAUSED", g.text.large, ScreenWidth/2, 200, text.AlignCenter, yellow)
+		g.drawMenu(dst, &g.menu)
 	}
 }
 
@@ -169,7 +168,6 @@ func (g *Game) hud(dst *ebiten.Image) {
 			g.text.small, ScreenWidth-10, 24, text.AlignEnd, white)
 	}
 	switch {
-	case g.screen != playing && g.screen != paused:
 	case g.world.Phase == sim.Won:
 		g.put(dst, g.first("Mission Complete", "stopped"), 331, 321, 1)
 	case g.world.Phase == sim.Lost:
@@ -203,16 +201,4 @@ func (g *Game) drawChat(dst *ebiten.Image) {
 		y -= 24
 		write(dst, l.from+": "+l.text, g.text.small, 18, y, text.AlignStart, yellow)
 	}
-}
-
-func (g *Game) panel(dst *ebiten.Image, title string, lines ...string) {
-	vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, shade, false)
-	write(dst, title, g.text.large, ScreenWidth/2, 200, text.AlignCenter, yellow)
-	for i, l := range lines {
-		write(dst, l, g.text.normal, ScreenWidth/2, float64(290+i*36), text.AlignCenter, white)
-	}
-}
-
-func menuRect(i int) image.Rectangle {
-	return image.Rect(ScreenWidth/2-100, 300+i*44, ScreenWidth/2+100, 340+i*44)
 }

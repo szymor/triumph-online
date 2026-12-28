@@ -9,6 +9,7 @@ package sim
 
 import (
 	"math/rand/v2"
+	"slices"
 
 	"github.com/szymor/triumph-online/internal/level"
 )
@@ -64,6 +65,7 @@ type Player struct {
 	Bubble   Bubble
 
 	commander *Entity
+	suit      *Entity
 	held      Buttons
 	age       int // ticks since the bubble changed
 }
@@ -92,7 +94,8 @@ type World struct {
 	Over    bool // the end banner has been shown for long enough
 
 	level *level.Level
-	defs  *[kinds]definition
+	defs  [kinds]*definition
+	solid *level.Mask // the level's walls and every closed door
 	rand  *rand.Rand
 	cfg   Config
 
@@ -112,12 +115,22 @@ type World struct {
 
 	krateHealth, advancedHealth int16
 	growplantRoll               int16
+	mission                     mission
+	itemRoll                    int16
+	killed                      [kinds]int
+	lifted                      bool // the crystal is safe
 }
 
 // Rules holds what every mission shares. It is read-only, so many worlds can use it at once.
-type Rules struct{ defs [kinds]definition }
+type Rules struct{ defs map[string]*definition }
 
-func NewRules(a *level.Assets) *Rules { return &Rules{define(a)} }
+func NewRules(a *level.Assets) *Rules {
+	r := &Rules{map[string]*definition{}}
+	for name, o := range a.Objects {
+		r.defs[name] = define(o)
+	}
+	return r
+}
 
 var difficulties = [5]struct {
 	krate, advanced, growplant int16
@@ -130,7 +143,7 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 	cfg.Players = min(max(cfg.Players, 1), MaxPlayers)
 	cfg.Difficulty = min(max(cfg.Difficulty, 1), len(difficulties))
 	d := difficulties[cfg.Difficulty-1]
-	w := &World{level: l, defs: &r.defs, cfg: cfg, rand: rand.New(rand.NewPCG(cfg.Seed, 0)),
+	w := &World{level: l, solid: &l.Solid, mission: missionFor(l.Number), cfg: cfg, rand: rand.New(rand.NewPCG(cfg.Seed, 0)),
 		Players: make([]Player, cfg.Players), latched: map[int]bool{},
 		touching: map[pair]bool{}, touched: map[pair]bool{},
 		krateHealth: d.krate, advancedHealth: d.advanced, growplantRoll: d.growplant}
@@ -138,9 +151,18 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 		w.Players[i].Grenades = 1
 	}
 
-	byName := map[string]Kind{}
 	for k, name := range objectNames {
-		byName[name] = Kind(k)
+		w.defs[k] = r.defs[name]
+	}
+	// A level can have its own variant of an object, such as a truck that takes another way.
+	names := slices.Clone(l.Templates)
+	for _, o := range l.Objects {
+		names = append(names, o.Object)
+	}
+	for _, name := range names {
+		if k, _, ok := kindOf(name); ok && k != Door && k != Terminal && k != Glass {
+			w.defs[k] = r.defs[name]
+		}
 	}
 	var markers [][2]int
 	starts := [MaxPlayers][2]int{}
@@ -155,17 +177,21 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 				markers = append(markers, [2]int{o.X, o.Y})
 			}
 		}
-		k, ok := byName[o.Object]
-		if !ok {
+		k, number, ok := kindOf(o.Object)
+		if !ok || k == Blaze || (k == Carrier || k == AirSupport) && !w.mission.startsWithTransports ||
+			k == Advanced && w.mission.removeAdvanced && (d.medium || d.easy) {
 			continue
 		}
 		if k == Commander {
 			starts[0] = [2]int{o.X, o.Y}
 			continue
 		}
-		e := w.add(k, o.X, o.Y)
+		e := w.place(r.defs[o.Object], k, o.X, o.Y)
+		e.number = number
+		e.locked = k == Door && slices.Contains(w.mission.locked, number)
+		e.ghost = k == itemCreator && w.mission.itemsRoam
 		// Vehicles start outside and drive in. Everything else outside is a leftover.
-		if w.outside(e) && k != Carrier && k != AirSupport && k != itemCreator && k != groundSpawner {
+		if w.outside(e) && k != Carrier && k != AirSupport && k < ziplineCreator {
 			e.gone = true
 		}
 	}
@@ -184,6 +210,7 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 		}
 	}
 	w.settle()
+	w.wallUp()
 	w.sounds = nil
 	return w
 }
@@ -191,10 +218,11 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 func abs(v int) int { return max(v, -v) }
 
 // add creates an entity. It joins the game at the end of the tick.
-func (w *World) add(k Kind, x, y int) *Entity {
+func (w *World) add(k Kind, x, y int) *Entity { return w.place(w.defs[k], k, x, y) }
+
+func (w *World) place(d *definition, k Kind, x, y int) *Entity {
 	w.ids++
-	d := &w.defs[k]
-	e := &Entity{ID: w.ids, Kind: k, Player: -1, speed: int32(d.object.Speed) * 256}
+	e := &Entity{ID: w.ids, Kind: k, def: d, Player: -1, speed: int32(d.object.Speed) * 256}
 	e.saved = e.speed
 	e.place(x, y)
 	if m := d.object.Directions; m != 0 {
@@ -237,7 +265,7 @@ func (w *World) kill(e *Entity) {
 		w.Players[e.Player].commander = nil
 		w.Players[e.Player].Bubble = NoBubble
 	}
-	if w.defs[e.Kind].anims[disappearing] == nil {
+	if e.def.anims[disappearing] == nil {
 		e.gone = true
 		return
 	}
@@ -250,7 +278,11 @@ func (w *World) kill(e *Entity) {
 func (w *World) settle() {
 	for _, e := range w.added {
 		w.units[e.Kind] = append(w.units[e.Kind], e)
-		w.order = append(w.order, e)
+		if e.Kind == Slime {
+			w.order = slices.Insert(w.order, 0, e)
+		} else {
+			w.order = append(w.order, e)
+		}
 	}
 	clear(w.added)
 	w.added = w.added[:0]
@@ -332,7 +364,8 @@ func (w *World) Troops() int { return w.count(Troop) }
 
 // Bugs returns the number of bugs and eggs alive.
 func (w *World) Bugs() int {
-	return w.count(Krate) + w.count(Advanced) + w.count(Evolving) + w.count(Egg)
+	return w.count(Krate) + w.count(Advanced) + w.count(Evolving) + w.count(Egg) + w.count(Jump) + w.count(Shadow) +
+		w.count(Landing)
 }
 
 // Sounds returns what is heard in this tick. The slice is reused by the next Step.
@@ -341,7 +374,7 @@ func (w *World) Sounds() []Sound { return w.sounds }
 // Sprites appends everything visible to a slice, in drawing order.
 func (w *World) Sprites(out []Sprite) []Sprite {
 	for _, e := range w.order {
-		if e.Kind != Bite && e.Kind != itemCreator && e.Kind != groundSpawner {
+		if e.Kind != Bite && e.Kind < ziplineCreator {
 			out = append(out, w.sprite(e))
 		}
 	}

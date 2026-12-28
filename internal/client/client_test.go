@@ -3,6 +3,12 @@ package client
 import (
 	"strings"
 	"testing"
+
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+
+	"github.com/szymor/triumph-online/internal/campaign"
+	"github.com/szymor/triumph-online/internal/sim"
+	"github.com/szymor/triumph-online/internal/storage"
 )
 
 func TestAim(t *testing.T) {
@@ -30,4 +36,147 @@ func TestChatText(t *testing.T) {
 	if len(c.lines) != chatLines {
 		t.Errorf("%d lines, want %d", len(c.lines), chatLines)
 	}
+}
+
+func newTestGame(t *testing.T, files storage.Storage) *Game {
+	t.Helper()
+	g, err := New(files, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+func (g *Game) choose(t *testing.T, label string) {
+	t.Helper()
+	for _, i := range g.menu.items {
+		if strings.HasPrefix(i.label, label) {
+			i.act()
+			if g.err != nil {
+				t.Fatal(g.err)
+			}
+			return
+		}
+	}
+	t.Fatalf("no %q in the menu", label)
+}
+
+// finish idles until the mission is over.
+func (g *Game) finish(t *testing.T) {
+	t.Helper()
+	g.begin()
+	for range 30 * 60 * sim.TicksPerSecond {
+		if g.step(sim.Input{}); g.screen != playing {
+			return
+		}
+	}
+	t.Fatal("the mission never ended")
+}
+
+func TestCampaignFromStartToEnd(t *testing.T) {
+	files := storage.Memory{}
+	g := newTestGame(t, files)
+	g.settings.Muted = true
+	g.applySettings()
+	g.title()
+	g.choose(t, "New campaign")
+	if g.screen != briefed || g.level.Name != "Desert Canyon" {
+		t.Fatalf("screen %d, level %q", g.screen, g.level.Name)
+	}
+
+	// Losing without merits ends the campaign.
+	g.finish(t)
+	if g.screen != failed || !g.campaign.Failed {
+		t.Fatalf("screen %d after an idle game: %+v", g.screen, g.campaign)
+	}
+	g.choose(t, "Mission aborted")
+	if g.store.campaign() != nil {
+		t.Fatal("the lost campaign is still saved")
+	}
+
+	// Every mission has a briefing that leaves room for the results.
+	g.choose(t, "New campaign")
+	for n := 1; n <= campaign.Missions; n++ {
+		if g.screen != briefed || g.campaign.Mission != n || g.level.Number != n {
+			t.Fatalf("screen %d, mission %d, level %d; want mission %d", g.screen, g.campaign.Mission, g.level.Number, n)
+		}
+		lines := wrapped(g.orders, 784, func(s string) float64 { return text.Advance(s, g.text.body) })
+		if bottom := 145 + float64(len(lines))*g.text.body.Size*1.3; n > 1 && bottom > 480 || bottom > 738 {
+			t.Errorf("the briefing of mission %d ends at %.0f", n, bottom)
+		}
+		if n == 5 {
+			// Another program run continues where this one stopped.
+			g = newTestGame(t, files)
+			g.title()
+			g.choose(t, "Continue: mission 5")
+			g.finish(t)
+			g.choose(t, "Yes")
+			if g.campaign.Merits != 4*50*4-100 {
+				t.Errorf("%d merits after a retry", g.campaign.Merits)
+			}
+		}
+		g.campaign.Win(sim.Score{Kills: 50})
+		if g.campaign.Finished() {
+			g.end()
+		} else {
+			g.resume()
+		}
+		if g.err != nil {
+			t.Fatal(g.err)
+		}
+	}
+	if g.screen != ended || !g.ending.real || g.store.campaign() != nil {
+		t.Errorf("screen %d after the last mission", g.screen)
+	}
+}
+
+func TestHelpFits(t *testing.T) {
+	g := newTestGame(t, storage.Memory{})
+	for n, p := range helpPages {
+		if p.object != "" && g.helpPicture(n) == nil {
+			t.Errorf("no picture of %q", p.object)
+		}
+		lines := wrapped(g.helpText(n), 784, func(s string) float64 { return text.Advance(s, g.text.body) })
+		if bottom := g.helpTop(n) + float64(len(lines))*g.text.body.Size*1.3; len(lines) < 1 || bottom > 725 {
+			t.Errorf("page %q ends at %.0f", p.title, bottom)
+		}
+	}
+}
+
+func TestSettingsAreCheckedAndKept(t *testing.T) {
+	s := store{storage.Memory{"settings": []byte(`{"Difficulty": 99, "Sound": -3, "Mouse": true}`), "campaign": []byte(`{`)}}
+	got := s.settings()
+	if got.Difficulty != 5 || got.Sound != 0 || !got.Mouse || got.Cap != defaults().Cap {
+		t.Errorf("got %+v", got)
+	}
+	got.Music = 7
+	s.save("settings", got)
+	if s.settings() != got {
+		t.Errorf("read %+v, want %+v", s.settings(), got)
+	}
+	if s.campaign() != nil {
+		t.Error("read a broken campaign")
+	}
+}
+
+// The troops of Desert Canyon win about half of all games at the lowest difficulty without help.
+func TestPlayedWinCounts(t *testing.T) {
+	g := newTestGame(t, storage.Memory{})
+	g.settings.Difficulty, g.settings.Muted = campaign.MinDifficulty, true
+	g.applySettings()
+	for range 25 {
+		g.newCampaign()
+		g.finish(t)
+		if g.screen == failed {
+			continue
+		}
+		if s := g.campaign; g.screen != briefed || s.Mission != 2 || s.Last.Kills == 0 || s.Merits != s.Last.Merits() {
+			t.Errorf("screen %d after a win: %+v", g.screen, s)
+		}
+		if saved := g.store.campaign(); saved == nil || *saved != g.campaign {
+			t.Errorf("saved %+v, want %+v", saved, g.campaign)
+		}
+		return
+	}
+	t.Fatal("never won")
 }

@@ -226,6 +226,15 @@ def export_music(music, out, tmp, soundfont, looped):
         os.remove(wav)
 
 
+def export_pictures(original, out):
+    """The endings load two pictures from files next to the game. The colour of the top left corner is transparent."""
+    for name in ("granade", "smallship"):
+        picture = Image.open(f"{os.path.dirname(original) or '.'}/{name}.bmp").convert("RGBA")
+        key = picture.getpixel((0, 0))
+        picture.putdata([(0, 0, 0, 0) if p == key else p for p in picture.getdata()])
+        picture.save(f"{out}/screens/{name}.png", optimize=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("original")
@@ -240,6 +249,7 @@ def main():
     os.makedirs(f"{args.out}/music", exist_ok=True)
     keys = export_objects(app, args.out)
     export_frames(app, args.out, args.rules, keys)
+    export_pictures(args.original, args.out)
     looped = {frame_music(f) for f in app.frames}
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(6) as pool:
         jobs = export_images(app, args.out, pool)

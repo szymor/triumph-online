@@ -1,5 +1,7 @@
 package sim
 
+import "slices"
+
 // Latches for rules that only act when their condition becomes true. The
 // original has one latch per rule, not per unit: while one bug fulfils the
 // condition, no other bug can trigger the rule. This limits how often bugs spit.
@@ -14,6 +16,8 @@ const (
 	latchAdvancedSpawn
 	latchHatch
 	latchHatched
+	latchJump
+	latchBeam
 	latchItems // one per item, up to 9 more
 
 	latchPerPlayer = iota + 20 // the rest exist once per player
@@ -56,7 +60,7 @@ func heading(b Buttons) int {
 	return int(direction(float64(x), float64(y)))
 }
 
-var commanderBlockers = []Kind{Drum, Canister, Advanced, Tank, Egg}
+var commanderBlockers = []Kind{Drum, Canister, Advanced, Tank, Egg, Chemical}
 
 // control applies one player's input.
 func (w *World) control(n int, in Input) {
@@ -75,6 +79,9 @@ func (w *World) control(n int, in Input) {
 		e.Dir = in.Aim - 1
 	}
 	w.steer(e, dir, commanderBlockers)
+	if pressed&Shoot != 0 {
+		w.use(e)
+	}
 
 	if in.Buttons&Shoot != 0 {
 		if in.Buttons&Command != 0 && p.Grenades > 0 && w.every(330) {
@@ -83,6 +90,10 @@ func (w *World) control(n int, in Input) {
 			w.shoot(Grenade, e)
 		}
 		w.fire(e, 250, 250, 180)
+		if p.suit != nil && w.every(330) {
+			w.shoot(Bullet, p.suit)
+			w.say(soundSuitGun)
+		}
 	}
 
 	if p.Bubble != NoBubble {
@@ -132,10 +143,11 @@ func (w *World) fire(e *Entity, auto, plasma, flame int) {
 }
 
 var (
-	troopBlockers    = []Kind{Canister, Drum, Advanced, Carrier, Egg}
-	krateBlockers    = []Kind{Advanced, Drum, Canister, Tank}
-	advancedBlockers = []Kind{Drum, Tank}
+	troopBlockers    = []Kind{Canister, Drum, Advanced, Carrier, Egg, Chemical}
+	krateBlockers    = []Kind{Advanced, Drum, Canister, Tank, GroundBot, Chemical}
+	advancedBlockers = []Kind{Drum, Tank, Chemical}
 	tankBlockers     = []Kind{Carrier}
+	botBlockers      = []Kind{Carrier, Egg}
 )
 
 func (w *World) move() {
@@ -152,29 +164,23 @@ func (w *World) move() {
 			w.walk(e, advancedBlockers)
 		case Tank:
 			w.walk(e, tankBlockers)
-		case itemCreator:
+		case GroundBot:
+			w.walk(e, botBlockers)
+		case itemCreator, ziplineCreator, Shadow:
 			w.walk(e, nil)
-		case Bullet, PlasmaBall, PlasmaSpark, Flame, Grenade, Spit, Explosion, Smoke, AirSupport:
+		case Grenade:
+			if e.ghost = true; w.mission.grenadesBounceAtEdges {
+				w.walk(e, nil)
+			} else {
+				w.advance(e)
+			}
+		case Bullet, PlasmaBall, PlasmaSpark, Flame, Spit, Explosion, Smoke, AirSupport, Dust:
 			w.advance(e)
 		case Carrier:
 			w.drive(e)
-		case groundSpawner:
-			w.patrol(e)
+		case groundSpawner, bugSpawner, bugSpawner2:
+			e.patrol()
 		}
-	}
-}
-
-// patrol runs the point where reinforcements appear up and down the level's edge.
-func (w *World) patrol(e *Entity) {
-	if e.left == 0 {
-		e.left = int32(w.defs[groundSpawner].object.Steps[0].DY) * one
-		e.flag = !e.flag
-	}
-	move := min(e.left, 100*one/8)
-	if e.left -= move; e.flag {
-		e.y += move
-	} else {
-		e.y -= move
 	}
 }
 
@@ -185,7 +191,7 @@ func (w *World) drive(e *Entity) {
 		e.flag = true
 		w.say(soundTruckComes)
 	}
-	if e.step != before && w.defs[Carrier].object.Steps[before].Pause > 0 {
+	if e.step != before && e.def.object.Steps[before].Pause > 0 {
 		w.say(soundTruckGoes)
 	}
 	if arrived {
@@ -204,6 +210,13 @@ func (w *World) rules() {
 	w.plants()
 	w.krates()
 	w.advanced()
+	w.structures()
+	w.cannons()
+	w.suits()
+	w.jumpers()
+	w.siege()
+	w.crystal()
+	w.ziplines()
 	w.effects()
 }
 
@@ -312,7 +325,7 @@ func (w *World) troops() {
 func (w *World) hurtSoldier(e *Entity) {
 	for _, k := range [...]Kind{Bite, Spit} {
 		for _, a := range w.units[k] {
-			if a.gone || a.leaving || !w.overlap(a, e) {
+			if a.gone || a.leaving || !w.overlap(a, e) || e.Kind == Commander && w.absorb(e, a) {
 				continue
 			}
 			if k == Bite {
@@ -330,7 +343,7 @@ func (w *World) hurtSoldier(e *Entity) {
 	}
 }
 
-var targets = [...]Kind{Canister, Drum, Egg, Krate, Advanced}
+var targets = [...]Kind{Canister, Drum, Egg, Krate, Advanced, Chemical}
 
 // shots moves on everything that flies and applies its hits.
 func (w *World) shots() {
@@ -347,17 +360,24 @@ func (w *World) shots() {
 			w.hit(s)
 		}
 	}
+	for _, b := range w.units[Bite] {
+		if !b.gone {
+			w.batter(b)
+		}
+	}
 	for _, s := range w.units[Spit] {
+		w.batter(s)
 		switch {
+		case s.gone, s.leaving:
 		case w.outside(s):
 			s.gone = true
 		case s.finished && s.anim == walking, w.onWall(s):
 			w.kill(s)
 		default:
-			for _, k := range [...]Kind{Shield, Carrier, BigExplosion, Drum} {
+			for _, k := range [...]Kind{Shield, Carrier, BigExplosion, Drum, Chemical} {
 				for _, o := range w.units[k] {
 					if !s.gone && !s.leaving && w.overlap(s, o) {
-						if k == Drum {
+						if k == Drum || k == Chemical {
 							o.damage++
 						}
 						w.kill(s)
@@ -369,7 +389,9 @@ func (w *World) shots() {
 	for _, g := range w.units[Grenade] {
 		if w.outside(g) {
 			g.gone = true
-			w.say(soundBounce)
+			if !w.mission.grenadesBounceAtEdges {
+				w.say(soundBounce)
+			}
 			continue
 		}
 		for _, k := range [...]Kind{Krate, Advanced, Egg} {
@@ -386,7 +408,8 @@ func (w *World) shots() {
 		}
 	}
 	for _, x := range w.units[Explosion] {
-		if x.speed == 0 || x.finished {
+		wall := func(b *Entity) bool { return w.overlap(x, b) }
+		if x.speed == 0 || x.finished || slices.ContainsFunc(w.units[BreakableWall], wall) {
 			w.kill(x)
 			continue
 		}
@@ -396,7 +419,7 @@ func (w *World) shots() {
 					continue
 				}
 				switch k {
-				case Canister, Drum:
+				case Canister, Drum, Chemical:
 					o.damage += 5
 				case Krate:
 					w.stun(o, 2)
@@ -492,13 +515,19 @@ func (w *World) vehicles() {
 		}
 	}
 
-	all := w.units[Tank]
+	w.gunners(Tank, 10, soundTankGun)
+	w.gunners(GroundBot, 7, soundBot)
+}
+
+// gunners controls the tanks and ground bots.
+func (w *World) gunners(kind Kind, health int16, gun Sound) {
+	all := w.units[kind]
 	if w.every(2000) {
 		for _, e := range all {
 			e.roll2, e.roll1 = int16(w.rand.IntN(30)), int16(w.rand.IntN(15))
 		}
 	}
-	w.ordered(Tank, func(e *Entity, _ int, o Order) {
+	w.ordered(kind, func(e *Entity, _ int, o Order) {
 		switch o {
 		case Attack:
 			e.start()
@@ -509,8 +538,8 @@ func (w *World) vehicles() {
 		}
 	})
 	if w.every(100) {
-		turnTo(w.pick(Tank, func(e *Entity) bool { return e.roll1 <= 10 }), w.units[Krate])
-		turnTo(w.pick(Tank, func(e *Entity) bool { return e.roll1 == 11 || e.roll1 == 12 }), w.units[Egg])
+		turnTo(w.pick(kind, func(e *Entity) bool { return e.roll1 <= 10 }), w.units[Krate])
+		turnTo(w.pick(kind, func(e *Entity) bool { return e.roll1 == 11 || e.roll1 == 12 }), w.units[Egg])
 	}
 	for _, e := range all {
 		if e.roll2 < 5 {
@@ -523,7 +552,7 @@ func (w *World) vehicles() {
 		}
 		if e.roll2 > 10 && e.roll2 <= 15 && w.every(200) {
 			w.shoot(Bullet, e)
-			w.say(soundTankGun)
+			w.say(gun)
 		}
 		for _, k := range [...]Kind{Bite, Spit} {
 			for _, a := range w.units[k] {
@@ -536,7 +565,7 @@ func (w *World) vehicles() {
 				}
 			}
 		}
-		if e.damage >= 10 {
+		if e.damage >= health {
 			w.kill(e)
 			w.say(soundBigExplosion)
 			w.from(BigExplosion, e)
@@ -602,6 +631,9 @@ func (w *World) explosives() {
 			}
 			if e.finished {
 				w.kill(e)
+				if w.mission.fires {
+					w.from(Blaze, e)
+				}
 			}
 		case e.damage >= 10:
 			w.say(soundBigExplosion)
@@ -610,9 +642,15 @@ func (w *World) explosives() {
 	}
 }
 
+// army counts everything that can keep a mission going without a commander.
+func (w *World) army() int {
+	return w.count(Troop) + w.count(Carrier) + w.count(AirSupport) + w.count(DropTroop) + w.count(ziplineCreator) +
+		w.count(ZiplineDrop) + w.manned()
+}
+
 // respawn brings commanders back while they still have an army.
 func (w *World) respawn() {
-	if !w.every(10_000) || w.count(Troop)+w.count(Carrier)+w.count(AirSupport) == 0 {
+	if !w.every(10_000) || w.army() == 0 {
 		return
 	}
 	for n := range w.Players {
@@ -626,10 +664,11 @@ func (w *World) respawn() {
 func (w *World) items() {
 	for _, c := range w.units[itemCreator] {
 		if w.outside(c) {
-			c.place(640, 480)
+			c.place(w.mission.home[0], w.mission.home[1])
 		}
 		if w.every(1000) {
-			c.roll1 = int16(w.rand.IntN(100))
+			c.roll1 = int16(w.rand.IntN(w.mission.itemRolls))
+			w.itemRoll = c.roll1
 		} else if w.tick < TicksPerSecond {
 			continue
 		}
@@ -649,6 +688,9 @@ func (w *World) items() {
 			{Growplant, 22, w.growplantRoll, 3, true},
 			{GrenadeItem, 17, 21, 7, true},
 		} {
+			if r.kind == Growplant && !w.mission.growplants || r.kind == GroundSupport && w.mission.noTanks {
+				continue
+			}
 			if w.once(latchItems+n, c.roll1 >= r.from && c.roll1 <= r.to && w.count(r.kind) <= r.most && r.room) {
 				w.from(r.kind, c)
 			}
@@ -656,9 +698,8 @@ func (w *World) items() {
 	}
 
 	spawner := func(k Kind, dx, dy int) {
-		for _, s := range w.units[groundSpawner] {
-			w.add(k, s.px()+dx, s.py()+dy)
-		}
+		x, y := w.arrival()
+		w.add(k, x+dx, y+dy)
 	}
 	for _, c := range w.units[Commander] {
 		for k := GroundReinforcements; k <= GrenadeItem; k++ {
@@ -668,19 +709,40 @@ func (w *World) items() {
 				}
 				switch k {
 				case GroundReinforcements:
+					if w.mission.indoors {
+						if w.count(Troop) >= w.cfg.Cap-w.mission.spareTroops {
+							continue
+						}
+						w.beamIn()
+						break
+					}
 					spawner(Carrier, 0, 0)
 					w.say(soundGroundReinf)
 				case AerialReinforcements:
+					if w.mission.zipline {
+						z := w.add(ziplineCreator, 564, 362)
+						z.ghost = true
+						if from := w.units[itemCreator]; w.mission.indoors && len(from) > 0 {
+							z.x, z.y = from[0].x, from[0].y
+						}
+						w.say(soundZiplineComes)
+						break
+					}
 					spawner(AirSupport, 0, 0)
 					w.say(soundAerialReinf)
 				case GroundSupport:
-					spawner(Tank, 35, 0)
+					if w.mission.indoors {
+						spawner(GroundBot, 0, 0)
+						w.say(soundTeleport)
+					} else {
+						spawner(Tank, 35, 0)
+					}
 					w.say(soundGroundSupport)
 				case Blitz:
 					spawner(Tank, 35, 0)
 					spawner(AirSupport, 30, 0)
 					spawner(Carrier, 0, 0)
-					spawner(AirSupport, 0, 150)
+					spawner(AirSupport, w.mission.aircraftGapX, w.mission.gapY)
 					w.say(soundBlitz)
 				case GrenadeItem:
 					p := &w.Players[c.Player]
@@ -786,7 +848,11 @@ func (w *World) hunt(k Kind, awake func(e *Entity) bool) {
 		return w.pick(k, func(e *Entity) bool { return awake(e) && e.roll2 == roll })
 	}
 	if w.every(100) {
-		turnTo(rolled(10), w.units[Tank])
+		if w.count(Tank) > 0 {
+			turnTo(rolled(10), w.units[Tank])
+		} else {
+			turnTo(rolled(10), w.units[GroundBot])
+		}
 	}
 	if w.every(50) {
 		turnTo(rolled(11), w.units[Troop])
@@ -920,6 +986,10 @@ func (w *World) krates() {
 		if !e.leaving && !e.gone && !awake(e) {
 			w.say(soundKrateDies)
 			w.Score.Kills++
+			w.killed[Krate]++
+			w.kill(e)
+		}
+		if w.mission.crushing && !e.leaving && e.speed == 0 && w.onWall(e) {
 			w.kill(e)
 		}
 	}
@@ -986,6 +1056,7 @@ func (w *World) advanced() {
 		case !awake(e) && !e.gone:
 			w.say(soundAdvancedDies)
 			w.Score.Kills++
+			w.killed[Advanced]++
 			e.stop()
 			e.play(crouching)
 		}
@@ -1011,7 +1082,7 @@ func (w *World) effects() {
 			}
 		}
 	}
-	for _, k := range [...]Kind{PlasmaFlash, BigExplosion, Smoke, Splat, Blood, Bite, Shield} {
+	for _, k := range [...]Kind{PlasmaFlash, BigExplosion, Smoke, Splat, Blood, Bite, Shield, DeadGunner, Dust, Blaze, Slime} {
 		for _, e := range w.units[k] {
 			if e.finished {
 				w.kill(e)
@@ -1032,10 +1103,7 @@ func (w *World) effects() {
 	}
 }
 
-const (
-	earliestWin = 35 * TicksPerSecond
-	bannerTicks = 10 * TicksPerSecond
-)
+const bannerTicks = 10 * TicksPerSecond
 
 // end decides whether the mission is won or lost.
 func (w *World) end() {
@@ -1043,9 +1111,10 @@ func (w *World) end() {
 	case w.Phase != Playing:
 		w.Over = w.tick-w.endTick >= bannerTicks
 		return
-	case w.tick > earliestWin && w.count(Egg)+w.count(Krate)+w.count(Advanced)+w.count(Evolving) == 0:
+	case w.tick > w.mission.earliestWin*TicksPerSecond && w.Bugs() == 0 && w.goalsMet() && w.sieged() &&
+		(!w.mission.crystal || w.lifted):
 		w.Phase = Won
-	case w.count(Commander)+w.count(Troop)+w.count(Carrier)+w.count(AirSupport) == 0:
+	case w.count(Commander)+w.army() == 0, w.mission.crystal && !w.lifted && w.count(Crystal) == 0:
 		w.Phase = Lost
 	}
 	w.endTick = w.tick

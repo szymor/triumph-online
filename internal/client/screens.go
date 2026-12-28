@@ -1,0 +1,396 @@
+package client
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+
+	"github.com/szymor/triumph-online/assets"
+	"github.com/szymor/triumph-online/internal/campaign"
+	"github.com/szymor/triumph-online/internal/level"
+	"github.com/szymor/triumph-online/internal/sim"
+)
+
+// scene returns the picture of one of the original's screens.
+func (g *Game) scene(name string) *ebiten.Image {
+	if g.scenes[name] == nil {
+		l, err := g.assets.Load(assets.FS, "screens/"+name+".json")
+		if err != nil {
+			g.fail(err)
+			return ebiten.NewImage(1, 1)
+		}
+		g.scenes[name] = ebiten.NewImageFromImage(paint(g.assets, l))
+	}
+	return g.scenes[name]
+}
+
+const (
+	sceneTitle  = "02-title"
+	scenePlanet = "22-continue"
+)
+
+// wrapped splits a text into lines that fit a width.
+func wrapped(s string, width float64, measure func(string) float64) []string {
+	var lines []string
+	for _, paragraph := range strings.Split(s, "\n") {
+		line := ""
+		for _, word := range strings.Fields(paragraph) {
+			switch longer := line + " " + word; {
+			case line == "":
+				line = word
+			case measure(longer) > width:
+				lines = append(lines, line)
+				line = word
+			default:
+				line = longer
+			}
+		}
+		lines = append(lines, line)
+	}
+	return lines
+}
+
+// paragraph writes a text over several lines and returns the position below it.
+func (g *Game) paragraph(dst *ebiten.Image, s string, face *text.GoTextFace, x, y, width float64) float64 {
+	key := fmt.Sprint(face.Size, width, s)
+	lines, ok := g.wrapped[key]
+	if !ok {
+		lines = wrapped(s, width, func(s string) float64 { return text.Advance(s, face) })
+		g.wrapped[key] = lines
+	}
+	for _, l := range lines {
+		write(dst, l, face, x, y, text.AlignStart, green)
+		y += face.Size * 1.3
+	}
+	return y
+}
+
+func anyKey() bool {
+	return len(inpututil.AppendJustPressedKeys(nil)) > 0 || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
+}
+
+// The title.
+
+func (g *Game) title() {
+	g.screen = titled
+	g.sound.playMusic("ncar-mix", true)
+	saved := g.store.campaign()
+	m := menu{top: 400}
+	if saved != nil {
+		m.items = append(m.items, item{label: fmt.Sprintf("Continue: mission %d", saved.Mission), act: func() {
+			g.campaign = *saved
+			g.resume()
+		}})
+	}
+	m.items = append(m.items, item{label: "New campaign", act: func() {
+		if saved == nil {
+			g.newCampaign()
+			return
+		}
+		g.menu = menu{top: 400, chosen: 1, items: []item{
+			{label: "Give up the saved campaign", act: g.newCampaign}, {label: "Back", act: g.title}}}
+	}},
+		item{label: "Options", act: func() { g.options(g.title) }},
+		item{label: "How to play", act: g.help})
+	if canQuit {
+		m.items = append(m.items, item{label: "Quit", act: func() { g.quit = true }})
+	}
+	g.menu = m
+}
+
+func (g *Game) newCampaign() {
+	g.campaign = campaign.New(g.settings.Difficulty, g.settings.Cap)
+	g.resume()
+}
+
+// resume goes to where the campaign was left.
+func (g *Game) resume() {
+	g.store.save("campaign", g.campaign)
+	if g.campaign.Failed {
+		g.askRetry()
+	} else {
+		g.brief()
+	}
+}
+
+// The options.
+
+var difficultyNames = [...]string{"very easy", "easy", "normal", "hard", "very hard"}
+
+func onOff(b bool) string {
+	if b {
+		return "on"
+	}
+	return "off"
+}
+
+func (g *Game) options(back func()) {
+	s := &g.settings
+	number := func(label string, v *int, step, low, high int) item {
+		return item{label: label, value: func() string { return fmt.Sprint(*v) }, change: func(by int) {
+			*v = clamp(*v+by*step, low, high)
+			g.applySettings()
+			g.sound.play("menu")
+		}}
+	}
+	toggle := func(label string, v *bool) item {
+		return item{label: label, value: func() string { return onOff(*v) }, change: func(int) {
+			*v = !*v
+			g.applySettings()
+			g.sound.play("menu")
+		}}
+	}
+	difficulty := number("Difficulty", &s.Difficulty, 1, campaign.MinDifficulty, campaign.MaxDifficulty)
+	difficulty.value = func() string { return difficultyNames[s.Difficulty-1] }
+	g.back = func() {
+		g.store.save("settings", g.settings)
+		g.sound.play("joint4")
+		back()
+	}
+	g.menu = menu{top: 200, left: 220, items: []item{
+		difficulty,
+		number("Army size (craze-o-meter)", &s.Cap, 5, campaign.MinCap, campaign.MaxCap),
+		number("Sound volume", &s.Sound, 1, 0, maxVolume),
+		number("Music volume", &s.Music, 1, 0, maxVolume),
+		toggle("Aim with the mouse", &s.Mouse),
+		toggle("Full screen", &s.Fullscreen),
+		{label: "Back", act: func() { g.back() }},
+	}}
+	g.screen = optioned
+}
+
+func (g *Game) applySettings() {
+	g.sound.setVolume(g.settings.Sound, g.settings.Music, g.settings.Muted)
+	if ebiten.IsFullscreen() != g.settings.Fullscreen {
+		ebiten.SetFullscreen(g.settings.Fullscreen)
+	}
+}
+
+func (g *Game) drawOptions(dst *ebiten.Image) {
+	g.heading(dst, "OPTIONS")
+	g.drawMenu(dst, &g.menu)
+	write(dst, "Difficulty and army size count from the next new campaign.", g.text.small, ScreenWidth/2, 560,
+		text.AlignCenter, grey)
+	write(dst, "Up, Down: choose     Left, Right: change     Esc: back", g.text.small, ScreenWidth/2, 720,
+		text.AlignCenter, grey)
+}
+
+// planet is the background of all screens with text. The original's is brighter, which hides the letters.
+func (g *Game) planet(dst *ebiten.Image) {
+	op := &ebiten.DrawImageOptions{}
+	op.ColorScale.Scale(0.35, 0.35, 0.35, 1)
+	dst.DrawImage(g.scene(scenePlanet), op)
+}
+
+func (g *Game) heading(dst *ebiten.Image, title string) {
+	g.planet(dst)
+	write(dst, title, g.text.large, ScreenWidth/2, 54, text.AlignCenter, green)
+}
+
+// The instructions are the original's own, one page for each picture.
+
+const controls = `W A S D or arrow keys: move
+V: fire. Hold it to keep firing.
+B: give orders. Then W attack, A normal, S defend, D follow.
+G: throw a grenade
+M: aim with the mouse. The left button fires and the right button gives orders.
+Enter: chat     Esc: pause     N: mute     F11: full screen
+
+Troops near you obey an order until you give another one.
+
+To open and close doors and to use computer terminals, walk up to them and press fire. You must touch a terminal, but a door opens from a distance.
+
+Grenades fly over walls. You can carry 8.`
+
+var helpPages = []struct {
+	title, object string
+	paragraph     int // of the original's instructions
+}{
+	{"THE GAME", "", 0}, {"STAYING ALIVE", "", 0}, {"CONTROLS", "Commander1", -1}, {"TROOPS", "Troop", 2}, {"KRATTE GROUND BUG", "Krate Ground Bug", 3},
+	{"EGG", "Egg", 4}, {"ADVANCED KRATTE", "Advanced Krate Bug", 5}, {"EVOLVER PLANT", "growplant", 6},
+	{"CANNON", "cannon", 7}, {"AUTO GUN", "Auto Gun", 8}, {"PLASMA GUN", "Plasma Gun", 9}, {"FLAME GUN", "Flame Gun", 10},
+	{"GRENADE", "1 Grenade", 11}, {"REINFORCEMENTS", "Ground Reinforcements", 12},
+	{"AIR STRIKE AND INFILTRATION", "Airial Reinforcements", 13}, {"GROUND SUPPORT", "Ground Support", 14},
+	{"BLITZ!", "BLITZ!", 16}, {"EXPLOSIVES", "Large explosive drum", 15}, {"COMPUTER TERMINAL", "computer area 2", 18},
+}
+
+func (g *Game) help() {
+	g.screen, g.page = helped, 0
+	g.sound.play("menu1")
+}
+
+func (g *Game) updateHelp() {
+	by := 0
+	switch {
+	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
+		g.sound.play("joint4")
+		g.title()
+		return
+	case repeating(ebiten.KeyArrowLeft), repeating(ebiten.KeyA),
+		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight):
+		by = -1
+	case repeating(ebiten.KeyArrowRight), repeating(ebiten.KeyD), confirmed():
+		by = 1
+	}
+	if by != 0 {
+		g.page = (g.page + by + len(helpPages)) % len(helpPages)
+		g.sound.play("menu1")
+	}
+}
+
+func (g *Game) helpText(page int) string {
+	p := helpPages[page]
+	if p.paragraph < 0 {
+		return controls
+	}
+	s := g.assets.Objects["center text"].Text[p.paragraph]
+	s, _, _ = strings.Cut(s, "\n\nCLICK HERE") // to hear a sound
+	if p.paragraph == 0 {
+		// The first text is too long for one page.
+		first, second, _ := strings.Cut(s, "\n\nAs a Commander")
+		if s = first; page > 0 {
+			s = "As a Commander" + second
+		}
+	}
+	return s
+}
+
+// helpPicture returns a page's picture, or nil. Units differ in which animations they have.
+func (g *Game) helpPicture(page int) *level.Image {
+	if o := g.assets.Objects[helpPages[page].object]; o != nil {
+		for _, name := range [...]string{"stopped", "walking", "crouch down"} {
+			if a := o.Animations[name]; a != nil {
+				return a[24].Images[0]
+			}
+		}
+	}
+	return nil
+}
+
+// helpTop returns where the text of a page begins.
+func (g *Game) helpTop(page int) float64 {
+	if i := g.helpPicture(page); i != nil {
+		return helpPictureTop + float64(2*i.Rect.Dy()) + 25
+	}
+	return helpPictureTop + 10
+}
+
+const helpPictureTop = 135
+
+func (g *Game) drawHelp(dst *ebiten.Image) {
+	g.heading(dst, helpPages[g.page].title)
+	y := g.helpTop(g.page)
+	if i := g.helpPicture(g.page); i != nil {
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Scale(2, 2)
+		op.GeoM.Translate(ScreenWidth/2-float64(i.Rect.Dx()), helpPictureTop)
+		dst.DrawImage(g.picture(i), op)
+	}
+	g.paragraph(dst, g.helpText(g.page), g.text.body, 120, y, 784)
+	write(dst, fmt.Sprintf("Page %d of %d     Left, Right: turn the page     Esc: back", g.page+1, len(helpPages)),
+		g.text.small, ScreenWidth/2, 730, text.AlignCenter, grey)
+}
+
+// The briefings.
+
+// briefing returns the text that the original shows before a mission.
+func (g *Game) briefing(mission int) (string, error) {
+	name := "screens/04-new.json"
+	if mission > 1 {
+		name = fmt.Sprintf("screens/%02d-briefing.json", 2*mission+2)
+	}
+	l, err := g.assets.Load(assets.FS, name)
+	if err != nil {
+		return "", err
+	}
+	for _, o := range l.Objects {
+		if s := g.assets.Objects[o.Object].Text; len(s) > 0 && o.Y == 165 {
+			return s[0], nil
+		}
+	}
+	return "", fmt.Errorf("%s has no text", name)
+}
+
+func (g *Game) brief() {
+	var err error
+	if g.orders, err = g.briefing(g.campaign.Mission); err != nil {
+		g.fail(err)
+		return
+	}
+	if err = g.loadMission(g.campaign.Mission); err != nil {
+		g.fail(err)
+		return
+	}
+	g.screen = briefed
+	g.sound.playMusic("thewait-3", true)
+}
+
+func (g *Game) drawBriefing(dst *ebiten.Image) {
+	g.planet(dst)
+	n := g.campaign.Mission
+	write(dst, "MISSION BRIEFING", g.text.menu, ScreenWidth/2, 50, text.AlignCenter, green)
+	write(dst, fmt.Sprintf("%d: %s", n, strings.ToUpper(g.level.Name)), g.text.normal, ScreenWidth/2, 90,
+		text.AlignCenter, green)
+	g.paragraph(dst, g.orders, g.text.body, 120, 145, 784)
+	if n > 1 {
+		g.results(dst, 120, 480, g.campaign.Last, g.campaign.Merits, 5)
+	}
+	write(dst, "press any key to continue", g.text.small, ScreenWidth/2, 738, text.AlignCenter, green)
+}
+
+// results writes the first lines of a mission's score.
+func (g *Game) results(dst *ebiten.Image, x, y float64, s sim.Score, total, lines int) {
+	for i, l := range []struct {
+		label string
+		value int
+	}{{"CASUALTIES:", s.TroopsLost}, {"PLAYER CASUALTIES:", s.CommandersLost}, {"BUG KILLS:", s.Kills},
+		{"MERITS THIS MISSION:", s.Merits()}, {"TOTAL MERITS:", total}}[:lines] {
+		face := g.text.normal
+		if i == 4 {
+			face = g.text.menu
+		}
+		write(dst, l.label, face, x, y+float64(i*42), text.AlignStart, green)
+		write(dst, fmt.Sprint(l.value), face, x+400, y+float64(i*42), text.AlignEnd, green)
+	}
+}
+
+// After a lost mission.
+
+func (g *Game) askRetry() {
+	g.screen = failed
+	g.sound.stopMusic()
+	yes := func() {
+		g.campaign.Retry()
+		g.sound.play("joint3")
+		g.resume()
+	}
+	no := func() {
+		if err := g.store.Remove("campaign"); err != nil {
+			g.fail(err)
+			return
+		}
+		g.sound.play("joint4")
+		g.title()
+	}
+	g.menu = menu{top: 420, items: []item{{label: "Yes", act: yes}, {label: "No", act: no}}}
+	if !g.campaign.CanRetry() {
+		g.menu.items = []item{{label: "Mission aborted", act: no}}
+	}
+}
+
+func (g *Game) drawRetry(dst *ebiten.Image) {
+	g.heading(dst, "MISSION FAILED")
+	s := "THE MISSION WAS A FAILURE! THE UNIT WAS LOST. WE STILL HAVE A LOCK ON THEIR LAST POSITION.\n\n"
+	s += fmt.Sprintf("LAST MISSION: %d\n\n", g.campaign.Mission)
+	if g.campaign.CanRetry() {
+		s += fmt.Sprintf("SEND MORE TROOPS FOR %d MERITS?", campaign.RetryCost)
+	} else {
+		s += fmt.Sprintf("NOT ENOUGH MERITS! MORE TROOPS COST %d.", campaign.RetryCost)
+	}
+	g.paragraph(dst, s, g.text.normal, 140, 165, 744)
+	g.drawMenu(dst, &g.menu)
+	write(dst, fmt.Sprintf("TOTAL MERITS: %d", g.campaign.Merits), g.text.menu, 120, 650, text.AlignStart, green)
+}

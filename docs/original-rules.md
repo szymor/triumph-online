@@ -167,6 +167,9 @@ commander.
 
 A big explosion does 10 to eggs and Advanced Krates, and kills Krates.
 
+A floor or another backdrop that is not solid removes the wall it is drawn over. The Caves are one solid rock with floors on
+top.
+
 Doors open and close with button 1 while the circle around the commander touches them. Locked doors first need their
 terminal. Bullets, flames and plasma stop at closed doors, walls and glass.
 
@@ -261,5 +264,13 @@ Button 1 fires, opens doors and uses terminals. Button 2 gives orders. Both toge
 ## Differences in Triumph Online
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
+- **SMAC suit:** it takes every kind of hit for its commander.
+- **Doors:** a door does not close on a unit. In the original the unit gets stuck.
+- **Arrivals:** troops from a zipline, bugs that arrive during a siege and jumping bugs never land inside a wall, where
+  nobody could reach them.
+- **Endings:** difficulties 1 and 2 show the unused "cheeze end", which asks the player to try a harder level. From 3 on, the
+  full ending is shown.
+- **Craze o' meter:** starts at 50, as the missions' own counter does.
+- **Next try:** the briefing is shown again before a mission is repeated. The original starts it at once.
 - **Commander and walls:** a commander slides along walls. How the original handles this has not been checked, so it is a
   **guess**. So is the way units bounce.

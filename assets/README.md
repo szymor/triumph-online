@@ -14,6 +14,7 @@ Building the game does not need the original.
 | `objects.json` | Units, items, counters and texts: animations, movement, opacity. |
 | `levels/` | The nine missions. |
 | `screens/` | Title, options, briefings and endings, in the same format. |
+| `screens/granade.png`, `screens/smallship.png` | Two pictures for the endings, from files next to the original game. The background colour was made transparent. |
 | `sounds/`, `music/` | OGG Vorbis. |
 | `midi/` | The original music. Not part of the built game. |
 
@@ -24,6 +25,7 @@ Building the game does not need the original.
   - `solid` means units cannot pass: `box` blocks the whole rectangle, `shape` only the visible pixels.
 - `objects` are drawn on top. Their `x`, `y` is where the image's hotspot goes. An
   object marked `template` is not in the level at the start. The rules create it later.
+- A backdrop that is not solid clears the walls below it. Caves is one solid rock with floors drawn over it.
 - `blend: "or"` combines the bits of the colour with the picture behind it.
 
 ## Objects

@@ -3,7 +3,7 @@
 A top-down game of armies against alien bugs, based on *Triumph! War 2099* by Anthony Lopes (Darksun Games, 2001).
 You lead a squad of AI troops through a campaign, skirmishes and, later, online matches.
 
-**Status:** early development. The first mission, Desert Canyon, can be played alone. The browser version has no music.
+**Status:** early development. The campaign of nine missions can be played alone, from the first briefing to the ending. The browser version has no music.
 See the [implementation plan](docs/implementation-plan.md).
 
 ## Controls
@@ -11,12 +11,18 @@ See the [implementation plan](docs/implementation-plan.md).
 | Key | Action |
 |---|---|
 | W A S D or arrows | Move |
-| V | Fire |
+| V | Fire, open and close doors, use computer terminals |
 | G, or V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |
 | M | Aim with the mouse: left button fires, right button gives orders, both throw a grenade |
 | Enter | Chat (only on your own screen for now) |
 | Esc, N, F11, F3 | Pause, mute, full screen, frame rate |
+
+The menus work with the arrow keys and Enter, or with the mouse. "How to play" in the title menu explains every unit and
+pickup.
+
+Progress is saved before each mission, in `triumph-online` in your settings folder (`~/.config` on Linux, `%AppData%` on
+Windows). A lost mission can be tried again for 100 merits. Without enough merits, the campaign is over.
 
 ## Building
 
@@ -24,6 +30,12 @@ You need Go 1.27 or newer. On Linux you also need a C compiler and the X11, Open
 
 ```bash
 go run ./cmd/triumph
+```
+
+To start at a later mission, for testing (nothing is saved):
+
+```bash
+go run ./cmd/triumph -mission 7
 ```
 
 ```bash

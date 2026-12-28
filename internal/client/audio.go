@@ -13,10 +13,8 @@ import (
 )
 
 const (
-	sampleRate  = 44100
-	soundVolume = 0.5
-	musicVolume = 0.4
-	maxVoices   = 24
+	sampleRate = 44100
+	maxVoices  = 24
 )
 
 type sound struct {
@@ -24,11 +22,17 @@ type sound struct {
 	pcm    map[string][]byte
 	voices []*audio.Player
 	music  *audio.Player
-	muted  bool
+	tune   string  // the name of the music
+	sounds float64 // volumes, from 0 to 1
+	tunes  float64
 }
 
 func newSound() *sound {
-	return &sound{ctx: audio.NewContext(sampleRate), pcm: map[string][]byte{}}
+	ctx := audio.CurrentContext() // there can only be one
+	if ctx == nil {
+		ctx = audio.NewContext(sampleRate)
+	}
+	return &sound{ctx: ctx, pcm: map[string][]byte{}}
 }
 
 // play starts a sound effect. A sound that cannot be read is logged once and then ignored.
@@ -48,11 +52,11 @@ func (s *sound) play(name string) {
 		}
 	}
 	s.voices = live
-	if len(pcm) == 0 || s.muted || len(live) >= maxVoices {
+	if len(pcm) == 0 || s.sounds == 0 || len(live) >= maxVoices {
 		return
 	}
 	p := s.ctx.NewPlayerFromBytes(pcm)
-	p.SetVolume(soundVolume)
+	p.SetVolume(s.sounds)
 	p.Play()
 	s.voices = append(s.voices, p)
 }
@@ -69,9 +73,14 @@ func decode(name string) ([]byte, error) {
 	return io.ReadAll(stream)
 }
 
-// playMusic replaces the current music. The browser version has none.
+// playMusic replaces the current music, unless it is the same. The browser version has none.
 func (s *sound) playMusic(name string, loop bool) {
+	if s.music != nil && s.tune == name {
+		s.music.Play()
+		return
+	}
 	s.stopMusic()
+	s.tune = name
 	data, err := fs.ReadFile(assets.Music, "music/"+name+".ogg")
 	if err != nil {
 		return
@@ -90,7 +99,7 @@ func (s *sound) playMusic(name string, loop bool) {
 		s.music = nil
 		return
 	}
-	s.setVolume()
+	s.music.SetVolume(s.tunes)
 	s.music.Play()
 }
 
@@ -101,14 +110,14 @@ func (s *sound) stopMusic() {
 	}
 }
 
-func (s *sound) setVolume() {
-	if s.music == nil {
-		return
+// setVolume takes volumes from 0 to maxVolume.
+func (s *sound) setVolume(sounds, music int, muted bool) {
+	s.sounds, s.tunes = float64(sounds)/maxVolume, float64(music)/maxVolume
+	if muted {
+		s.sounds, s.tunes = 0, 0
 	}
-	if s.muted {
-		s.music.SetVolume(0)
-	} else {
-		s.music.SetVolume(musicVolume)
+	if s.music != nil {
+		s.music.SetVolume(s.tunes)
 	}
 }
 

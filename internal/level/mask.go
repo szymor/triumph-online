@@ -13,9 +13,14 @@ func NewMask(w, h int) Mask {
 	return Mask{w, h, row, make([]uint64, row*h)}
 }
 
-func (m *Mask) Set(x, y int) {
-	if x >= 0 && y >= 0 && x < m.W && y < m.H {
-		m.bits[y*m.row+x>>6] |= 1 << (x & 63)
+func (m *Mask) Set(x, y int, solid bool) {
+	if x < 0 || y < 0 || x >= m.W || y >= m.H {
+		return
+	}
+	if word := &m.bits[y*m.row+x>>6]; solid {
+		*word |= 1 << (x & 63)
+	} else {
+		*word &^= 1 << (x & 63)
 	}
 }
 
@@ -44,4 +49,25 @@ func (m *Mask) Overlap(b *Mask, dx, dy int) bool {
 		}
 	}
 	return false
+}
+
+// Clone returns a copy that can be changed on its own.
+func (m *Mask) Clone() Mask {
+	c := *m
+	c.bits = append([]uint64(nil), m.bits...)
+	return c
+}
+
+// CopyFrom makes m the same as another mask of the same size.
+func (m *Mask) CopyFrom(o *Mask) { copy(m.bits, o.bits) }
+
+// Stamp adds b's solid pixels, with b's top left corner at (x, y).
+func (m *Mask) Stamp(b *Mask, x, y int) {
+	for by := range b.H {
+		for bx := range b.W {
+			if b.At(bx, by) {
+				m.Set(x+bx, y+by, true)
+			}
+		}
+	}
 }

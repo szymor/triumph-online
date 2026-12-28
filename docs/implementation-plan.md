@@ -146,6 +146,10 @@ not exist yet and will probably be the real limit. Until M6 measures it on the V
 
 **Done when** the campaign can be completed from start to finish.
 
+**Result:** the automatic tests win every mission at the lowest difficulty. One simulated player is enough for missions 1–5.
+Missions 6 and 8 took three, 7 and 9 four, so a person still has to try those alone. Without any player, the troops of
+missions 3, 4, 6, 7 and 8 last about as long as in recordings of the original at difficulty 3.
+
 ### M4: Skirmish
 - Extermination and Survival on all 9 levels.
 - Army vs Army: spawn points, team colours, teams and an AI commander.

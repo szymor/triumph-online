@@ -13,7 +13,7 @@ func (w *World) overlap(a, b *Entity) bool { return w.overlapAt(a, a.px(), a.py(
 
 func (w *World) wallAt(e *Entity, x, y int) bool {
 	i := w.image(e)
-	return w.level.Solid.Overlap(&i.Mask, x-i.HotX, y-i.HotY)
+	return w.solid.Overlap(&i.Mask, x-i.HotX, y-i.HotY)
 }
 
 func (w *World) onWall(e *Entity) bool { return w.wallAt(e, e.px(), e.py()) }
@@ -36,7 +36,7 @@ func (w *World) advance(e *Entity) {
 	step := float64(e.speed) / 256 / 8 * one
 	e.x += int32(cos[e.Dir] * step)
 	e.y -= int32(sin[e.Dir] * step)
-	if b := w.defs[e.Kind].brake; b > 0 {
+	if b := e.def.brake; b > 0 {
 		e.speed = max(0, e.speed-b)
 	}
 }
@@ -45,7 +45,7 @@ func (w *World) advance(e *Entity) {
 func (w *World) obstacle(e *Entity, x, y int, blockers []Kind) *Entity {
 	for _, k := range blockers {
 		for _, o := range w.units[k] {
-			if o != e && !o.gone && w.overlapAt(e, x, y, o) && !(k == Advanced && o.is(crouching)) {
+			if o != e && !o.gone && !o.open && !(k == Advanced && o.is(crouching)) && w.overlapAt(e, x, y, o) {
 				return o
 			}
 		}
@@ -63,7 +63,7 @@ func (w *World) walk(e *Entity, blockers []Kind) {
 	oldX, oldY := int(e.prevX>>16), int(e.prevY>>16)
 	var nx, ny float64
 	switch o := w.obstacle(e, x, y, blockers); {
-	case w.wallAt(e, x, y):
+	case !e.ghost && w.wallAt(e, x, y):
 		// The way out is where a small step does not touch the wall.
 		for d := 0; d < 32; d += 2 {
 			if !w.wallAt(e, oldX+int(cos[d]*8), oldY-int(sin[d]*8)) {
@@ -103,7 +103,7 @@ func (w *World) walk(e *Entity, blockers []Kind) {
 		if dot := vx*nx + vy*ny; dot < 0 {
 			vx, vy = vx-2*dot*nx, vy-2*dot*ny
 		}
-		if w.onWall(e) {
+		if !e.ghost && w.onWall(e) {
 			// Turning can push a picture into a wall. Step out of it.
 			e.x += int32(nx * one)
 			e.y += int32(ny * one)
@@ -151,7 +151,7 @@ func turnTo(who, targets []*Entity) {
 func (w *World) blockedAt(x, y int) bool {
 	i := w.defs[Commander].anims[stopped][8].Images[0]
 	x, y = x-i.HotX, y-i.HotY
-	return x < 0 || y < 0 || x+i.Mask.W > w.level.W || y+i.Mask.H > w.level.H || w.level.Solid.Overlap(&i.Mask, x, y)
+	return x < 0 || y < 0 || x+i.Mask.W > w.level.W || y+i.Mask.H > w.level.H || w.solid.Overlap(&i.Mask, x, y)
 }
 
 // steer moves a commander, sliding along whatever is in the way.
@@ -185,9 +185,45 @@ func (w *World) steer(e *Entity, dir int, blockers []Kind) {
 	}
 }
 
+// patrol moves an entity along a path that never ends.
+func (e *Entity) patrol() {
+	o := e.def.object
+	if len(o.Steps) == 0 {
+		return
+	}
+	s := o.Steps[e.step]
+	length := math.Hypot(float64(s.DX), float64(s.DY))
+	if e.left == 0 {
+		e.left = int32(length * one)
+	}
+	move := min(e.left, int32(s.Speed)*(one/8))
+	along := float64(move) / length
+	if e.back {
+		along = -along
+	}
+	e.x += int32(along * float64(s.DX))
+	e.y += int32(along * float64(s.DY))
+	if e.left -= move; e.left > 0 {
+		return
+	}
+	last := int16(len(o.Steps) - 1)
+	switch {
+	case e.back && e.step == 0:
+		e.back = false
+	case e.back:
+		e.step--
+	case e.step < last:
+		e.step++
+	case o.BackAndForth:
+		e.back = true
+	default:
+		e.step = 0
+	}
+}
+
 // follow moves an entity along its path and reports whether it has arrived.
 func (w *World) follow(e *Entity) bool {
-	steps := w.defs[e.Kind].object.Steps
+	steps := e.def.object.Steps
 	if int(e.step) >= len(steps) {
 		return true
 	}
