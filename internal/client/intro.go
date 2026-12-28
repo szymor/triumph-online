@@ -103,10 +103,10 @@ func (g *Game) drawIntro(dst *ebiten.Image) {
 
 	shown := 1 - part(t, introLeaveAt, introLeaveAt+0.5)
 	arriving.drift(dst, t, shown)
-	bars(dst, 1-ease(part(t, introLeaveAt+0.1, introEnd)))
+	bars(dst, filmBar*(1-ease(part(t, introLeaveAt+0.1, introEnd))))
 	band(dst, part(t, 0.3, 1)*shown)
 	if i.letters == nil {
-		i.letters = g.cast(i.title, arriving)
+		i.letters = cast(i.title, arriving, g.text.title)
 	}
 	fade(dst, i.above, g.text.normal, ScreenWidth/2, 274, arriving.label, part(t, 0.3, 0.8)*shown)
 	drawTitle(dst, i.letters, t-introTitleAt, shown)

@@ -96,6 +96,13 @@ func TestLevelOpensBeforeTheGame(t *testing.T) {
 	}
 }
 
+func TestSentences(t *testing.T) {
+	got := sentences("THE BRODIAKS LEFT.  IT'S 2 DAYS TO THE ZALA QUADRANT!\n\nTHE 4th LEVEL.")
+	if want := "The Brodiaks left.  It's 2 days to the Zala Quadrant!\n\nThe 4th level."; got != want {
+		t.Errorf("got %q", got)
+	}
+}
+
 // TestGoals checks that the intro finds the goals of every mission and that they fit on the screen.
 func TestGoals(t *testing.T) {
 	g := newTestGame(t, storage.Memory{})
@@ -178,9 +185,11 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 		if g.screen != briefed || g.campaign.Mission != n || g.level.Number != n {
 			t.Fatalf("screen %d, mission %d, level %d; want mission %d", g.screen, g.campaign.Mission, g.level.Number, n)
 		}
-		lines := wrapped(g.orders, 784, func(s string) float64 { return text.Advance(s, g.text.body) })
-		if bottom := 145 + float64(len(lines))*g.text.body.Size*1.3; n > 1 && bottom > 480 || bottom > 738 {
-			t.Errorf("the briefing of mission %d ends at %.0f", n, bottom)
+		if w := g.sheet.words; w[len(w)-1].y+g.sheet.face.Size > briefingBottom {
+			t.Errorf("the briefing of mission %d ends at %.0f", n, w[len(w)-1].y)
+		}
+		if len(g.sheet.goals) == 0 || len(g.sheet.marks) == 0 {
+			t.Errorf("mission %d has %d goals and %d units on the map", n, len(g.sheet.goals), len(g.sheet.marks))
 		}
 		if n == 5 {
 			// Another program run continues where this one stopped.

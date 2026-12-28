@@ -66,9 +66,30 @@ func (g *Game) paragraph(dst *ebiten.Image, s string, face *text.GoTextFace, x, 
 		lines = wrapped(s, width, func(s string) float64 { return text.Advance(s, face) })
 		g.wrapped[key] = lines
 	}
+	words, bottom := spread(lines, face, x, y, width)
+	for _, w := range words {
+		write(dst, w.text, face, w.x, w.y, text.AlignStart, green)
+	}
+	return bottom
+}
+
+// word is a part of a text in its place.
+type word struct {
+	text string
+	x, y float64
+}
+
+// justified wraps a text and finds the place of every word. It also returns the position below the text.
+func justified(s string, face *text.GoTextFace, x, y, width float64) ([]word, float64) {
+	return spread(wrapped(s, width, func(s string) float64 { return text.Advance(s, face) }), face, x, y, width)
+}
+
+// spread stretches lines to the full width.
+func spread(lines []line, face *text.GoTextFace, x, y, width float64) ([]word, float64) {
+	var out []word
 	for _, l := range lines {
 		if words := strings.Fields(l.text); l.last || len(words) < 2 {
-			write(dst, l.text, face, x, y, text.AlignStart, green)
+			out = append(out, word{l.text, x, y})
 		} else {
 			free := width
 			for _, w := range words {
@@ -76,13 +97,13 @@ func (g *Game) paragraph(dst *ebiten.Image, s string, face *text.GoTextFace, x, 
 			}
 			at := x
 			for _, w := range words {
-				write(dst, w, face, at, y, text.AlignStart, green)
+				out = append(out, word{w, at, y})
 				at += text.Advance(w, face) + free/float64(len(words)-1)
 			}
 		}
 		y += face.Size * 1.3
 	}
-	return y
+	return out, y
 }
 
 func anyKey() bool {
@@ -402,21 +423,9 @@ func (g *Game) brief() {
 		g.fail(err)
 		return
 	}
+	g.sheet = g.newSheet()
 	g.screen = briefed
 	g.sound.playMusic("thewait-3", true)
-}
-
-func (g *Game) drawBriefing(dst *ebiten.Image) {
-	g.planet(dst)
-	n := g.campaign.Mission
-	write(dst, "MISSION BRIEFING", g.text.menu, ScreenWidth/2, 50, text.AlignCenter, green)
-	write(dst, fmt.Sprintf("%d: %s", n, strings.ToUpper(g.level.Name)), g.text.normal, ScreenWidth/2, 90,
-		text.AlignCenter, green)
-	g.paragraph(dst, g.orders, g.text.body, 120, 145, 784)
-	if n > 1 {
-		g.results(dst, 120, 480, g.campaign.Last, g.campaign.Merits, 5)
-	}
-	write(dst, "press any key to continue", g.text.small, ScreenWidth/2, 738, text.AlignCenter, green)
 }
 
 // results writes the first lines of a mission's score.

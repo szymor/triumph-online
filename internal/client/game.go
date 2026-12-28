@@ -59,6 +59,7 @@ type Game struct {
 	best     int            // the record before the last game
 
 	screen screen
+	sheet  sheet
 	intro  intro
 	menu   menu
 	back   func() // leaves the options
@@ -206,6 +207,7 @@ func (g *Game) Update() error {
 	case helped:
 		g.updateHelp()
 	case briefed:
+		g.sheet.ticks++
 		if escape {
 			g.title()
 		} else if anyKey() {

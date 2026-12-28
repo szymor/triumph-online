@@ -283,6 +283,8 @@ The mission's music starts when the level begins to open, but nothing moves and 
 
 - **Transitions:** a new intro replaces the opening of levels. It takes just as long, with only the music playing, and shows
   the level's name and goals. Space, Enter, Esc or a click skips it. Online games and all other screens start at once.
+- **Briefings:** the texts are the original's, but not in capitals. A map shows the level with the units that are there at the
+  start.
 - **Result of a mission:** a new finale of 7 s replaces the original's lettering, which stayed for 12 s including its
   transition. The last moments run in slow motion, and Space, Enter or a click skips the rest after 2 s. Online games have
   neither, because all players share the same battle.

@@ -27,7 +27,8 @@ type look struct {
 	motes             [3]color.RGBA
 	rise              bool // embers rise, ash falls
 	flash             bool
-	saturation, light float64 // of the battlefield
+	hue               float64 // turns the colours of the picture
+	saturation, light float64
 	red, blue         float64
 	sound             string
 }
@@ -45,15 +46,22 @@ func chance(n int) float64 {
 	return float64(h>>12) / (1 << 20)
 }
 
-// film draws the battlefield through a camera that looks at a point. strength tells how much of the look's colours to use.
+// film draws the battlefield through a camera.
 func (g *Game) film(dst *ebiten.Image, l *look, strength, zoom, x, y float64) {
 	if g.view == nil {
 		g.view = ebiten.NewImage(ScreenWidth, ScreenHeight)
-		g.edges = edges()
 	}
 	g.drawBattle(g.view)
+	g.camera(dst, g.view, l, strength, zoom, x, y)
+}
 
-	// The camera never shows anything outside of the level.
+// camera draws a picture as large as the screen as seen by a camera that looks at a point. strength tells how much of the
+// look's colours to use.
+func (g *Game) camera(dst, picture *ebiten.Image, l *look, strength, zoom, x, y float64) {
+	if g.edges == nil {
+		g.edges = edges()
+	}
+	// The camera never shows anything outside of the picture.
 	w, h := ScreenWidth/2/zoom, ScreenHeight/2/zoom
 	x, y = max(w, min(ScreenWidth-w, x)), max(h, min(ScreenHeight-h, y))
 	op := &colorm.DrawImageOptions{Filter: ebiten.FilterLinear}
@@ -62,9 +70,9 @@ func (g *Game) film(dst *ebiten.Image, l *look, strength, zoom, x, y float64) {
 	op.GeoM.Translate(ScreenWidth/2, ScreenHeight/2)
 	var c colorm.ColorM
 	towards := func(v float64) float64 { return 1 + (v-1)*strength }
-	c.ChangeHSV(0, towards(l.saturation), towards(l.light))
+	c.ChangeHSV(l.hue*strength, towards(l.saturation), towards(l.light))
 	c.Scale(towards(l.red), 1, towards(l.blue), 1)
-	colorm.DrawImage(dst, g.view, c, op)
+	colorm.DrawImage(dst, picture, c, op)
 
 	tint := &ebiten.DrawImageOptions{}
 	tint.ColorScale.ScaleWithColor(l.edge)
@@ -86,9 +94,12 @@ func (l *look) drift(dst *ebiten.Image, t, shown float64) {
 	}
 }
 
+// filmBar is the height of the bars during a battle.
+const filmBar = 88
+
 // bars draws the black bars of a film above and below the picture.
-func bars(dst *ebiten.Image, shown float64) {
-	h := float32(88 * shown)
+func bars(dst *ebiten.Image, height float64) {
+	h := float32(height)
 	vector.FillRect(dst, 0, 0, ScreenWidth, h, color.Black, false)
 	vector.FillRect(dst, 0, ScreenHeight-h, ScreenWidth, h, color.Black, false)
 }
@@ -110,13 +121,16 @@ func drawTitle(dst *ebiten.Image, letters []letter, t, shown float64) {
 	for _, l := range letters {
 		width += l.width + gap
 	}
-	x := (ScreenWidth - width) / 2
+	drawLetters(dst, letters, (ScreenWidth-width)/2, 300, gap, t, shown)
+}
+
+func drawLetters(dst *ebiten.Image, letters []letter, x, y, gap, t, shown float64) {
 	for i, l := range letters {
 		late := float64(i) * 0.03
 		a := float32(part(t, late, late+0.6) * shown)
 		for _, shadow := range []bool{true, false} {
 			op := &ebiten.DrawImageOptions{}
-			op.GeoM.Translate(x, 300)
+			op.GeoM.Translate(x, y)
 			if shadow {
 				op.GeoM.Translate(3, 4)
 				op.ColorScale.Scale(0, 0, 0, 0.6)
@@ -129,16 +143,16 @@ func drawTitle(dst *ebiten.Image, letters []letter, t, shown float64) {
 }
 
 // cast makes the letters of a title.
-func (g *Game) cast(title string, l *look) []letter {
+func cast(title string, l *look, face *text.GoTextFace) []letter {
 	var out []letter
-	m := g.text.title.Metrics()
+	m := face.Metrics()
 	h := int(math.Ceil(m.HAscent + m.HDescent))
 	top := m.HAscent - m.CapHeight
 	for _, r := range title {
 		s := string(r)
-		w := text.Advance(s, g.text.title)
+		w := text.Advance(s, face)
 		p := ebiten.NewImage(int(math.Ceil(w))+4, h)
-		text.Draw(p, s, g.text.title, nil)
+		text.Draw(p, s, face, nil)
 		colours := image.NewRGBA(image.Rect(0, 0, p.Bounds().Dx(), h))
 		for y := range h {
 			c := mix(l.top, l.bottom, part(float64(y), top, m.HAscent))
@@ -174,9 +188,13 @@ func edges() *ebiten.Image {
 
 // fade writes centred text that is partly transparent.
 func fade(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, c color.RGBA, a float64) {
+	fadeAt(dst, s, face, x, y, text.AlignCenter, c, a)
+}
+
+func fadeAt(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, align text.Align, c color.RGBA, a float64) {
 	for _, shadow := range []bool{true, false} {
 		op := &text.DrawOptions{}
-		op.PrimaryAlign = text.AlignCenter
+		op.PrimaryAlign = align
 		op.GeoM.Translate(x, y)
 		if shadow {
 			op.GeoM.Translate(2, 2)

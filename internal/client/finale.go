@@ -154,10 +154,10 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(l.top, 0.75*(1-t/0.35)), false)
 	}
 	l.drift(dst, t, part(t, 0.3, 1.4)*leaving)
-	bars(dst, ease(part(t, 0.1, 0.8)))
+	bars(dst, filmBar*ease(part(t, 0.1, 0.8)))
 	band(dst, part(t, 0.5, 1.3)*leaving)
 	if e.letters == nil {
-		e.letters = g.cast(e.title, l)
+		e.letters = cast(e.title, l, g.text.title)
 	}
 	drawTitle(dst, e.letters, t-titleAt, leaving)
 	half := float32(330 * ease(part(t, 1.1, 1.9)))
