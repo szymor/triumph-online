@@ -1,0 +1,200 @@
+# Triumph Online: implementation plan
+
+A new game based on *Triumph! War 2099* (Anthony Lopes, Darksun Games, 2001), written in Go with Ebitengine.
+Single-player comes first, then online play.
+
+## 1. Agreed scope
+
+| Topic | Decision |
+|---|---|
+| Modes, first release | Campaign, Extermination, Survival, Army vs Army |
+| Modes, later | Domination, Crystal Defence |
+| Skirmish | The non-campaign modes offline, on any original level |
+| Platforms | Linux and Windows; browser later, but its limits apply from day one |
+| Gameplay | Original rules, speeds and damage where recoverable; improvements come later |
+| Local multiplayer | None |
+| Online | Nicknames only, public rooms, private rooms with join codes, lobby and match chat |
+| Hosting and CI | GitHub, with GitHub Actions added after the first release (M7) |
+| Code licence | GPL-3.0; it does not cover the original assets |
+| Default server | `vps-c44a76f3.vps.ovh.net`, changeable in settings; anyone can host their own |
+| Assets | Committed to this repo with credit to Anthony Lopes; music kept separate so it can be replaced |
+
+Not in the first release: accounts, rankings, playable bugs, a level editor, new maps.
+
+## 2. What we know about the original
+
+Checked against `2099_23.exe`:
+
+- 9 missions, each 1024×768 and one screen: Desert Canyon, Desert Rocks, Flash back, Retake Base, Hold Base, Hanger,
+  Inside 1st level, Caves, Crystal Chamber.
+- 995 images, 62 sounds and 14 MIDI tracks extract with the existing tools.
+- Object names, placements and briefing texts decode.
+- Mission logic in all 9 missions splits cleanly into 6,884 rules, using 47 distinct condition codes and 44 action codes.
+
+Not known yet:
+
+- What most of those codes and their parameters mean.
+- How floors are stored. Draft renders show them black or as noise.
+- Which images belong to which animation and direction, beyond the first frame.
+
+## 3. Architecture
+
+```
+             ┌──────────── sim (pure rules, no I/O) ────────────┐
+             │                                                  │
+ client ── local session (single-player)        server ── rooms ── one sim each
+   └────── remote session (online) ── WebSocket ──┘
+```
+
+**One rule above all: `sim` knows nothing about graphics, files, clocks or networking.** It takes player inputs and
+advances one tick. Single-player runs it in the client and online play runs it on the server.
+
+| Path | Purpose |
+|---|---|
+| `cmd/triumph` | Game client |
+| `cmd/triumph-server` | Headless server; must not import Ebitengine |
+| `internal/sim` | Units, weapons, AI, orders, modes, win and loss rules |
+| `internal/level` | Level format, loading and validation |
+| `internal/session` | Common interface over local and remote games |
+| `internal/protocol` | Message types, encoding, version number |
+| `internal/server` | Lobby, rooms, chat, limits |
+| `internal/client` | Rendering, input, audio, screens |
+| `assets/` | Sprites, sounds, levels, texts; `assets/music/` is separate |
+| `tools/extract` | Python extraction pipeline, based on `triumph-war-2099-re` |
+
+### Libraries
+
+Go 1.27, Ebitengine v2.10, `coder/websocket` v1.8 and `ebitenui` v0.7 for menus. Versions were current on 2026-12-28.
+`ebitenui` is pre-1.0, so it stays behind our own screen code. Chat input is tried out early, in M2.
+
+### Simulation
+
+- Fixed tick at the original's frame rate, read from its application header in M1. Rendering interpolates between ticks.
+- A seeded random generator, so a match can be replayed from its inputs in tests.
+- Collision mask and pathfinding grid are generated from each level.
+- A spatial grid handles nearby-unit queries.
+
+### Networking
+
+- The server decides everything. Clients send inputs only.
+- State updates about 20 times a second, sending only what changed, plus full snapshots on join.
+- The client predicts its own commander and interpolates everything else.
+- Everyone sees the whole map, as in the original, so nothing needs hiding from clients.
+- The first message carries a protocol version. A mismatch gives a clear "please update" message.
+
+### Browser rules that apply from the start
+
+- WebSockets only.
+- Assets are read through an `fs.FS`, never by direct file path.
+- Settings go through a small storage interface: a file on desktop, local storage in the browser.
+- No reliance on multiple threads in the client.
+- Audio starts only after the first click or key press.
+- `scripts/check.sh` builds the client for WebAssembly from M0, so breakage shows up early.
+
+## 4. Milestones
+
+Each milestone ends in something that runs.
+
+### M0: Project setup
+- `.gitignore` for `WAR2099v23/`, committed before anything else.
+- Go module, folder layout, README, credits file.
+- GPL-3.0 licence for the code; the original assets are excluded.
+- `scripts/check.sh`, run locally until CI exists: formatting, `go vet`, tests, and builds of the Linux and Windows
+  clients, the server and the WebAssembly client.
+
+**Done when** the check script passes and an empty window opens on Linux and Windows.
+
+### M1: Extraction
+- Bring the extractor into `tools/extract` and add levels, animations, transparency, floors and collision.
+- Write a readable dump of the mission rules, naming the 47 conditions and 44 actions.
+- Produce a **rules reference** in `docs/original-rules.md`: speeds, health, damage, ranges, fire rates, spawn timing,
+  AI behaviour, objectives, merits and difficulty. Each value is marked *decoded*, *measured* or *guessed*.
+- Convert MIDI to OGG. Check the SoundFont's licence first, since the result is committed.
+- Commit the generated assets, so building the game never needs the original.
+
+**Done when** all 9 levels render like screenshots of the original running under Wine, and the reference covers every
+unit and weapon.
+
+### M2: First playable mission
+- Core simulation: commander, troops, the 4 orders, bugs, eggs, weapons, grenades, barrels, respawning.
+- Client: rendering, keyboard and optional mouse aiming, sound, heads-up display, scalable window.
+- Desert Canyon from start to finish.
+- Text input prototype for chat.
+- **Load test:** several full rooms without graphics, recording CPU and memory per room.
+
+**Done when** Desert Canyon can be won and lost, and the load test shows a safe number of rooms for the VPS.
+
+### M3: Campaign
+- Remaining mechanics: doors, terminals, reinforcements, air strikes, tanks, cannons, breakable walls, telepads,
+  evolver plants, Advanced Krates, ground bots and the crystal.
+- All 9 missions with briefings, results, merits, continues, difficulty levels, endings and saved progress.
+
+**Done when** the campaign can be completed from start to finish.
+
+### M4: Skirmish
+- Extermination and Survival on all 9 levels.
+- Army vs Army: spawn points, team colours, teams and an AI commander.
+- Setup screen: level, mode, difficulty, teams, bots.
+
+**Done when** every mode starts and finishes on every level it supports. Levels that don't suit Army vs Army are
+listed as unsupported, not shipped broken.
+
+### M5: Online
+- Server with lobby, public and private rooms, join codes, ready state and host controls.
+- Remote play for all four modes, including co-op campaign.
+- Chat in the lobby and in matches, with team chat, muting, length limits and rate limits.
+- Disconnects: a bot takes over and the player can rejoin the same slot for a short time.
+- Protection: message size limits, input validation, connection and room caps, idle timeouts. A crash in one room
+  must not affect others.
+- Server address in settings, with a connection test.
+
+**Done when** 4 players on separate machines finish a match in each mode, including with 150 ms of simulated delay and
+one player reconnecting.
+
+### M6: First release
+- Server settings through a config file, flags and environment variables.
+- TLS with automatic certificates, a systemd unit and a self-hosting guide.
+- Deployment to the VPS, Linux and Windows downloads built by a local release script, a version check.
+
+**Done when** a new player can download the game, join the official server and play, and someone else can host a server
+using only the guide.
+
+### M7: Automated builds
+- GitHub Actions runs the check script on every push and pull request.
+- Tagged versions build and publish the Linux, Windows and server downloads.
+
+**Done when** a pushed tag produces a complete release without manual steps.
+
+### M8: Browser version
+- Loading screen, smaller asset downloads, browser storage, performance tuning.
+- The page is served by the game server itself, over HTTPS.
+
+**Done when** browser and desktop players can share a room.
+
+### Later
+Domination, Crystal Defence, gameplay improvements, new maps.
+
+## 5. Testing
+
+- **Rules:** unit tests for each entry in the rules reference.
+- **Whole matches:** recorded inputs replayed with a fixed seed, plus bot-only matches on every level and mode to catch
+  crashes and matches that never end.
+- **Protocol:** round-trip tests and fuzzing of everything the server reads.
+- **Network:** automated clients with added delay and dropped connections.
+- **Faithfulness:** side-by-side comparison with the original under Wine.
+
+## 6. Main risks
+
+| Risk | Response |
+|---|---|
+| Some original rules can't be decoded | Measure them in the running original, mark them as guessed, tune by playing |
+| Original levels are unbalanced for Army vs Army | Add spawn points per level and drop unsuitable levels |
+| Too many units for the VPS or bandwidth | Load test in M2, room caps, sending only changes |
+| WebSocket delays on poor connections | Prediction and interpolation; test with simulated delay |
+| Music may belong to third parties | Separate folder, game works without it, replace on request |
+| Large browser download | Load music on demand, compress assets |
+
+## 7. Needed from the project owner
+
+- **Before M7:** the GitHub repository. Until then, the module path assumes `github.com/szymor/triumph-online`.
+- **Before M6:** VPS operating system, CPU, memory and bandwidth, and whether ports 80 and 443 are free.
