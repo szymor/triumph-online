@@ -6,7 +6,6 @@ import (
 	"math/rand/v2"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 
@@ -63,7 +62,7 @@ func (g *Game) updateEnding() {
 	e.ticks++
 	e.shake = rand.IntN(100)
 	at := func(t int) bool { return before < t && e.now() >= t }
-	skip := confirmed() || inpututil.IsKeyJustPressed(ebiten.KeyEscape)
+	skip := confirmed() || escaped()
 	if !e.credits {
 		switch {
 		case e.now() >= 600:

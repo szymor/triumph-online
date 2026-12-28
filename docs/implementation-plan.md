@@ -12,7 +12,7 @@ Single-player comes first, then online play.
 | Skirmish | The non-campaign modes offline, on any original level |
 | Platforms | Linux and Windows; browser later, but its limits apply from day one |
 | Gameplay | Original rules, speeds and damage where recoverable; improvements come later |
-| Local multiplayer | None |
+| Local multiplayer | Up to 4 players at one computer, in the campaign and skirmishes. Not yet together in an online room |
 | Online | Nicknames only, public rooms, private rooms with join codes, lobby and match chat |
 | Hosting and CI | GitHub, with GitHub Actions added after the first release (M7) |
 | Code licence | GPL-3.0; it does not cover the original assets |

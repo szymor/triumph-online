@@ -7,6 +7,7 @@ import (
 	"github.com/szymor/triumph-online/internal/campaign"
 	"github.com/szymor/triumph-online/internal/protocol"
 	"github.com/szymor/triumph-online/internal/session"
+	"github.com/szymor/triumph-online/internal/sim"
 	"github.com/szymor/triumph-online/internal/storage"
 )
 
@@ -19,14 +20,17 @@ type settings struct {
 	Sound      int // 0 to maxVolume
 	Music      int
 	Muted      bool
-	Mouse      bool // aim with the mouse
+	Mouse      bool `json:",omitempty"` // only in old files. Now it is a device
+	Players    int  // at this computer
+	Controls   [sim.MaxPlayers]controls
 	Fullscreen bool
 	Name       string // for online games
 	Server     string
 }
 
 func defaults() settings {
-	return settings{Difficulty: 3, Cap: 50, Sound: 5, Music: 4, Server: session.DefaultServer}
+	return settings{Difficulty: 3, Cap: 50, Sound: 5, Music: 4, Server: session.DefaultServer,
+		Players: 1, Controls: defaultControls()}
 }
 
 func clamp(v, low, high int) int { return max(low, min(v, high)) }
@@ -63,6 +67,19 @@ func (s store) settings() settings {
 	v.Difficulty = clamp(v.Difficulty, campaign.MinDifficulty, campaign.MaxDifficulty)
 	v.Cap = clamp(v.Cap, campaign.MinCap, campaign.MaxCap)
 	v.Sound, v.Music = clamp(v.Sound, 0, maxVolume), clamp(v.Music, 0, maxVolume)
+	v.Players = clamp(v.Players, 1, sim.MaxPlayers)
+	for n := range v.Controls {
+		if !v.Controls[n].valid() {
+			v.Controls[n] = defaultControls()[n]
+		}
+	}
+	if v.Mouse {
+		v.Mouse = false
+		v.give(0, keyboardAndMouse)
+	}
+	for n := range v.Controls { // nobody shares a device
+		v.give(n, v.Controls[n].Device)
+	}
 	v.Name = protocol.Clean(v.Name, protocol.MaxName)
 	return v
 }

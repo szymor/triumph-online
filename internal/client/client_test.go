@@ -238,7 +238,7 @@ func TestHelpFits(t *testing.T) {
 func TestSettingsAreCheckedAndKept(t *testing.T) {
 	s := store{storage.Memory{"settings": []byte(`{"Difficulty": 99, "Sound": -3, "Mouse": true}`), "campaign": []byte(`{`)}}
 	got := s.settings()
-	if got.Difficulty != 5 || got.Sound != 0 || !got.Mouse || got.Cap != defaults().Cap {
+	if got.Difficulty != 5 || got.Sound != 0 || got.Controls[0].Device != keyboardAndMouse || got.Players != 1 || got.Cap != defaults().Cap {
 		t.Errorf("got %+v", got)
 	}
 	got.Music = 7

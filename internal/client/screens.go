@@ -108,17 +108,13 @@ func spread(lines []line, face *text.GoTextFace, x, y, width float64) ([]word, f
 	return out, y
 }
 
-func anyKey() bool {
-	return len(inpututil.AppendJustPressedKeys(nil)) > 0 || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
-}
-
 // The title.
 
 func (g *Game) title() {
-	g.screen = titled
+	g.screen, g.fighting = titled, false
 	g.sound.playMusic("ncar-mix", true)
 	saved := g.store.campaign()
-	m := menu{top: 340, left: titleLeft, width: 440}
+	m := menu{top: 322, left: titleLeft, width: 440}
 	if saved != nil {
 		label := fmt.Sprintf("Continue: mission %d", saved.Mission)
 		if saved.Finished() {
@@ -134,11 +130,12 @@ func (g *Game) title() {
 			g.newCampaign()
 			return
 		}
-		g.menu = menu{top: 340, left: titleLeft, width: 440, chosen: 1, items: []item{
+		g.menu = menu{top: 322, left: titleLeft, width: 440, chosen: 1, items: []item{
 			{label: "Give up the saved campaign", act: g.newCampaign}, {label: "Back", act: g.title}}}
 	}},
 		item{label: "Skirmish", act: g.setup},
 		item{label: "Online", act: g.online},
+		item{label: fmt.Sprintf("Players: %d", g.settings.Players), act: func() { g.choosePlayers(g.title) }},
 		item{label: "Options", act: func() { g.options(g.title) }},
 		item{label: "How to play", act: g.help},
 		item{label: "About", act: g.about})
@@ -192,7 +189,7 @@ func (g *Game) resume() {
 
 // The options.
 
-const skirmishHelp = `A skirmish is a single game on any level. You choose the level, the difficulty and who takes part.
+const skirmishHelp = `A skirmish is a single game on any level. You choose the level, the difficulty and who takes part. Several people can play at the same computer.
 
 EXTERMINATION: destroy every bug and every egg.
 
@@ -248,8 +245,8 @@ func (g *Game) options(back func()) {
 			"How many units may fight at the same time. It counts from the next new campaign. A skirmish has its own."),
 		number("Sound volume", &s.Sound, 1, 0, maxVolume),
 		number("Music volume", &s.Music, 1, 0, maxVolume),
-		hinted(toggle("Aim with the mouse", &s.Mouse),
-			"The commander aims at the pointer. The left button fires and the right button gives orders. M switches it at any time."),
+		{label: "Players and controls", value: func() string { return fmt.Sprint(len(g.playing())) },
+			act: func() { g.choosePlayers(again) }, hint: "Who plays at this computer, and with which keys, mouse or gamepads."},
 		hinted(toggle("Full screen", &s.Fullscreen), "F11 switches it at any time."),
 		{label: "Name", value: func() string { return s.Name }, act: func() { g.askName(again) },
 			hint: "Other players see it in online games."},
@@ -280,12 +277,16 @@ func (g *Game) drawOptions(dst *ebiten.Image) {
 
 // Most of the instructions are the original's, with corrected language, in assets/help.txt.
 
-const controls = `W A S D or arrow keys: move.
+const controlsHelp = `These are the first keys of player 1. "Players" in the title menu changes them, and adds up to three more players at the same computer, with keys of their own, a mouse or gamepads.
+
+W A S D or arrow keys: move.
 V: fire. Hold it to keep firing.
 B: give orders. Then W attack, A normal, S defend, D follow.
-G: throw a grenade.
-M: aim with the mouse. The left button fires and the right button gives orders.
-Enter: chat. Esc: pause. N: mute. F11: full screen.
+G, or fire and orders together: throw a grenade.
+
+On a gamepad, the left stick moves, the right stick aims, the right trigger fires, the left trigger gives orders, and the right shoulder button throws a grenade.
+
+M: mouse on or off. Enter: chat. Esc: pause. N: mute. F11: full screen.
 
 Troops near you obey an order until you give another one.
 
@@ -295,7 +296,7 @@ Grenades fly over walls. You can carry up to 8.`
 
 // helpPages have an object for the picture, and a text unless it is in the file.
 var helpPages = []struct{ title, object, text string }{
-	{"THE GAME", "", ""}, {"STAYING ALIVE", "", ""}, {"CONTROLS", "Commander1", controls}, {"SKIRMISH", "", skirmishHelp},
+	{"THE GAME", "", ""}, {"STAYING ALIVE", "", ""}, {"CONTROLS", "Commander1", controlsHelp}, {"SKIRMISH", "", skirmishHelp},
 	{"ONLINE", "", onlineHelp}, {"TROOPS", "Troop", ""}, {"KRATTE GROUND BUG", "Krate Ground Bug", ""}, {"EGG", "Egg", ""},
 	{"ADVANCED KRATTE", "Advanced Krate Bug", ""}, {"EVOLVER PLANT", "growplant", ""}, {"CANNON", "cannon", ""},
 	{"AUTO GUN", "Auto Gun", ""}, {"PLASMA GUN", "Plasma Gun", ""}, {"FLAME GUN", "Flame Gun", ""},
@@ -325,7 +326,7 @@ func helpRect(page int) image.Rectangle {
 func (g *Game) updateHelp() {
 	page := g.page
 	switch {
-	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
+	case escaped():
 		g.sound.play("joint4")
 		g.title()
 		return
@@ -337,11 +338,10 @@ func (g *Game) updateHelp() {
 				page = i
 			}
 		}
-	case repeating(ebiten.KeyArrowLeft), repeating(ebiten.KeyA), repeating(ebiten.KeyArrowUp), repeating(ebiten.KeyW),
+	case steered(moveLeft), steered(moveUp),
 		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight):
 		page--
-	case repeating(ebiten.KeyArrowRight), repeating(ebiten.KeyD), repeating(ebiten.KeyArrowDown), repeating(ebiten.KeyS),
-		confirmed():
+	case steered(moveRight), steered(moveDown), confirmed():
 		page++
 	}
 	if page != g.page {
@@ -502,7 +502,7 @@ func (g *Game) brief() {
 		return
 	}
 	g.sheet = g.newSheet()
-	g.screen = briefed
+	g.screen, g.fighting = briefed, false
 	g.sound.playMusic("thewait-3", true)
 }
 

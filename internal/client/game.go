@@ -38,6 +38,7 @@ const (
 	optioned
 	helped
 	aboutShown
+	tuned // the players at this computer and their keys
 	briefed
 	arranged // the setup of a skirmish
 	reported // and its results
@@ -71,11 +72,16 @@ type Game struct {
 	intro  intro
 	menu   menu
 	back   func() // leaves the options
-	page   int    // of the instructions
-	orders string // the text of the briefing
-	ending ending
-	quit   bool
-	err    error
+	tuning tuning
+	// fighting is set while a game waits behind the menus. Then nobody can join or leave.
+	fighting  bool
+	unplugged bool    // the game has stopped once for a gamepad that is missing
+	aims      []uint8 // where gamepads point, to show it
+	page      int     // of the instructions
+	orders    string  // the text of the briefing
+	ending    ending
+	quit      bool
+	err       error
 
 	net        *online // nil when not connected
 	muted      map[int]bool
@@ -159,7 +165,7 @@ func (g *Game) loadMission(n int) error {
 }
 
 func (g *Game) begin() {
-	g.start(sim.Config{Players: 1, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap})
+	g.start(sim.Config{Players: g.settings.Players, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap})
 }
 
 // enter shows a game that already runs on the loaded level.
@@ -179,16 +185,17 @@ func (g *Game) show(game session.Game) {
 }
 
 func (g *Game) Update() error {
+	pads.update()
 	if inpututil.IsKeyJustPressed(ebiten.KeyF11) {
 		g.settings.Fullscreen = !ebiten.IsFullscreen()
 		g.remember()
 	}
-	if !g.chat.open && g.screen != prompted {
-		if inpututil.IsKeyJustPressed(ebiten.KeyM) {
-			g.settings.Mouse = !g.settings.Mouse
+	if !g.chat.open && g.screen != prompted && !g.tuning.waiting {
+		if inpututil.IsKeyJustPressed(ebiten.KeyM) && g.free(ebiten.KeyM) && g.screen != tuned {
+			g.toggleMouse()
 			g.remember()
 		}
-		if inpututil.IsKeyJustPressed(ebiten.KeyN) {
+		if inpututil.IsKeyJustPressed(ebiten.KeyN) && g.free(ebiten.KeyN) {
 			g.settings.Muted = !g.settings.Muted
 			g.remember()
 		}
@@ -202,7 +209,7 @@ func (g *Game) Update() error {
 		g.updateOnline()
 	}
 
-	escape := inpututil.IsKeyJustPressed(ebiten.KeyEscape)
+	escape := escaped()
 	switch g.screen {
 	case starting:
 		if anyKey() {
@@ -216,6 +223,8 @@ func (g *Game) Update() error {
 		} else {
 			g.menu.update()
 		}
+	case tuned:
+		g.updateTuning()
 	case aboutShown:
 		g.updateAbout()
 	case helped:
@@ -224,6 +233,8 @@ func (g *Game) Update() error {
 		g.sheet.ticks++
 		if escape {
 			g.title()
+		} else if inpututil.IsKeyJustPressed(ebiten.KeyP) || pads.pressed(ebiten.StandardGamepadButtonRightTop) {
+			g.choosePlayers(g.brief)
 		} else if anyKey() {
 			g.begin()
 		}
@@ -232,7 +243,7 @@ func (g *Game) Update() error {
 	case playing:
 		g.play()
 	case paused:
-		if escape {
+		if escape || started() {
 			g.unpause()
 		} else {
 			g.menu.update()
@@ -264,48 +275,54 @@ func (g *Game) remember() {
 	g.store.save("settings", g.settings)
 }
 
-func confirmed() bool {
-	return inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) ||
-		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
-}
-
 func (g *Game) play() {
-	var in sim.Input
+	var in []sim.Input
+	missing := g.missing() >= 0
+	stop := missing && !g.unplugged && g.net == nil && !g.finale.on
+	g.unplugged = missing
+	chatKey, chat := g.chatKey()
 	switch {
 	case g.chat.open:
 		g.say(g.chat.update())
-	case g.skippable() && confirmed():
+	case g.skippable() && g.continued():
 		g.skip()
-	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
+	case inpututil.IsKeyJustPressed(ebiten.KeyEscape), started(), stop:
 		if g.pause(); g.net != nil {
 			break // nobody can stop an online game
 		}
 		g.sound.pause(true)
 		return
-	case entered():
+	case chat && inpututil.IsKeyJustPressed(chatKey):
 		g.chat.open = true
 	default:
-		in = g.readInput()
+		in = g.readInputs()
+	}
+	g.aims = g.aims[:0]
+	for n, c := range g.playing() {
+		if n < len(in) && c.Device.gamepad() >= 0 {
+			g.aims = append(g.aims, in[n].Aim)
+		} else {
+			g.aims = append(g.aims, 0)
+		}
 	}
 	if g.net == nil || g.net.alive() {
-		g.step(in)
+		g.step(in...)
 	}
 }
 
 // step runs one tick of the game and moves on when it is over.
-func (g *Game) step(in sim.Input) {
+func (g *Game) step(in ...sim.Input) {
 	if g.tick() {
-		g.game.Step(in)
+		g.game.Step(in...)
 		for _, s := range g.game.Frame().Sounds {
 			g.sound.play(string(s))
 		}
 	}
 	f := g.game.Frame()
-	result := f.Result(g.game.Slot())
 	if f.Phase != g.phase {
 		g.phase = f.Phase
 		g.conclude()
-		if result == sim.Won {
+		if g.won() {
 			g.sound.playMusic("blz-s1", false)
 		} else {
 			g.sound.playMusic("wrvu23", false)
@@ -328,7 +345,7 @@ func (g *Game) step(in sim.Input) {
 }
 
 func (g *Game) pause() {
-	g.screen = paused
+	g.screen, g.fighting = paused, true
 	leave := item{label: "Quit to the title", act: g.title}
 	if g.net != nil {
 		leave = item{label: "Leave the game", act: g.leaveRoom}

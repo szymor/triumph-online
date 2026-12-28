@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -61,7 +62,7 @@ var (
 // conclude starts the finale.
 func (g *Game) conclude() {
 	f := g.game.Frame()
-	won := f.Result(g.game.Slot()) == sim.Won
+	won := g.won()
 	e := finale{on: true, look: defeated, title: "MISSION FAILED"}
 	if won {
 		e.look, e.title = victorious, "MISSION COMPLETE"
@@ -72,15 +73,18 @@ func (g *Game) conclude() {
 		e.numbers[2] = number{"WAVE", f.Wave}
 	case sim.Versus:
 		t := f.Team(g.game.Slot())
-		e.numbers = []number{{"KILLS", t.Kills}, {"TROOPS LOST", t.TroopsLost}, {"COMMANDERS LOST", t.CommandersLost}}
 		switch {
 		case f.Winner < 0:
 			e.look, e.title = drawn, "DRAW"
+		case g.rivals():
+			t = &f.Teams[f.Winner]
+			e.title = strings.ToUpper(teams[f.Winner].name) + " WINS"
 		case won:
 			e.title = "VICTORY"
 		default:
 			e.title = "DEFEAT"
 		}
+		e.numbers = []number{{"KILLS", t.Kills}, {"TROOPS LOST", t.TroopsLost}, {"COMMANDERS LOST", t.CommandersLost}}
 	}
 	g.finale = e
 	if g.net == nil {
@@ -93,7 +97,7 @@ func (g *Game) keep() {
 	f := g.game.Frame()
 	switch f.Mode {
 	case sim.Campaign:
-		if f.Result(g.game.Slot()) == sim.Won {
+		if g.won() {
 			g.campaign.Win(f.Score)
 		} else {
 			g.campaign.Lose()
@@ -211,6 +215,6 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 		fade(dst, n.label, g.text.body, x, 466, l.label, a)
 	}
 	if g.net == nil {
-		fade(dst, "Press Space to continue", g.text.small, ScreenWidth/2, ScreenHeight-54, grey, part(t, skipAt, skipAt+0.4)*leaving*(0.75+0.25*math.Cos(4*(t-skipAt))))
+		fade(dst, "Press "+keyName(g.continueKey())+" to continue", g.text.small, ScreenWidth/2, ScreenHeight-54, grey, part(t, skipAt, skipAt+0.4)*leaving*(0.75+0.25*math.Cos(4*(t-skipAt))))
 	}
 }

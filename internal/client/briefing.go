@@ -174,7 +174,7 @@ func (g *Game) drawBriefing(dst *ebiten.Image) {
 			y += 22
 		}
 	}
-	write("Press any key to begin", g.text.small, ScreenWidth/2, ScreenHeight-40, text.AlignCenter, grey, 1)
+	write(fmt.Sprintf("Press any key to begin     P: players (%d)     Esc: title", g.settings.Players), g.text.small, ScreenWidth/2, ScreenHeight-40, text.AlignCenter, grey, 1)
 	vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(color.RGBA{A: 255}, 1-part(t, 0, 0.35)), false)
 }
 

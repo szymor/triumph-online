@@ -2,8 +2,10 @@ package client
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"strconv"
 	"time"
 
@@ -138,6 +140,8 @@ func (g *Game) draw(dst *ebiten.Image, s screen) {
 		g.drawTitle(dst)
 	case optioned:
 		g.drawOptions(dst)
+	case tuned:
+		g.drawTuning(dst)
 	case aboutShown:
 		g.drawAbout(dst)
 	case helped:
@@ -195,6 +199,9 @@ func (g *Game) field() *ebiten.Image {
 		if s := f.Find(p.Commander); s != nil {
 			x, y := between(s.PrevX, s.X), between(s.PrevY, s.Y)
 			g.commanderSigns(dst, n, p.Bubble, x, y)
+			if i := n - g.game.Slot(); g.screen == playing && !g.finale.on && i >= 0 && i < len(g.aims) && g.aims[i] > 0 {
+				drawAim(dst, x, y, g.aims[i])
+			}
 			if g.net != nil && n < len(g.net.names) {
 				write(dst, g.net.names[n], g.text.small, x, y+22, text.AlignCenter, white)
 			}
@@ -210,7 +217,7 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 		g.drawBattle(dst)
 		g.drawNotes(dst)
 	}
-	if g.settings.Mouse && g.screen == playing && !g.finale.on {
+	if g.mouseUser() >= 0 && g.screen == playing && !g.finale.on {
 		x, y := ebiten.CursorPosition()
 		vector.StrokeCircle(dst, float32(x), float32(y), 8, 2, white, true)
 	}
@@ -223,7 +230,22 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 			title = "THE GAME GOES ON"
 		}
 		pen(dst, title, g.text.large, ScreenWidth/2, 230, text.AlignCenter, white)
+		if n := g.missing(); n >= 0 {
+			pen(dst, fmt.Sprintf("Player %d: connect gamepad %d", n+1, g.playing()[n].Device.gamepad()+1), g.text.normal, ScreenWidth/2, 286,
+				text.AlignCenter, yellow)
+		}
 		g.drawMenu(dst, &g.menu)
+	}
+}
+
+// drawAim shows where a gamepad points: a dotted line in front of the commander.
+func drawAim(dst *ebiten.Image, x, y float64, aim uint8) {
+	sin, cos := math.Sincos(float64(aim-1) * math.Pi / 16)
+	for i := range 4 {
+		away := 30 + 14*float64(i)
+		px, py, size := float32(x+cos*away), float32(y-sin*away), 2.2+0.5*float32(i)
+		vector.FillCircle(dst, px, py, size+1.5, color.RGBA{A: 150}, true)
+		vector.FillCircle(dst, px, py, size, yellow, true)
 	}
 }
 

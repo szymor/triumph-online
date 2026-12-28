@@ -21,8 +21,9 @@ type skirmish struct {
 	Difficulty int
 	Cap        int
 	Allies     int                     // bots that help against the bugs
-	Team       int                     // the player's, against other armies
+	Team       int                     // the first player's, against other armies
 	Rivals     [sim.MaxPlayers - 1]int // the teams of the other commanders. 0 is nobody, 1 is the first team
+	people     int                     // at this computer, or 0 for one. The settings keep it
 }
 
 func defaultSkirmish() skirmish {
@@ -44,8 +45,14 @@ func (s *skirmish) check() {
 	s.Team = clamp(s.Team, 0, sim.MaxPlayers-1)
 	for i := range s.Rivals {
 		s.Rivals[i] = clamp(s.Rivals[i], 0, sim.MaxPlayers)
+		if s.Rivals[i] == 0 && s.human(i) {
+			s.Rivals[i] = i + 2 // a team of their own
+		}
 	}
 }
+
+// human reports whether one of the other commanders is a person at this computer.
+func (s *skirmish) human(rival int) bool { return rival+1 < s.people }
 
 // nextLevel goes on to a level that suits the mode.
 func (s *skirmish) nextLevel(by int) {
@@ -57,11 +64,12 @@ func (s *skirmish) nextLevel(by int) {
 	}
 }
 
-// config returns the rules for this game. The player always comes first and bots play the others.
+// config returns the rules for this game. The people always come first and bots play the others.
 func (s *skirmish) config() sim.Config {
 	c := sim.Config{Mode: s.Mode, Players: 1, Difficulty: s.Difficulty, Cap: s.Cap}
 	if s.Mode != sim.Versus {
-		c.Players += s.Allies
+		people := max(1, s.people)
+		c.Players = people + min(s.Allies, sim.MaxPlayers-people)
 		return c
 	}
 	c.Teams[0] = s.Team
@@ -107,7 +115,7 @@ var teams = [sim.MaxPlayers]struct {
 }
 
 func (g *Game) setup() {
-	g.screen = arranged
+	g.screen, g.fighting = arranged, false
 	g.sound.playMusic("ncar-mix", true)
 	g.arrange(0)
 }
@@ -115,6 +123,7 @@ func (g *Game) setup() {
 // arrange builds the menu of the setup screen. It depends on the mode.
 func (g *Game) arrange(chosen int) {
 	s := &g.skirmish
+	s.people = g.settings.Players
 	s.check()
 	if g.level == nil || g.level.Number != s.Level {
 		if err := g.loadMission(s.Level); err != nil {
@@ -150,10 +159,27 @@ func (g *Game) arrange(chosen int) {
 		number("Difficulty", &s.Difficulty, 1, campaign.MinDifficulty, campaign.MaxDifficulty,
 			func(v int) string { return difficultyNames[v-1] }),
 		number("Army size", &s.Cap, 5, campaign.MinCap, campaign.MaxCap, plain),
+		{label: "Players at this computer", value: func() string { return plain(s.people) }, change: func(by int) {
+			g.sound.play("menu")
+			g.setPlayers(s.people + by)
+			g.arrange(4)
+		}},
 	}
 	if s.Mode == sim.Versus {
-		items = append(items, round("Your team", &s.Team, sim.MaxPlayers, func(v int) string { return teams[v].name }))
+		own := "Your team"
+		if s.people > 1 {
+			own = "Player 1"
+		}
+		items = append(items, round(own, &s.Team, sim.MaxPlayers, func(v int) string { return teams[v].name }))
 		for i := range s.Rivals {
+			if s.human(i) {
+				items = append(items, item{label: fmt.Sprintf("Player %d", i+2), value: func() string { return teams[s.Rivals[i]-1].name },
+					change: func(by int) {
+						s.Rivals[i] = (s.Rivals[i]-1+by+sim.MaxPlayers)%sim.MaxPlayers + 1
+						g.sound.play("menu")
+					}})
+				continue
+			}
 			items = append(items, round(fmt.Sprintf("Commander %d", i+2), &s.Rivals[i], sim.MaxPlayers+1,
 				func(v int) string {
 					if v == 0 {
@@ -162,8 +188,9 @@ func (g *Game) arrange(chosen int) {
 					return teams[v-1].name + " bot"
 				}))
 		}
-	} else {
-		items = append(items, number("Allied bots", &s.Allies, 1, 0, sim.MaxPlayers-1, plain))
+	} else if most := sim.MaxPlayers - s.people; most > 0 {
+		s.Allies = min(s.Allies, most)
+		items = append(items, number("Allied bots", &s.Allies, 1, 0, most, plain))
 	}
 	items = append(items, item{label: "Start", act: g.fight}, item{label: "Back", act: func() { g.back() }})
 	g.back = func() {
@@ -226,7 +253,9 @@ func (g *Game) drawReport(dst *ebiten.Image) {
 		title, l = fmt.Sprintf("WAVE %d", f.Wave), orbit
 	case f.Mode == sim.Versus && f.Winner < 0:
 		title, l = "DRAW", orbit
-	case f.Result(g.game.Slot()) == sim.Won:
+	case g.rivals():
+		title, l = strings.ToUpper(teams[f.Winner].name)+" WINS", orbit
+	case g.won():
 		title, l = "VICTORY", triumph
 	}
 	g.frame(dst, strings.ToUpper(modeNames[f.Mode]), title, l)
@@ -273,6 +302,28 @@ func (g *Game) drawReport(dst *ebiten.Image) {
 	pen(dst, g.level.Name, g.text.normal, sideLeft, y, text.AlignStart, orbit.label)
 	pen(dst, fmt.Sprintf("%d:%02d", s/60, s%60), g.text.normal, sideLeft+sideWidth, y, text.AlignEnd, white)
 	g.foot(dst, "Up, Down: choose     Enter: go")
+}
+
+// won reports whether somebody at this computer has won.
+func (g *Game) won() bool {
+	f := g.game.Frame()
+	for n := range g.game.Here() {
+		if f.Result(g.game.Slot()+n) == sim.Won {
+			return true
+		}
+	}
+	return false
+}
+
+// rivals reports whether people at this computer fight each other.
+func (g *Game) rivals() bool {
+	f := g.game.Frame()
+	for n := range g.game.Here() {
+		if f.Mode == sim.Versus && f.Players[g.game.Slot()+n].Team != f.Players[g.game.Slot()].Team {
+			return true
+		}
+	}
+	return false
 }
 
 // plays reports whether a team takes part.

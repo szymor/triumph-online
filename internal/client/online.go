@@ -69,7 +69,7 @@ type prompt struct {
 func (p *prompt) update(g *Game) {
 	p.textBox.update()
 	switch {
-	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
+	case escaped():
 		g.sound.play("joint4")
 		p.back()
 	case entered():
@@ -445,7 +445,7 @@ func (g *Game) updateRooms() {
 		g.say(g.chat.update())
 	case inpututil.IsKeyJustPressed(ebiten.KeyT):
 		g.chat.open = true
-	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
+	case escaped():
 		g.back()
 	default:
 		g.menu.update()

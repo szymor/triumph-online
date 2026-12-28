@@ -4,39 +4,32 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
 	"github.com/szymor/triumph-online/internal/sim"
 )
 
-// The keys of player 1 in the original. The arrow keys work too.
-var keys = map[ebiten.Key]sim.Buttons{
-	ebiten.KeyW: sim.Up, ebiten.KeyS: sim.Down, ebiten.KeyA: sim.Left, ebiten.KeyD: sim.Right,
-	ebiten.KeyArrowUp: sim.Up, ebiten.KeyArrowDown: sim.Down,
-	ebiten.KeyArrowLeft: sim.Left, ebiten.KeyArrowRight: sim.Right,
-	ebiten.KeyV: sim.Shoot, ebiten.KeyB: sim.Command, ebiten.KeyG: sim.Shoot | sim.Command,
-}
-
-// readInput collects what the player does. With the mouse, the commander aims at the pointer.
-func (g *Game) readInput() sim.Input {
-	var in sim.Input
-	for key, b := range keys {
-		if ebiten.IsKeyPressed(key) {
-			in.Buttons |= b
-		}
+// readInputs collects what everybody at this computer does. With the mouse, a commander aims at the pointer.
+func (g *Game) readInputs() []sim.Input {
+	all := g.playing()
+	in := make([]sim.Input, len(all))
+	for n := range all {
+		in[n] = all[n].read(ebiten.IsKeyPressed, &pads, len(all) == 1)
 	}
-	if !g.settings.Mouse {
+	n := g.mouseUser()
+	if n < 0 {
 		return in
 	}
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
-		in.Buttons |= sim.Shoot
+		in[n].Buttons |= sim.Shoot
 	}
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
-		in.Buttons |= sim.Command
+		in[n].Buttons |= sim.Command
 	}
 	f := g.game.Frame()
-	if s := f.Find(f.Players[g.game.Slot()].Commander); s != nil {
+	if s := f.Find(f.Players[g.game.Slot()+n].Commander); s != nil {
 		mx, my := ebiten.CursorPosition()
-		in.Aim = aim(float64(mx-PanelWidth)-s.X, float64(my)-s.Y)
+		in[n].Aim = aim(float64(mx-PanelWidth)-s.X, float64(my)-s.Y)
 	}
 	return in
 }
@@ -47,4 +40,50 @@ func aim(dx, dy float64) uint8 {
 		return 0
 	}
 	return uint8(int(math.Round(math.Atan2(-dy, dx)*16/math.Pi))&31) + 1
+}
+
+// The menus work with every keyboard, mouse and gamepad, whoever plays with them.
+
+// repeats turns the time for which something has been held into a first push, and then more of them.
+func repeats(held int) bool { return held == 1 || held > 20 && held%2 == 0 }
+
+func repeating(k ebiten.Key) bool { return repeats(inpututil.KeyPressDuration(k)) }
+
+// steered reports a step in a menu. a is one of the four directions.
+func steered(a action) bool {
+	letters := [...]ebiten.Key{ebiten.KeyW, ebiten.KeyS, ebiten.KeyA, ebiten.KeyD}
+	return repeating(arrows[a]) || repeating(letters[a]) || pads.repeating(a)
+}
+
+func accepted() bool {
+	return inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) ||
+		pads.pressed(ebiten.StandardGamepadButtonRightBottom)
+}
+
+func escaped() bool {
+	return inpututil.IsKeyJustPressed(ebiten.KeyEscape) || pads.pressed(ebiten.StandardGamepadButtonRightRight)
+}
+
+func started() bool { return pads.pressed(ebiten.StandardGamepadButtonCenterRight) }
+
+func confirmed() bool {
+	return accepted() || started() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
+}
+
+func anyKey() bool {
+	return len(inpututil.AppendJustPressedKeys(nil)) > 0 || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) ||
+		pads.anyPressed()
+}
+
+// continueKey is what ends the finale. It should not be a key that somebody still fires with.
+func (g *Game) continueKey() ebiten.Key {
+	if !g.free(ebiten.KeySpace) && g.free(ebiten.KeyEnter) {
+		return ebiten.KeyEnter
+	}
+	return ebiten.KeySpace
+}
+
+func (g *Game) continued() bool {
+	enter := g.free(ebiten.KeyEnter) && inpututil.IsKeyJustPressed(ebiten.KeyEnter)
+	return enter || inpututil.IsKeyJustPressed(g.continueKey()) || started() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
 }

@@ -48,9 +48,9 @@ func (m *menu) update() {
 	}
 	m.chosen = min(m.chosen, n-1)
 	switch {
-	case repeating(ebiten.KeyArrowUp), repeating(ebiten.KeyW):
+	case steered(moveUp):
 		m.chosen = (m.chosen + n - 1) % n
-	case repeating(ebiten.KeyArrowDown), repeating(ebiten.KeyS):
+	case steered(moveDown):
 		m.chosen = (m.chosen + 1) % n
 	}
 	x, y := ebiten.CursorPosition()
@@ -65,11 +65,11 @@ func (m *menu) update() {
 		}
 	}
 	i := m.items[m.chosen]
-	enter := inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace)
+	enter := accepted()
 	switch {
-	case i.change != nil && (repeating(ebiten.KeyArrowLeft) || repeating(ebiten.KeyA) || clicked && right):
+	case i.change != nil && (steered(moveLeft) || clicked && right):
 		i.change(-1)
-	case i.change != nil && (repeating(ebiten.KeyArrowRight) || repeating(ebiten.KeyD) ||
+	case i.change != nil && (steered(moveRight) ||
 		i.act == nil && (clicked && left || enter)):
 		i.change(1)
 	case i.act != nil && (clicked && left || enter):

@@ -44,10 +44,10 @@ var arriving = &look{top: white, bottom: color.RGBA{130, 185, 225, 255},
 	motes:      [3]color.RGBA{{230, 220, 190, 255}, {200, 190, 160, 255}, {170, 190, 210, 255}},
 	saturation: 0.45, light: 0.7, red: 0.9, blue: 1.12}
 
-// start shows the intro of the loaded level and then begins a game on it.
+// start shows the intro of the loaded level and then begins a game on it. The people at this computer are its first players.
 func (g *Game) start(c sim.Config) {
 	c.Seed = rand.Uint64()
-	i := intro{from: g.screen, next: session.NewLocal(g.rules, g.level, c), title: strings.ToUpper(g.level.Name)}
+	i := intro{from: g.screen, next: session.NewLocal(g.rules, g.level, c, g.settings.Players), title: strings.ToUpper(g.level.Name)}
 	if c.Mode == sim.Campaign {
 		i.above, i.goals = fmt.Sprintf("MISSION %d", g.level.Number), goals(g.orders)
 	} else {

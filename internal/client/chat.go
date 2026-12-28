@@ -77,9 +77,3 @@ func (c *chat) add(l chatLine) {
 	c.lines = append(c.lines, l)
 	c.lines = c.lines[max(0, len(c.lines)-chatLines):]
 }
-
-// repeating reports a key press, and then more of them while the key is held.
-func repeating(k ebiten.Key) bool {
-	d := inpututil.KeyPressDuration(k)
-	return d == 1 || d > 20 && d%2 == 0
-}

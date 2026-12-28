@@ -57,6 +57,9 @@ func (r *Remote) Frame() *sim.Frame { return &r.frame }
 
 func (r *Remote) Slot() int { return r.slot }
 
+// Here is always one, because a server gives every connection one commander.
+func (r *Remote) Here() int { return 1 }
+
 // Receive takes a packed frame from the server.
 func (r *Remote) Receive(data []byte) error {
 	u, err := r.decoder.Decode(data)
@@ -99,7 +102,11 @@ func (r *Remote) predict(u *protocol.Update) {
 	r.alive = true
 }
 
-func (r *Remote) Step(in sim.Input) {
+func (r *Remote) Step(inputs ...sim.Input) {
+	var in sim.Input
+	if len(inputs) > 0 {
+		in = inputs[0]
+	}
 	r.sent++
 	r.pending = append(r.pending, in)
 	if len(r.pending) > maxPending {

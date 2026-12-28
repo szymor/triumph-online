@@ -78,9 +78,12 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 	c.lines(g.level.Name, white)
 	c.y += 12
 	c.line()
-	c.label("TROOPS")
-	c.number(sprint(f.Team(g.game.Slot()).Troops), white)
-	c.line()
+	rivals := g.rivals()
+	if !rivals { // otherwise, the armies on the right tell it
+		c.label("TROOPS")
+		c.number(sprint(f.Team(g.game.Slot()).Troops), white)
+		c.line()
+	}
 	c.label("COMMANDERS")
 	c.y += 4
 	for n := range f.Players {
@@ -127,7 +130,9 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 		c.y += 4
 		c.line()
 	}
-	if f.Mode == sim.Versus {
+	if rivals {
+		// Nobody's own numbers would be fair.
+	} else if f.Mode == sim.Versus {
 		own := f.Team(g.game.Slot())
 		c.row("Kills", sprint(own.Kills), grey)
 		c.row("Troops lost", sprint(own.TroopsLost), grey)
@@ -137,25 +142,39 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 		c.row("Merits", sprint(f.Score.Merits()), grey)
 	}
 
-	c.y = ScreenHeight - 126
-	c.line()
-	c.row("Chat", "Enter", grey)
-	if g.net == nil {
-		c.row("Pause", "Esc", grey)
-	} else {
-		c.row("Menu", "Esc", grey)
+	var keys [][2]string
+	if k, ok := g.chatKey(); ok {
+		keys = append(keys, [2]string{"Chat", keyName(k)})
 	}
-	c.row("Mouse "+onOff(g.settings.Mouse), "M", grey)
-	c.row("Sound "+onOff(!g.settings.Muted), "N", grey)
+	if g.net == nil {
+		keys = append(keys, [2]string{"Pause", "Esc"})
+	} else {
+		keys = append(keys, [2]string{"Menu", "Esc"})
+	}
+	if g.free(ebiten.KeyM) {
+		keys = append(keys, [2]string{"Mouse " + onOff(g.mouseUser() >= 0), "M"})
+	}
+	if g.free(ebiten.KeyN) {
+		keys = append(keys, [2]string{"Sound " + onOff(!g.settings.Muted), "N"})
+	}
+	c.y = ScreenHeight - 30 - 24*float64(len(keys))
+	c.line()
+	for _, k := range keys {
+		c.row(k[0], k[1], grey)
+	}
 }
 
 // drawCommander shows a commander's sign, name and grenades.
 func (g *Game) drawCommander(c *column, n int) {
 	f := g.game.Frame()
 	p := f.Players[n]
-	name, colour := fmt.Sprintf("Bot %d", n), white
-	if n == g.game.Slot() {
+	here := g.game.Here()
+	name, colour := fmt.Sprintf("Bot %d", n+1-here), white
+	switch i := n - g.game.Slot(); {
+	case i == 0 && here == 1:
 		name = "You"
+	case i >= 0 && i < here:
+		name = fmt.Sprintf("Player %d", i+1)
 	}
 	if g.net != nil && n < len(g.net.names) {
 		name = g.net.names[n]
@@ -183,6 +202,17 @@ func (g *Game) drawCommander(c *column, n int) {
 	c.y += 24
 }
 
+// alive reports whether somebody at this computer still has an army.
+func (g *Game) alive() bool {
+	f := g.game.Frame()
+	for n := range g.game.Here() {
+		if f.Team(g.game.Slot() + n).Alive {
+			return true
+		}
+	}
+	return false
+}
+
 // drawNotes writes over the battlefield what must not be missed.
 func (g *Game) drawNotes(dst *ebiten.Image) {
 	f := g.game.Frame()
@@ -191,7 +221,7 @@ func (g *Game) drawNotes(dst *ebiten.Image) {
 	case f.Phase != sim.Playing:
 	case f.Mode == sim.Survival && f.Wave == 0:
 		say("Get ready", yellow)
-	case f.Mode == sim.Versus && !f.Team(g.game.Slot()).Alive:
+	case f.Mode == sim.Versus && !g.alive():
 		say("Your army is gone. The others fight on. Esc: leave", white)
 	case f.Mode == sim.Versus && f.SuddenDeath:
 		say("Sudden death: nobody comes back", yellow)

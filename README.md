@@ -24,17 +24,34 @@ original's author. See [CREDITS.md](CREDITS.md).
 
 ## Controls
 
+These are the first keys of player 1:
+
 | Key | Action |
 |---|---|
 | W A S D or arrows | Move |
 | V | Fire, open and close doors, use computer terminals |
 | G, or V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |
-| M | Aim with the mouse: left button fires, right button gives orders, both throw a grenade |
+| M | Turn the mouse on or off. The commander aims at the pointer: left button fires, right button gives orders, both throw a grenade |
 | Enter | Chat. Tab switches between everyone and your team. T opens the chat in the lobby and in rooms |
 | Esc, N, F11, F3 | Pause (online games go on), mute, full screen, frame rate and delay |
 
-The menus work with the arrow keys and Enter, or with the mouse. "How to play" in the title menu explains every unit and
+### Several players at one computer
+
+Up to four people can play the campaign and skirmishes together on one screen. "Players" in the title menu sets how many,
+and who uses the keyboard, the mouse (one player) or a gamepad. All keys and buttons can be changed there.
+
+| Player | Move | Fire | Orders | Grenade |
+|---|---|---|---|---|
+| 1 | W A S D | V | B | G |
+| 2 | O K L ; | Enter | Right Shift | P |
+| 3 | Arrows | Numpad * | Numpad - | Numpad + |
+| 4 | Gamepad: left stick or D-pad | Right trigger | Left trigger | Right shoulder |
+
+The right stick of a gamepad aims, which can be turned off. Many keyboards miss keys when several players hold some at once;
+gamepads do not. In online games, there is one player at each computer.
+
+The menus work with the arrow keys and Enter, with the mouse, or with a gamepad. "How to play" in the title menu explains every unit and
 pickup.
 
 Progress is saved before each mission, in `triumph-online` in your settings folder (`~/.config` on Linux, `%AppData%` on
@@ -42,7 +59,7 @@ Windows). A lost mission can be tried again for 100 merits. Without enough merit
 
 ### Skirmish
 
-A single game on any of the nine levels, with up to three bots as allies or rivals:
+A single game on any of the nine levels, with up to four commanders: people at this computer, and bots as allies or rivals:
 
 - **Extermination:** destroy every bug and egg.
 - **Survival:** hold out against waves of bugs that keep growing. The best wave is kept for each level and difficulty.
