@@ -96,6 +96,41 @@ func TestLevelOpensBeforeTheGame(t *testing.T) {
 	}
 }
 
+// TestFinale checks the slow motion and the length of the finale, and that a key can end it.
+func TestFinale(t *testing.T) {
+	for _, skip := range []bool{false, true} {
+		g := newTestGame(t, storage.Memory{})
+		g.newCampaign()
+		g.begin()
+		g.open(true)
+		for i := 0; !g.finale.on; i++ {
+			if g.step(sim.Input{}); i > 30*60*sim.TicksPerSecond {
+				t.Fatal("the mission never ended")
+			}
+		}
+		if g.finale.title != "MISSION FAILED" || g.skippable() {
+			t.Fatalf("%q, skippable: %v", g.finale.title, g.skippable())
+		}
+		from, ticks := g.game.Frame().Tick, 0
+		for ; g.screen == playing; ticks++ {
+			if battle := g.game.Frame().Tick - from; ticks == 100 && math.Abs(float64(battle)-100*slowPace) > 1 {
+				t.Errorf("the battle moved %d ticks in 100", battle)
+			}
+			if skip && g.skippable() {
+				g.skip()
+			}
+			g.step(sim.Input{})
+		}
+		want := 7.0
+		if skip {
+			want = 2.7
+		}
+		if s := float64(ticks) / sim.TicksPerSecond; math.Abs(s-want) > 0.05 {
+			t.Errorf("skip %v: the finale took %.2f s, want %.1f", skip, s, want)
+		}
+	}
+}
+
 func TestCampaignFromStartToEnd(t *testing.T) {
 	files := storage.Memory{}
 	g := newTestGame(t, files)

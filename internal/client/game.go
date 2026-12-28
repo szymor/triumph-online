@@ -81,10 +81,12 @@ type Game struct {
 	chat    chat
 	sound   *sound
 	phase   sim.Phase
-	banner  banner
+	finale  finale
 	updated time.Time
 
 	background *ebiten.Image
+	view       *ebiten.Image // the battlefield during the finale
+	edges      *ebiten.Image
 	scenes     map[string]*ebiten.Image
 	pages      []*ebiten.Image
 	pictures   map[*level.Image]*ebiten.Image
@@ -191,6 +193,7 @@ func (g *Game) enter(game session.Game) {
 func (g *Game) show(game session.Game) {
 	g.game = game
 	g.phase = sim.Playing
+	g.finale = finale{}
 	if g.net == nil {
 		g.chat = newChat()
 	}
@@ -289,6 +292,8 @@ func (g *Game) play() {
 	switch {
 	case g.chat.open:
 		g.say(g.chat.update())
+	case g.skippable() && confirmed():
+		g.skip()
 	case inpututil.IsKeyJustPressed(ebiten.KeyEscape):
 		if g.pause(); g.net != nil {
 			break // nobody can stop an online game
@@ -307,21 +312,24 @@ func (g *Game) play() {
 
 // step runs one tick of the game and moves on when it is over.
 func (g *Game) step(in sim.Input) {
-	g.game.Step(in)
+	if g.tick() {
+		g.game.Step(in)
+		for _, s := range g.game.Frame().Sounds {
+			g.sound.play(string(s))
+		}
+	}
 	f := g.game.Frame()
 	result := f.Result(g.game.Slot())
-	for _, s := range f.Sounds {
-		g.sound.play(string(s))
-	}
 	if f.Phase != g.phase {
 		g.phase = f.Phase
+		g.conclude()
 		if result == sim.Won {
 			g.sound.playMusic("blz-s1", false)
 		} else {
 			g.sound.playMusic("wrvu23", false)
 		}
 	}
-	if !f.Over {
+	if !f.Over && (g.net != nil || g.finale.ticks < sim.BannerTicks) {
 		return
 	}
 	if g.net != nil {

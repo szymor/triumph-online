@@ -13,7 +13,6 @@ import (
 	"golang.org/x/image/font/gofont/gobold"
 
 	"github.com/szymor/triumph-online/internal/level"
-	"github.com/szymor/triumph-online/internal/session"
 	"github.com/szymor/triumph-online/internal/sim"
 )
 
@@ -25,7 +24,7 @@ var (
 	shade  = color.RGBA{0, 0, 0, 170}
 )
 
-type fonts struct{ small, body, normal, menu, large *text.GoTextFace }
+type fonts struct{ small, body, normal, menu, large, number, title *text.GoTextFace }
 
 func loadFonts() (fonts, error) {
 	src, err := text.NewGoTextFaceSource(bytes.NewReader(gobold.TTF))
@@ -33,7 +32,7 @@ func loadFonts() (fonts, error) {
 		return fonts{}, err
 	}
 	face := func(size float64) *text.GoTextFace { return &text.GoTextFace{Source: src, Size: size} }
-	return fonts{face(16), face(18), face(22), face(30), face(48)}, nil
+	return fonts{face(16), face(18), face(22), face(30), face(48), face(40), face(74)}, nil
 }
 
 func write(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, align text.Align, c color.Color) {
@@ -120,33 +119,6 @@ func appear(dst, p *ebiten.Image, op *ebiten.DrawImageOptions, effect level.Effe
 	dst.DrawImage(p, op)
 }
 
-// banner remembers since when the result of a game is shown.
-type banner struct {
-	game session.Game
-	from int // tick
-}
-
-// putBanner writes the result of the mission in the original's letters.
-func (g *Game) putBanner(dst *ebiten.Image, f *sim.Frame, object string, x, y float64) {
-	if g.banner.game != g.game {
-		g.banner = banner{g.game, f.Tick}
-	}
-	o := g.assets.Objects[object]
-	i := g.first(object, "stopped")
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(x-float64(i.HotX), y-float64(i.HotY))
-	const ms = 1000 / sim.TicksPerSecond
-	age, left := (f.Tick-g.banner.from)*ms, (g.banner.from+sim.BannerTicks-f.Tick)*ms
-	switch in, out := o.FadeIn, o.FadeOut; {
-	case in != nil && age < in.MS:
-		appear(dst, g.picture(i), op, in.Effect, float64(age)/float64(in.MS))
-	case out != nil && left < out.MS:
-		appear(dst, g.picture(i), op, out.Effect, float64(left)/float64(out.MS))
-	default:
-		dst.DrawImage(g.picture(i), op)
-	}
-}
-
 // first returns an object's first picture in one of its animations.
 func (g *Game) first(object, animation string) *level.Image {
 	return g.assets.Objects[object].Animations[animation][0].Images[0]
@@ -203,14 +175,12 @@ func (g *Game) draw(dst *ebiten.Image, s screen) {
 	}
 }
 
-func (g *Game) drawMission(dst *ebiten.Image) {
+// drawBattle draws everything that takes part in the battle, and the counters.
+func (g *Game) drawBattle(dst *ebiten.Image) {
 	dst.DrawImage(g.background, nil)
 
 	// The rules run 50 times a second. Drawing between two ticks keeps movement smooth on any screen.
-	t := 1.0
-	if g.screen == playing {
-		t = min(1, time.Since(g.updated).Seconds()*sim.TicksPerSecond)
-	}
+	t := g.between()
 	between := func(from, to float64) float64 { return from + (to-from)*t }
 
 	f := g.game.Frame()
@@ -229,7 +199,15 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 		}
 	}
 	g.hud(dst)
-	if g.settings.Mouse && g.screen == playing {
+}
+
+func (g *Game) drawMission(dst *ebiten.Image) {
+	if g.finale.on {
+		g.drawFinale(dst)
+	} else {
+		g.drawBattle(dst)
+	}
+	if g.settings.Mouse && g.screen == playing && !g.finale.on {
 		x, y := ebiten.CursorPosition()
 		vector.StrokeCircle(dst, float32(x), float32(y), 8, 2, white, true)
 	}
@@ -294,16 +272,6 @@ func (g *Game) hud(dst *ebiten.Image) {
 			g.text.small, ScreenWidth-10, 24, text.AlignEnd, white)
 	}
 	g.drawModeStatus(dst)
-	switch result := f.Result(g.game.Slot()); {
-	case result == sim.Playing:
-		g.banner = banner{} // the next game can use the same connection
-	case f.Mode == sim.Versus && f.Winner < 0:
-		write(dst, "DRAW", g.text.large, ScreenWidth/2, 321, text.AlignCenter, yellow)
-	case result == sim.Won:
-		g.putBanner(dst, f, "Mission Complete", 331, 321)
-	case result == sim.Lost:
-		g.putBanner(dst, f, "Mission Failed", 356, 320)
-	}
 }
 
 func reverse(s string) string {

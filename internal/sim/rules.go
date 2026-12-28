@@ -903,7 +903,7 @@ func (w *World) effects() {
 }
 
 // BannerTicks is how long the result stays on the screen before the game is over.
-const BannerTicks = 10 * TicksPerSecond
+const BannerTicks = 7 * TicksPerSecond
 
 // end decides whether the mission is won or lost.
 func (w *World) end() {

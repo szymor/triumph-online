@@ -282,7 +282,10 @@ The mission's music starts when the level begins to open, but nothing moves and 
 ## Differences in Triumph Online
 
 - **Transitions:** only levels open as in the original, and Space, Enter, Esc or a click skips it. Online games and all other
-  screens start at once. The result of a mission is shown for 10 s including its transition, not 12 s.
+  screens start at once.
+- **Result of a mission:** a new finale of 7 s replaces the original's lettering, which stayed for 12 s including its
+  transition. The last moments run in slow motion, and Space, Enter or a click skips the rest after 2 s. Online games have
+  neither, because all players share the same battle.
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
 - **SMAC suit:** it takes every kind of hit for its commander.
