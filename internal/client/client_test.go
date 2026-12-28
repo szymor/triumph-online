@@ -69,6 +69,9 @@ func (g *Game) finish(t *testing.T) {
 	g.begin()
 	g.open(true)
 	for range 30 * 60 * sim.TicksPerSecond {
+		if g.skippable() {
+			g.skip()
+		}
 		if g.step(sim.Input{}); g.screen != playing {
 			return
 		}
@@ -123,9 +126,9 @@ func TestGoals(t *testing.T) {
 	}
 }
 
-// TestFinale checks the slow motion and the length of the finale, and that a key can end it.
+// TestFinale checks the slow motion, and that the result is saved at once and stays until the player presses a key.
 func TestFinale(t *testing.T) {
-	for _, skip := range []bool{false, true} {
+	for _, wait := range []float64{2, 60} {
 		g := newTestGame(t, storage.Memory{})
 		g.newCampaign()
 		g.begin()
@@ -138,22 +141,28 @@ func TestFinale(t *testing.T) {
 		if g.finale.title != "MISSION FAILED" || g.skippable() {
 			t.Fatalf("%q, skippable: %v", g.finale.title, g.skippable())
 		}
+		if saved := g.store.campaign(); saved == nil || !saved.Failed {
+			t.Errorf("the lost mission is not saved: %+v", saved)
+		}
 		from, ticks := g.game.Frame().Tick, 0
 		for ; g.screen == playing; ticks++ {
 			if battle := g.game.Frame().Tick - from; ticks == 100 && math.Abs(float64(battle)-100*slowPace) > 1 {
 				t.Errorf("the battle moved %d ticks in 100", battle)
 			}
-			if skip && g.skippable() {
+			if float64(ticks) >= wait*sim.TicksPerSecond {
+				if !g.skippable() {
+					t.Fatalf("no key ends the finale after %.0f s", wait)
+				}
 				g.skip()
 			}
+			battle := g.game.Frame().Tick
 			g.step(sim.Input{})
+			if g.screen == playing && ticks > 20*sim.TicksPerSecond && (g.game.Frame().Tick != battle || g.between() != 1) {
+				t.Fatal("the battle still moves after its end")
+			}
 		}
-		want := 7.0
-		if skip {
-			want = 2.7
-		}
-		if s := float64(ticks) / sim.TicksPerSecond; math.Abs(s-want) > 0.05 {
-			t.Errorf("skip %v: the finale took %.2f s, want %.1f", skip, s, want)
+		if s := float64(ticks) / sim.TicksPerSecond; math.Abs(s-wait-leaveFor) > 0.05 {
+			t.Errorf("the finale took %.2f s with a key after %.0f s", s, wait)
 		}
 	}
 }
@@ -203,11 +212,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 			}
 		}
 		g.campaign.Win(sim.Score{Kills: 50})
-		if g.campaign.Finished() {
-			g.end()
-		} else {
-			g.resume()
-		}
+		g.resume()
 		if g.err != nil {
 			t.Fatal(g.err)
 		}
@@ -299,6 +304,9 @@ func TestSkirmishFromSetupToResults(t *testing.T) {
 		g.choose(t, "Start")
 		g.open(true)
 		for range 20 * 60 * sim.TicksPerSecond {
+			if g.skippable() {
+				g.skip()
+			}
 			if g.step(sim.Input{}); g.screen != playing {
 				break
 			}

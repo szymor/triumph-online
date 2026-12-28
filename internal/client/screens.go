@@ -120,7 +120,11 @@ func (g *Game) title() {
 	saved := g.store.campaign()
 	m := menu{top: 340, left: titleLeft, width: 440}
 	if saved != nil {
-		m.items = append(m.items, item{label: fmt.Sprintf("Continue: mission %d", saved.Mission), act: func() {
+		label := fmt.Sprintf("Continue: mission %d", saved.Mission)
+		if saved.Finished() {
+			label = "Continue: the ending"
+		}
+		m.items = append(m.items, item{label: label, act: func() {
 			g.campaign = *saved
 			g.resume()
 		}})
@@ -175,9 +179,12 @@ func (g *Game) newCampaign() {
 // resume goes to where the campaign was left.
 func (g *Game) resume() {
 	g.store.save("campaign", g.campaign)
-	if g.campaign.Failed {
+	switch {
+	case g.campaign.Failed:
 		g.askRetry()
-	} else {
+	case g.campaign.Finished():
+		g.end()
+	default:
 		g.brief()
 	}
 }

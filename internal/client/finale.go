@@ -13,7 +13,8 @@ import (
 )
 
 // The finale shows how a game ended: the last moments in slow motion, the result and the most important numbers.
-// It replaces the lettering of the original. All times are in seconds.
+// It replaces the lettering of the original, and stays until the player presses a key. Online games go on by themselves,
+// because all players share the same battle. All times are in seconds.
 const (
 	slowFor     = 2.4 // not in online games, because all players share the same battle
 	slowPace    = 0.3
@@ -21,13 +22,14 @@ const (
 	numbersAt   = 2.0
 	numberDelay = 0.25
 	skipAt      = 2.0 // before that, a key was probably meant for the battle
-	leaveAt     = 6.3
-	finaleEnd   = float64(sim.BannerTicks) / sim.TicksPerSecond
+	leaveFor    = 0.7
+	leaveAt     = float64(sim.BannerTicks)/sim.TicksPerSecond - leaveFor // in online games
 )
 
 type finale struct {
 	on     bool
 	ticks  int
+	left   int     // the tick in which the result began to vanish, or 0
 	passed float64 // the part of a tick that slow motion has not played yet
 
 	look    *look
@@ -81,6 +83,29 @@ func (g *Game) conclude() {
 		}
 	}
 	g.finale = e
+	if g.net == nil {
+		g.keep()
+	}
+}
+
+// keep saves the result at once, because the player may close the game while it is shown.
+func (g *Game) keep() {
+	f := g.game.Frame()
+	switch f.Mode {
+	case sim.Campaign:
+		if f.Result(g.game.Slot()) == sim.Won {
+			g.campaign.Win(f.Score)
+		} else {
+			g.campaign.Lose()
+		}
+		g.store.save("campaign", g.campaign)
+	case sim.Survival:
+		s := &g.skirmish
+		if g.best = g.records[s.record()]; f.Wave > g.best {
+			g.records[s.record()] = f.Wave
+			g.store.save("records", g.records)
+		}
+	}
 }
 
 // tick moves the finale on and tells whether the battle moves too.
@@ -91,6 +116,9 @@ func (g *Game) tick() bool {
 	}
 	e.ticks++
 	at := func(s float64) bool { return e.ticks == int(math.Round(s*sim.TicksPerSecond)) }
+	if g.net != nil && at(leaveAt) {
+		e.left = e.ticks
+	}
 	if at(titleAt) {
 		g.sound.play(e.look.sound)
 	}
@@ -101,7 +129,7 @@ func (g *Game) tick() bool {
 	}
 	if !g.slow() {
 		e.passed = 0
-		return true
+		return !g.game.Frame().Over // then the battle stands still
 	}
 	e.passed += slowPace
 	if e.passed < 1 {
@@ -115,19 +143,27 @@ func (g *Game) slow() bool {
 	return g.finale.on && g.net == nil && g.finale.ticks < slowFor*sim.TicksPerSecond
 }
 
-// skippable tells whether a key may end the finale. Nobody can skip it for the other players of an online game.
+// skippable tells whether a key may end the finale.
 func (g *Game) skippable() bool {
 	return g.finale.on && g.net == nil && g.finale.ticks >= skipAt*sim.TicksPerSecond
 }
 
-// skip goes to the moment when the result vanishes.
+// skip lets the result vanish.
 func (g *Game) skip() {
-	g.finale.ticks = max(g.finale.ticks, int(leaveAt*sim.TicksPerSecond))
+	if g.finale.left == 0 {
+		g.finale.left = g.finale.ticks
+	}
+}
+
+// finished tells whether the result has vanished.
+func (g *Game) finished() bool {
+	e := &g.finale
+	return e.left > 0 && e.ticks-e.left >= leaveFor*sim.TicksPerSecond
 }
 
 // between tells how much of the time from the last tick to the next one has passed.
 func (g *Game) between() float64 {
-	if g.screen != playing {
+	if g.screen != playing || g.game.Frame().Over {
 		return 1
 	}
 	t := time.Since(g.updated).Seconds() * sim.TicksPerSecond
@@ -145,11 +181,14 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 		t += min(1.0/sim.TicksPerSecond, time.Since(g.updated).Seconds())
 	}
 	l := e.look
-	leaving := 1 - part(t, leaveAt, finaleEnd)
+	leaving := 1.0
+	if left := float64(e.left) / sim.TicksPerSecond; left > 0 {
+		leaving -= part(t, left, left+leaveFor)
+	}
 
-	// The camera moves closer.
+	// The camera moves closer, and slower and slower.
 	p := part(t, 0, 2.6)
-	g.film(dst, l, part(t, 0, 0.9), 1+0.36*p*p*(3-2*p)+0.012*max(0, t-2.6), FieldWidth/2, FieldHeight/2)
+	g.film(dst, l, part(t, 0, 0.9), 1+0.36*p*p*(3-2*p)+0.2*(1-math.Exp(-max(0, t-2.6)/16)), FieldWidth/2, FieldHeight/2)
 	if l.flash && t < 0.35 {
 		vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(l.top, 0.75*(1-t/0.35)), false)
 	}
@@ -172,6 +211,6 @@ func (g *Game) drawFinale(dst *ebiten.Image) {
 		fade(dst, n.label, g.text.body, x, 466, l.label, a)
 	}
 	if g.net == nil {
-		fade(dst, "Press Space to continue", g.text.small, ScreenWidth/2, ScreenHeight-54, grey, part(t, skipAt, skipAt+0.4)*leaving)
+		fade(dst, "Press Space to continue", g.text.small, ScreenWidth/2, ScreenHeight-54, grey, part(t, skipAt, skipAt+0.4)*leaving*(0.75+0.25*math.Cos(4*(t-skipAt))))
 	}
 }

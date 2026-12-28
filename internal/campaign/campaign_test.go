@@ -34,7 +34,10 @@ func TestCampaign(t *testing.T) {
 	for !s.Finished() {
 		s.Win(sim.Score{})
 	}
-	if s.Mission != Missions+1 || s.Valid() {
+	if s.Mission != Missions+1 || !s.Valid() {
 		t.Errorf("finished: %+v", s)
+	}
+	if s.Mission++; s.Valid() {
+		t.Errorf("mission %d is valid", s.Mission)
 	}
 }

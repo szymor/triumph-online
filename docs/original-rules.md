@@ -289,9 +289,9 @@ The mission's music starts when the level begins to open, but nothing moves and 
 - **Instructions:** the texts are the original's, with corrected language. The controls and the new modes have texts of their own.
 - **Briefings:** the texts are the original's, but not in capitals. A map shows the level with the units that are there at the
   start.
-- **Result of a mission:** a new finale of 7 s replaces the original's lettering, which stayed for 12 s including its
-  transition. The last moments run in slow motion, and Space, Enter or a click skips the rest after 2 s. Online games have
-  neither, because all players share the same battle.
+- **Result of a mission:** a new finale replaces the original's lettering, which stayed for 12 s including its transition.
+  The last moments run in slow motion, and the result stays until the player presses Space, Enter or a mouse button. Online
+  games have neither, because all players share the same battle: their results follow after 7 s.
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
 - **SMAC suit:** it takes every kind of hit for its commander.

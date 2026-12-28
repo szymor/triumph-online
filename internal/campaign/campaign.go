@@ -30,7 +30,7 @@ func New(difficulty, limit int) State {
 
 // Valid reports whether a state that was read from a file makes sense.
 func (s *State) Valid() bool {
-	return s.Mission >= 1 && s.Mission <= Missions && s.Difficulty >= MinDifficulty && s.Difficulty <= MaxDifficulty &&
+	return s.Mission >= 1 && s.Mission <= Missions+1 && s.Difficulty >= MinDifficulty && s.Difficulty <= MaxDifficulty &&
 		s.Cap >= MinCap && s.Cap <= MaxCap
 }
 

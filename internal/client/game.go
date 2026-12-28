@@ -134,7 +134,7 @@ func New(files storage.Storage, mission int) (*Game, error) {
 	if mission != 0 {
 		g.campaign = campaign.New(g.settings.Difficulty, g.settings.Cap)
 		g.campaign.Mission = mission
-		if !g.campaign.Valid() {
+		if !g.campaign.Valid() || g.campaign.Finished() {
 			return nil, fmt.Errorf("there is no mission %d", mission)
 		}
 		g.resume()
@@ -308,27 +308,20 @@ func (g *Game) step(in sim.Input) {
 			g.sound.playMusic("wrvu23", false)
 		}
 	}
-	if !f.Over && (g.net != nil || g.finale.ticks < sim.BannerTicks) {
+	if g.net != nil {
+		if f.Over {
+			g.debrief()
+		}
 		return
 	}
-	if g.net != nil {
-		g.debrief()
+	if !g.finished() {
 		return
 	}
 	if f.Mode != sim.Campaign {
 		g.report()
 		return
 	}
-	if result == sim.Lost {
-		g.campaign.Lose()
-	} else {
-		g.campaign.Win(f.Score)
-	}
-	if g.campaign.Finished() {
-		g.end()
-	} else {
-		g.resume()
-	}
+	g.resume()
 }
 
 func (g *Game) pause() {

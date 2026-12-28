@@ -210,13 +210,6 @@ func (g *Game) drawSetup(dst *ebiten.Image) {
 
 // report shows how a skirmish went.
 func (g *Game) report() {
-	f := g.game.Frame()
-	if s := &g.skirmish; s.Mode == sim.Survival {
-		if g.best = g.records[s.record()]; f.Wave > g.best {
-			g.records[s.record()] = f.Wave
-			g.store.save("records", g.records)
-		}
-	}
 	g.screen = reported
 	g.sound.playMusic("thewait-3", true)
 	g.menu = menu{top: reportMenu, left: pageLeft, width: mainWidth, items: []item{
