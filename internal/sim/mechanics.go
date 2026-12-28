@@ -232,7 +232,7 @@ func (w *World) cannons() {
 			for _, t := range w.units[Troop] {
 				if t.Order == Follow && !t.gone && !t.leaving && w.overlap(t, c) {
 					t.gone = true // the troop becomes the gunner, so this is no loss
-					c.flag, c.damage = true, 0
+					c.flag, c.damage, c.Team = true, 0, t.Team
 					c.play(standing)
 					w.say(soundDoorOpens)
 					break
@@ -241,7 +241,7 @@ func (w *World) cannons() {
 			continue
 		}
 		if c.roll1 <= 10 && w.every(100) {
-			turnTo([]*Entity{c}, w.units[Krate])
+			w.aim([]*Entity{c}, Krate)
 		}
 		if c.roll2 > 5 && c.roll2 <= 10 && w.every(150) {
 			w.shoot(PlasmaFlash, c)
@@ -265,6 +265,9 @@ func (w *World) cannons() {
 			c.play(crouching)
 			w.from(DeadGunner, c).Dir = c.Dir
 			w.say(soundTroopDies)
+			if w.versus {
+				c.Team = -1
+			}
 		}
 	}
 }
@@ -428,10 +431,10 @@ func (w *World) sieged() bool {
 const beamKills = 40 // Advanced Krates that must die before the ship can lift the crystal
 
 func (w *World) crystal() {
-	if !w.mission.crystal || w.lifted {
+	if w.lifted {
 		return
 	}
-	ready := w.killed[Krate] >= w.mission.siegeKrates && w.killed[Advanced] >= beamKills && w.goalsMet()
+	ready := w.mission.crystal && w.killed[Krate] >= w.mission.siegeKrates && w.killed[Advanced] >= beamKills && w.goalsMet()
 	if w.once(latchBeam, ready) {
 		w.say(soundEnergy)
 		w.add(Beam, 510, 241)
@@ -488,9 +491,9 @@ func (w *World) ziplines() {
 		i := w.image(z)
 		x, y := z.px()-i.HotX+i.ActionX, z.py()-i.HotY+i.ActionY
 		d := w.defs[ZiplineDrop].anims[stopped][0].Images[0]
-		if z.flag && w.count(Troop) < w.cfg.Cap && !w.blockedAt(x-d.HotX+d.ActionX, y-d.HotY+d.ActionY) {
+		if z.flag && !w.full(z.Team, 1) && !w.blockedAt(x-d.HotX+d.ActionX, y-d.HotY+d.ActionY) {
 			z.flag = false
-			w.add(ZiplineDrop, x, y)
+			w.add(ZiplineDrop, x, y).Team = z.Team
 			w.say(soundZipline)
 		}
 		if z.roll1 >= 10 {
@@ -510,19 +513,37 @@ func (w *World) ziplines() {
 	}
 }
 
-// beamIn lands five troops on a telepad.
-func (w *World) beamIn() {
-	x, y := w.arrival()
-	w.add(Shield, x, y)
+// beamIn lands five troops on a telepad, or at the base of the commander's army.
+func (w *World) beamIn(c *Entity) {
+	x, y := w.arrival(c)
+	w.drop(c.Team, x, y)
+}
+
+func (w *World) drop(team int8, x, y int) {
+	w.add(Shield, x, y).Team = team
 	for range 5 {
-		w.add(Troop, x, y)
+		w.add(Troop, x, y).Team = team
 	}
 	w.say(soundTeleport)
 	w.say(soundGroundReinf)
 }
 
-// arrival is where reinforcements appear: on a telepad indoors, at the level's edge outdoors.
-func (w *World) arrival() (x, y int) {
+// flyby sends an aircraft over a commander's base and on toward the other side.
+func (w *World) flyby(c *Entity, dy int) {
+	at := w.spawns[c.Player]
+	a := w.add(AirSupport, -10, at[1]+dy)
+	if a.Team = c.Team; at[0] > w.level.W/2 {
+		a.place(w.level.W+10, at[1]+dy)
+		a.Dir = 16
+	}
+}
+
+// arrival is where a commander's reinforcements appear: on a telepad indoors, at the level's edge
+// outdoors, and at the commander's base when armies fight each other.
+func (w *World) arrival(c *Entity) (x, y int) {
+	if w.versus {
+		return w.spawns[c.Player][0], w.spawns[c.Player][1]
+	}
 	if pads := w.units[Telepad]; w.mission.indoors && len(pads) > 0 {
 		p := pads[w.rand.IntN(len(pads))]
 		return p.px() + 16, p.py() + 16

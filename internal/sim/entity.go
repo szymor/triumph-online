@@ -137,6 +137,7 @@ type Entity struct {
 	ID     uint32
 	Kind   Kind
 	Player int8  // the commander's player, or the one a troop follows
+	Team   int8  // -1 is nobody's, and only Versus has more than one
 	Dir    uint8 // 0 is right, 8 up, 16 left, 24 down
 	Weapon Weapon
 	Order  Order
@@ -314,6 +315,7 @@ func (w *World) animate(e *Entity) {
 type Sprite struct {
 	ID           uint32
 	Kind         Kind
+	Team         int8
 	Image        *level.Image
 	Opacity      float64
 	X, Y         float64
@@ -321,6 +323,6 @@ type Sprite struct {
 }
 
 func (w *World) sprite(e *Entity) Sprite {
-	return Sprite{e.ID, e.Kind, w.image(e), e.def.object.Opacity, float64(e.x) / one, float64(e.y) / one,
+	return Sprite{e.ID, e.Kind, e.Team, w.image(e), e.def.object.Opacity, float64(e.x) / one, float64(e.y) / one,
 		float64(e.prevX) / one, float64(e.prevY) / one}
 }

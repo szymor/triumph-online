@@ -158,6 +158,13 @@ missions 3, 4, 6, 7 and 8 last about as long as in recordings of the original at
 **Done when** every mode starts and finishes on every level it supports. Levels that don't suit Army vs Army are
 listed as unsupported, not shipped broken.
 
+**Result:** automatic tests with bots finish every mode on every level. Extermination was won everywhere at the lowest
+difficulty with three commanders.
+- **Unsupported for Army vs Army:** Inside 1st level. Its long corridors keep the armies apart, so about three in four test
+  matches ran into sudden death. All others support four armies.
+- **Fairness:** the levels were not made for this, so chance decides who starts in which corner.
+- The bot in `internal/sim/bot.go` only produces inputs, so M5 can use it for players who lose their connection.
+
 ### M5: Online
 - Server with lobby, public and private rooms, join codes, ready state and host controls.
 - Remote play for all four modes, including co-op campaign.

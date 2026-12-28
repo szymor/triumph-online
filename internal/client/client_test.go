@@ -180,3 +180,87 @@ func TestPlayedWinCounts(t *testing.T) {
 	}
 	t.Fatal("never won")
 }
+
+// change moves the value of a line in the menu until it is the wanted one.
+func (g *Game) change(t *testing.T, label, want string) {
+	t.Helper()
+	for range 20 {
+		for _, i := range g.menu.items {
+			if i.label != label {
+				continue
+			}
+			if i.value() == want {
+				return
+			}
+			i.change(1)
+			break
+		}
+	}
+	t.Fatalf("%s never became %s", label, want)
+}
+
+func TestSkirmishFromSetupToResults(t *testing.T) {
+	files := storage.Memory{}
+	g := newTestGame(t, files)
+	g.settings.Muted = true
+	g.applySettings()
+	g.title()
+	g.choose(t, "Skirmish")
+	play := func(mode string) {
+		t.Helper()
+		g.change(t, "Mode", mode)
+		g.choose(t, "Start")
+		for range 20 * 60 * sim.TicksPerSecond {
+			if g.step(sim.Input{}); g.screen != playing {
+				break
+			}
+		}
+		if g.screen != reported {
+			t.Fatalf("screen %d after a game of %s", g.screen, mode)
+		}
+		g.choose(t, "Change")
+	}
+
+	g.change(t, "Difficulty", "very hard")
+	play("Extermination")
+	play("Survival")
+	if g.records["1-5"] < 1 {
+		t.Errorf("records %v", g.records)
+	}
+
+	g.change(t, "Mode", "Army vs Army")
+	g.change(t, "Your team", "Red")
+	g.change(t, "Commander 2", "Red bot")
+	if g.choose(t, "Start"); g.screen != arranged {
+		t.Fatal("started without an enemy")
+	}
+	g.change(t, "Commander 3", "Blue bot")
+	play("Army vs Army")
+	if len(g.world.Players) != 3 || g.world.Players[0].Team != 1 || g.world.Players[2].Team != 0 {
+		t.Errorf("players %+v", g.world.Players)
+	}
+
+	g = newTestGame(t, files)
+	if s := g.skirmish; s.Mode != sim.Versus || s.Team != 1 || s.Rivals != [3]int{2, 1, 0} || g.records["1-5"] < 1 {
+		t.Errorf("the choices were not kept: %+v, %v", s, g.records)
+	}
+}
+
+func TestSetupOffersOnlySuitableLevels(t *testing.T) {
+	s := defaultSkirmish()
+	s.Mode = sim.Versus
+	seen := map[int]bool{}
+	for range 20 {
+		if s.nextLevel(1); sim.Bases(s.Level) == 0 {
+			t.Fatalf("level %d", s.Level)
+		}
+		seen[s.Level] = true
+	}
+	if len(seen) != 8 {
+		t.Errorf("%d levels", len(seen))
+	}
+	s.Level = 7
+	if s.check(); s.Level == 7 {
+		t.Error("kept a level that does not suit the mode")
+	}
+}

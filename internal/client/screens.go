@@ -78,7 +78,7 @@ func (g *Game) title() {
 	g.screen = titled
 	g.sound.playMusic("ncar-mix", true)
 	saved := g.store.campaign()
-	m := menu{top: 400}
+	m := menu{top: 380}
 	if saved != nil {
 		m.items = append(m.items, item{label: fmt.Sprintf("Continue: mission %d", saved.Mission), act: func() {
 			g.campaign = *saved
@@ -90,9 +90,10 @@ func (g *Game) title() {
 			g.newCampaign()
 			return
 		}
-		g.menu = menu{top: 400, chosen: 1, items: []item{
+		g.menu = menu{top: 380, chosen: 1, items: []item{
 			{label: "Give up the saved campaign", act: g.newCampaign}, {label: "Back", act: g.title}}}
 	}},
+		item{label: "Skirmish", act: g.setup},
 		item{label: "Options", act: func() { g.options(g.title) }},
 		item{label: "How to play", act: g.help})
 	if canQuit {
@@ -117,6 +118,18 @@ func (g *Game) resume() {
 }
 
 // The options.
+
+const skirmishHelp = `A skirmish is a single game on any level. You choose the level, the difficulty and who takes part.
+
+EXTERMINATION: destroy every bug and every egg.
+
+SURVIVAL: bugs drop from the sky in waves. Each wave is larger than the last. See how far you get.
+
+ARMY VS ARMY: there are no bugs. Up to four commanders lead their own armies, alone or in teams. Troops take four hits and commanders take six. A commander comes back every 10 seconds while the army has troops. Two squads per commander wait in reserve and arrive when the army is almost gone.
+
+After 8 minutes, sudden death begins: nobody comes back and nothing new arrives. After 12 minutes, the largest army wins.
+
+Bots collect supplies, lead their troops and open doors. As allies they fight the bugs with you.`
 
 var difficultyNames = [...]string{"very easy", "easy", "normal", "hard", "very hard"}
 
@@ -172,7 +185,7 @@ func (g *Game) applySettings() {
 func (g *Game) drawOptions(dst *ebiten.Image) {
 	g.heading(dst, "OPTIONS")
 	g.drawMenu(dst, &g.menu)
-	write(dst, "Difficulty and army size count from the next new campaign.", g.text.small, ScreenWidth/2, 560,
+	write(dst, "Difficulty and army size count from the next new campaign. A skirmish has its own.", g.text.small, ScreenWidth/2, 560,
 		text.AlignCenter, grey)
 	write(dst, "Up, Down: choose     Left, Right: change     Esc: back", g.text.small, ScreenWidth/2, 720,
 		text.AlignCenter, grey)
@@ -209,7 +222,7 @@ var helpPages = []struct {
 	title, object string
 	paragraph     int // of the original's instructions
 }{
-	{"THE GAME", "", 0}, {"STAYING ALIVE", "", 0}, {"CONTROLS", "Commander1", -1}, {"TROOPS", "Troop", 2}, {"KRATTE GROUND BUG", "Krate Ground Bug", 3},
+	{"THE GAME", "", 0}, {"STAYING ALIVE", "", 0}, {"CONTROLS", "Commander1", -1}, {"SKIRMISH", "", -2}, {"TROOPS", "Troop", 2}, {"KRATTE GROUND BUG", "Krate Ground Bug", 3},
 	{"EGG", "Egg", 4}, {"ADVANCED KRATTE", "Advanced Krate Bug", 5}, {"EVOLVER PLANT", "growplant", 6},
 	{"CANNON", "cannon", 7}, {"AUTO GUN", "Auto Gun", 8}, {"PLASMA GUN", "Plasma Gun", 9}, {"FLAME GUN", "Flame Gun", 10},
 	{"GRENADE", "1 Grenade", 11}, {"REINFORCEMENTS", "Ground Reinforcements", 12},
@@ -243,8 +256,11 @@ func (g *Game) updateHelp() {
 
 func (g *Game) helpText(page int) string {
 	p := helpPages[page]
-	if p.paragraph < 0 {
+	switch p.paragraph {
+	case -1:
 		return controls
+	case -2:
+		return skirmishHelp
 	}
 	s := g.assets.Objects["center text"].Text[p.paragraph]
 	s, _, _ = strings.Cut(s, "\n\nCLICK HERE") // to hear a sound

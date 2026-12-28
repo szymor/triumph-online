@@ -34,6 +34,8 @@ const (
 	optioned
 	helped
 	briefed
+	arranged // the setup of a skirmish
+	reported // and its results
 	playing
 	paused
 	failed
@@ -50,6 +52,10 @@ type Game struct {
 	store    store
 	settings settings
 	campaign campaign.State
+	skirmish skirmish
+	records  map[string]int // the best waves of Survival
+	best     int            // the record before the last game
+	bots     []*sim.Bot     // of every player but the first
 
 	screen screen
 	menu   menu
@@ -70,6 +76,7 @@ type Game struct {
 	scenes     map[string]*ebiten.Image
 	pages      []*ebiten.Image
 	pictures   map[*level.Image]*ebiten.Image
+	uniforms   map[uniform]*ebiten.Image
 	sprites    []sim.Sprite
 	text       fonts
 	wrapped    map[string][]string
@@ -82,7 +89,8 @@ func New(files storage.Storage, mission int) (*Game, error) {
 		return nil, err
 	}
 	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(),
-		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]string{}}
+		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]string{},
+		uniforms: map[uniform]*ebiten.Image{}, records: map[string]int{}, skirmish: defaultSkirmish()}
 	if g.text, err = loadFonts(); err != nil {
 		return nil, err
 	}
@@ -90,6 +98,13 @@ func New(files storage.Storage, mission int) (*Game, error) {
 		g.pages = append(g.pages, ebiten.NewImageFromImage(p))
 	}
 	g.settings = g.store.settings()
+	if !g.store.load("skirmish", &g.skirmish) {
+		g.skirmish = defaultSkirmish()
+	}
+	g.skirmish.check()
+	if !g.store.load("records", &g.records) || g.records == nil {
+		g.records = map[string]int{}
+	}
 	g.applySettings()
 	ebiten.SetTPS(sim.TicksPerSecond)
 	if mission != 0 {
@@ -125,8 +140,17 @@ func (g *Game) loadMission(n int) error {
 }
 
 func (g *Game) begin() {
-	g.world = sim.New(g.rules, g.level, sim.Config{Players: 1, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap,
-		Seed: rand.Uint64()})
+	g.start(sim.Config{Players: 1, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap})
+}
+
+// start begins a game on the loaded level.
+func (g *Game) start(c sim.Config) {
+	c.Seed = rand.Uint64()
+	g.world = sim.New(g.rules, g.level, c)
+	g.bots = nil
+	for n := 1; n < c.Players; n++ {
+		g.bots = append(g.bots, sim.NewBot(g.world, n))
+	}
 	g.phase = sim.Playing
 	g.chat = chat{}
 	g.screen = playing
@@ -159,9 +183,9 @@ func (g *Game) Update() error {
 		if anyKey() {
 			g.title()
 		}
-	case titled, failed:
+	case titled, failed, reported:
 		g.menu.update()
-	case optioned:
+	case optioned, arranged:
 		if escape {
 			g.back()
 		} else {
@@ -223,21 +247,29 @@ func (g *Game) play() {
 	g.step(in)
 }
 
-// step runs one tick of the mission and moves on when it is over.
+// step runs one tick of the game and moves on when it is over.
 func (g *Game) step(in sim.Input) {
-	g.world.Step([]sim.Input{in})
+	inputs := []sim.Input{in}
+	for _, b := range g.bots {
+		inputs = append(inputs, b.Play())
+	}
+	g.world.Step(inputs)
 	for _, s := range g.world.Sounds() {
 		g.sound.play(string(s))
 	}
 	if g.world.Phase != g.phase {
 		g.phase = g.world.Phase
-		if g.phase == sim.Won {
+		if g.world.Result(0) == sim.Won {
 			g.sound.playMusic("blz-s1", false)
 		} else {
 			g.sound.playMusic("wrvu23", false)
 		}
 	}
 	if !g.world.Over {
+		return
+	}
+	if g.world.Mode() != sim.Campaign {
+		g.report()
 		return
 	}
 	if g.phase == sim.Lost {

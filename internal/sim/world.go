@@ -40,11 +40,13 @@ type Input struct {
 	Aim     uint8 // 0 faces the way the player walks, 1-32 is direction 0-31
 }
 
-// Config describes a mission to play.
+// Config describes a game to play.
 type Config struct {
+	Mode       Mode
+	Teams      [MaxPlayers]int // of the players, in Versus
 	Players    int
 	Difficulty int // 1 to 5
-	Cap        int // the most troops, and the most bugs, at one time
+	Cap        int // the most troops in an army, and the most bugs, at one time
 	Seed       uint64
 }
 
@@ -62,10 +64,12 @@ const bubbleTicks = 50
 // Player is the part of a player's state that outlives their commander.
 type Player struct {
 	Grenades int
+	Team     int8
 	Bubble   Bubble
 
 	commander *Entity
 	suit      *Entity
+	reserves  int // squads that have not come yet, in Versus
 	held      Buttons
 	age       int // ticks since the bubble changed
 }
@@ -92,6 +96,16 @@ type World struct {
 	Score   Score
 	Phase   Phase
 	Over    bool // the end banner has been shown for long enough
+
+	Wave   int               // of Survival
+	Stats  [MaxPlayers]Stats // of each team in Versus
+	Winner int8              // the team that won in Versus, or -1
+
+	versus            bool
+	teamCap           int
+	ground            *ground
+	waveAge, quiet    int // ticks since the wave began, and since its last bug died
+	toCome, bigToCome int // bugs of this wave that have not landed yet
 
 	level *level.Level
 	defs  [kinds]*definition
@@ -147,8 +161,19 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 		Players: make([]Player, cfg.Players), latched: map[int]bool{},
 		touching: map[pair]bool{}, touched: map[pair]bool{},
 		krateHealth: d.krate, advancedHealth: d.advanced, growplantRoll: d.growplant}
+	w.mission.adapt(cfg.Mode)
+	w.versus, w.teamCap, w.Winner = cfg.Mode == Versus, cfg.Cap, -1
+	teams := map[int8]bool{}
 	for i := range w.Players {
 		w.Players[i].Grenades = 1
+		if w.versus {
+			w.Players[i].Team = int8(min(max(cfg.Teams[i], 0), MaxPlayers-1))
+			teams[w.Players[i].Team] = true
+			w.Players[i].reserves = reserves
+		}
+	}
+	if w.versus {
+		w.teamCap = min(cfg.Cap, 100/len(teams))
 	}
 
 	for k, name := range objectNames {
@@ -179,7 +204,7 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 		}
 		k, number, ok := kindOf(o.Object)
 		if !ok || k == Blaze || (k == Carrier || k == AirSupport) && !w.mission.startsWithTransports ||
-			k == Advanced && w.mission.removeAdvanced && (d.medium || d.easy) {
+			k == Advanced && w.mission.removeAdvanced && (d.medium || d.easy) || cfg.Mode.left(k) {
 			continue
 		}
 		if k == Commander {
@@ -195,8 +220,11 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 			e.gone = true
 		}
 	}
+	if w.versus {
+		w.sides()
+	}
 	for i := range w.Players {
-		if i > 0 {
+		if i > 0 || w.versus {
 			starts[i] = w.spawns[i]
 		}
 		w.spawnCommander(i, starts[i])
@@ -211,6 +239,8 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 	}
 	w.settle()
 	w.wallUp()
+	w.muster()
+	w.settle()
 	w.sounds = nil
 	return w
 }
@@ -224,6 +254,9 @@ func (w *World) place(d *definition, k Kind, x, y int) *Entity {
 	w.ids++
 	e := &Entity{ID: w.ids, Kind: k, def: d, Player: -1, speed: int32(d.object.Speed) * 256}
 	e.saved = e.speed
+	if w.versus {
+		e.Team = -1
+	}
 	e.place(x, y)
 	if m := d.object.Directions; m != 0 {
 		for {
@@ -242,13 +275,17 @@ func (w *World) place(d *definition, k Kind, x, y int) *Entity {
 }
 
 // from creates an entity at another one's position.
-func (w *World) from(k Kind, e *Entity) *Entity { return w.add(k, e.px(), e.py()) }
+func (w *World) from(k Kind, e *Entity) *Entity {
+	n := w.add(k, e.px(), e.py())
+	n.Team = e.Team
+	return n
+}
 
 // shoot creates an entity at another one's muzzle, facing the same way.
 func (w *World) shoot(k Kind, e *Entity) *Entity {
 	i := w.image(e)
 	s := w.add(k, e.px()-i.HotX+i.ActionX, e.py()-i.HotY+i.ActionY)
-	s.Dir = e.Dir
+	s.Dir, s.Team = e.Dir, e.Team
 	return s
 }
 
@@ -260,8 +297,10 @@ func (w *World) kill(e *Entity) {
 	switch e.Kind {
 	case Troop:
 		w.Score.TroopsLost++
+		w.Stats[e.Team].TroopsLost++
 	case Commander:
 		w.Score.CommandersLost++
+		w.Stats[e.Team].CommandersLost++
 		w.Players[e.Player].commander = nil
 		w.Players[e.Player].Bubble = NoBubble
 	}

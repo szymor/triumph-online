@@ -3,7 +3,8 @@
 A top-down game of armies against alien bugs, based on *Triumph! War 2099* by Anthony Lopes (Darksun Games, 2001).
 You lead a squad of AI troops through a campaign, skirmishes and, later, online matches.
 
-**Status:** early development. The campaign of nine missions can be played alone, from the first briefing to the ending. The browser version has no music.
+**Status:** early development. The campaign and skirmishes against or alongside bots can be played alone. Online play
+comes next. The browser version has no music.
 See the [implementation plan](docs/implementation-plan.md).
 
 ## Controls
@@ -23,6 +24,15 @@ pickup.
 
 Progress is saved before each mission, in `triumph-online` in your settings folder (`~/.config` on Linux, `%AppData%` on
 Windows). A lost mission can be tried again for 100 merits. Without enough merits, the campaign is over.
+
+### Skirmish
+
+A single game on any of the nine levels, with up to three bots as allies or rivals:
+
+- **Extermination:** destroy every bug and egg.
+- **Survival:** hold out against waves of bugs that keep growing. The best wave is kept for each level and difficulty.
+- **Army vs Army:** up to four commanders with their own armies, alone or in teams, and no bugs. Not available on Inside
+  1st level.
 
 ## Building
 
@@ -59,6 +69,7 @@ Before committing, run all checks and build every platform into `build/`. This a
 - [`assets/`](assets): graphics, sounds and levels exported from the original, and their file formats
 - [`docs/implementation-plan.md`](docs/implementation-plan.md): what is built and what comes next
 - [`docs/original-rules.md`](docs/original-rules.md): how the original game behaves
+- [`docs/skirmish-rules.md`](docs/skirmish-rules.md): the rules of the skirmish modes
 - [`tools/extract/`](tools/extract): the exporter. It needs the original game, which is not included here
 
 ## Licence

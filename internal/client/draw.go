@@ -82,6 +82,10 @@ func (g *Game) Draw(dst *ebiten.Image) {
 		g.drawOptions(dst)
 	case helped:
 		g.drawHelp(dst)
+	case arranged:
+		g.drawSetup(dst)
+	case reported:
+		g.drawReport(dst)
 	case briefed:
 		g.drawBriefing(dst)
 	case failed:
@@ -105,7 +109,12 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 
 	g.sprites = g.world.Sprites(g.sprites[:0])
 	for _, s := range g.sprites {
-		g.put(dst, s.Image, between(s.PrevX, s.X), between(s.PrevY, s.Y), s.Opacity)
+		x, y := between(s.PrevX, s.X), between(s.PrevY, s.Y)
+		if g.world.Mode() == sim.Versus && s.Team >= 0 {
+			g.putTeam(dst, &s, x, y)
+		} else {
+			g.put(dst, s.Image, x, y, s.Opacity)
+		}
 	}
 	for n := range g.world.Players {
 		if x, y, px, py, alive := g.world.Position(n); alive {
@@ -154,7 +163,7 @@ func (g *Game) hud(dst *ebiten.Image) {
 	}
 	digits := g.assets.Objects["Counter 2"].Counter.Images
 	x := 99
-	for _, c := range []byte(reverse(fmt.Sprint(g.world.Troops()))) {
+	for _, c := range []byte(reverse(fmt.Sprint(g.world.Army(0)))) {
 		i := digits[c-'0']
 		x -= i.Rect.Dx()
 		op := &ebiten.DrawImageOptions{}
@@ -167,10 +176,13 @@ func (g *Game) hud(dst *ebiten.Image) {
 		write(dst, fmt.Sprintf("%.0f FPS  %.0f TPS  %d bugs", ebiten.ActualFPS(), ebiten.ActualTPS(), g.world.Bugs()),
 			g.text.small, ScreenWidth-10, 24, text.AlignEnd, white)
 	}
-	switch {
-	case g.world.Phase == sim.Won:
+	g.drawModeStatus(dst)
+	switch result := g.world.Result(0); {
+	case result != sim.Playing && g.world.Mode() == sim.Versus && g.world.Winner < 0:
+		write(dst, "DRAW", g.text.large, ScreenWidth/2, 321, text.AlignCenter, yellow)
+	case result == sim.Won:
 		g.put(dst, g.first("Mission Complete", "stopped"), 331, 321, 1)
-	case g.world.Phase == sim.Lost:
+	case result == sim.Lost:
 		g.put(dst, g.first("Mission Failed", "stopped"), 356, 320, 1)
 	}
 }
