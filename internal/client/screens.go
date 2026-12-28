@@ -10,7 +10,6 @@ import (
 
 	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/campaign"
-	"github.com/szymor/triumph-online/internal/level"
 	"github.com/szymor/triumph-online/internal/sim"
 )
 
@@ -32,28 +31,34 @@ const (
 	scenePlanet = "22-continue"
 )
 
+// line is a part of a text. The last one of its paragraph is not stretched to the full width.
+type line struct {
+	text string
+	last bool
+}
+
 // wrapped splits a text into lines that fit a width.
-func wrapped(s string, width float64, measure func(string) float64) []string {
-	var lines []string
+func wrapped(s string, width float64, measure func(string) float64) []line {
+	var lines []line
 	for _, paragraph := range strings.Split(s, "\n") {
-		line := ""
+		now := ""
 		for _, word := range strings.Fields(paragraph) {
-			switch longer := line + " " + word; {
-			case line == "":
-				line = word
+			switch longer := now + " " + word; {
+			case now == "":
+				now = word
 			case measure(longer) > width:
-				lines = append(lines, line)
-				line = word
+				lines = append(lines, line{text: now})
+				now = word
 			default:
-				line = longer
+				now = longer
 			}
 		}
-		lines = append(lines, line)
+		lines = append(lines, line{now, true})
 	}
 	return lines
 }
 
-// paragraph writes a text over several lines and returns the position below it.
+// paragraph writes a justified text over several lines and returns the position below it.
 func (g *Game) paragraph(dst *ebiten.Image, s string, face *text.GoTextFace, x, y, width float64) float64 {
 	key := fmt.Sprint(face.Size, width, s)
 	lines, ok := g.wrapped[key]
@@ -62,7 +67,19 @@ func (g *Game) paragraph(dst *ebiten.Image, s string, face *text.GoTextFace, x, 
 		g.wrapped[key] = lines
 	}
 	for _, l := range lines {
-		write(dst, l, face, x, y, text.AlignStart, green)
+		if words := strings.Fields(l.text); l.last || len(words) < 2 {
+			write(dst, l.text, face, x, y, text.AlignStart, green)
+		} else {
+			free := width
+			for _, w := range words {
+				free -= text.Advance(w, face)
+			}
+			at := x
+			for _, w := range words {
+				write(dst, w, face, at, y, text.AlignStart, green)
+				at += text.Advance(w, face) + free/float64(len(words)-1)
+			}
+		}
 		y += face.Size * 1.3
 	}
 	return y
@@ -283,22 +300,58 @@ func (g *Game) helpText(page int) string {
 	return s
 }
 
-// helpPicture returns a page's picture, or nil. Units differ in which animations they have.
-func (g *Game) helpPicture(page int) *level.Image {
-	if o := g.assets.Objects[helpPages[page].object]; o != nil {
-		for _, name := range [...]string{"stopped", "walking", "crouch down"} {
-			if a := o.Animations[name]; a != nil {
-				return a[24].Images[0]
-			}
+// helpPicture returns a page's picture, or nil.
+func (g *Game) helpPicture(page int) *ebiten.Image {
+	name := helpPages[page].object
+	o := g.assets.Objects[name]
+	if o == nil {
+		return nil
+	}
+	if name == terminalInHelp {
+		return g.terminalOnWall()
+	}
+	// Units differ in which animations they have.
+	for _, name := range [...]string{"stopped", "walking", "crouch down"} {
+		if a := o.Animations[name]; a != nil {
+			// What comes before BackTo is only seen once. The evolver plant grows there.
+			return g.picture(a[24].Images[a[24].BackTo])
 		}
 	}
 	return nil
 }
 
+const terminalInHelp = "computer area 2"
+
+// terminalOnWall returns a piece of a level with a computer terminal. The terminal's own picture is only the screen.
+func (g *Game) terminalOnWall() *ebiten.Image {
+	const name, w, h = "terminal", 104, 70
+	if g.scenes[name] != nil {
+		return g.scenes[name]
+	}
+	l, err := g.assets.Load(assets.FS, "levels/7-inside-1st-level.json")
+	if err != nil {
+		g.fail(err)
+		return ebiten.NewImage(w, h)
+	}
+	dst := ebiten.NewImage(w, h)
+	for _, o := range l.Objects {
+		if o.Object == terminalInHelp {
+			i := g.first(o.Object, "stopped")
+			x, y := o.X-i.HotX+i.Rect.Dx()/2-w/2, o.Y-i.HotY+i.Rect.Dy()/2-h/2
+			op := &ebiten.DrawImageOptions{}
+			op.GeoM.Translate(float64(-x), float64(-y))
+			dst.DrawImage(ebiten.NewImageFromImage(paint(g.assets, l)), op)
+			g.put(dst, i, float64(o.X-x), float64(o.Y-y), 1)
+		}
+	}
+	g.scenes[name] = dst
+	return dst
+}
+
 // helpTop returns where the text of a page begins.
 func (g *Game) helpTop(page int) float64 {
 	if i := g.helpPicture(page); i != nil {
-		return helpPictureTop + float64(2*i.Rect.Dy()) + 25
+		return helpPictureTop + float64(2*i.Bounds().Dy()) + 25
 	}
 	return helpPictureTop + 10
 }
@@ -311,8 +364,8 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 	if i := g.helpPicture(g.page); i != nil {
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Scale(2, 2)
-		op.GeoM.Translate(ScreenWidth/2-float64(i.Rect.Dx()), helpPictureTop)
-		dst.DrawImage(g.picture(i), op)
+		op.GeoM.Translate(ScreenWidth/2-float64(i.Bounds().Dx()), helpPictureTop)
+		dst.DrawImage(i, op)
 	}
 	g.paragraph(dst, g.helpText(g.page), g.text.body, 120, y, 784)
 	write(dst, fmt.Sprintf("Page %d of %d     Left, Right: turn the page     Esc: back", g.page+1, len(helpPages)),

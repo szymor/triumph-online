@@ -54,8 +54,45 @@ type Object struct {
 	BackAndForth bool
 	Opacity      float64
 	Animations   map[string]*Animation
+	FadeIn       *Transition // nil if it simply appears
+	FadeOut      *Transition
 	Counter      *Counter
 	Text         []string
+}
+
+// Effect is a way to appear or disappear.
+type Effect uint8
+
+const (
+	NoEffect Effect = iota
+	Fade            // turns transparent
+	Zoom            // shrinks to its centre
+	Mosaic          // vanishes in small squares
+	Door            // closes from the sides
+	Burn            // turns red, then transparent
+	Effects
+)
+
+var effectNames = map[string]Effect{"fade": Fade, "zoom": Zoom, "mosaic": Mosaic, "door": Door, "burn": Burn}
+
+type Transition struct {
+	Effect Effect
+	MS     int
+}
+
+func (t *Transition) UnmarshalJSON(b []byte) error {
+	var src struct {
+		Effect string
+		MS     int
+	}
+	if err := json.Unmarshal(b, &src); err != nil {
+		return err
+	}
+	t.Effect, t.MS = effectNames[src.Effect], src.MS
+	if t.Effect == NoEffect || t.MS <= 0 {
+		return fmt.Errorf("bad transition %s", b)
+	}
+	return nil
 }
 
 // Assets holds everything that is shared between levels.
@@ -175,7 +212,8 @@ func (a *Assets) loadObjects(fsys fs.FS) error {
 			Steps               [][4]int
 			Loops, BackAndForth bool
 		}
-		Animations map[string]map[string]struct {
+		FadeIn, FadeOut *Transition
+		Animations      map[string]map[string]struct {
 			Speed          [2]int
 			Repeat, BackTo int
 			Images         []int
@@ -192,7 +230,8 @@ func (a *Assets) loadObjects(fsys fs.FS) error {
 	for key, src := range objects {
 		o := &Object{Name: src.Name, Speed: src.Movement.Speed, Deceleration: src.Movement.Deceleration,
 			Directions: src.Movement.Directions, Loops: src.Movement.Loops,
-			BackAndForth: src.Movement.BackAndForth, Opacity: 1, Text: src.Text, Animations: map[string]*Animation{}}
+			BackAndForth: src.Movement.BackAndForth, Opacity: 1, Text: src.Text, Animations: map[string]*Animation{},
+			FadeIn: src.FadeIn, FadeOut: src.FadeOut}
 		if src.Opacity != nil {
 			o.Opacity = *src.Opacity
 		}

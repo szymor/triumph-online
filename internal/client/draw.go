@@ -3,6 +3,7 @@ package client
 import (
 	"bytes"
 	"fmt"
+	"image"
 	"image/color"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"golang.org/x/image/font/gofont/gobold"
 
 	"github.com/szymor/triumph-online/internal/level"
+	"github.com/szymor/triumph-online/internal/session"
 	"github.com/szymor/triumph-online/internal/sim"
 )
 
@@ -63,6 +65,86 @@ func (g *Game) put(dst *ebiten.Image, i *level.Image, x, y, opacity float64) {
 	op.GeoM.Translate(x-float64(i.HotX), y-float64(i.HotY))
 	op.ColorScale.ScaleAlpha(float32(opacity))
 	dst.DrawImage(g.picture(i), op)
+}
+
+// appear draws a picture that has only partly appeared. shown is 1 when all of it is there.
+func appear(dst, p *ebiten.Image, op *ebiten.DrawImageOptions, effect level.Effect, shown float64) {
+	r := p.Bounds()
+	w, h := float64(r.Dx()), float64(r.Dy())
+	// part draws a rectangle of the picture in its place.
+	part := func(x, y, w, h int) {
+		o := *op
+		o.GeoM.Reset()
+		o.GeoM.Translate(float64(x), float64(y))
+		o.GeoM.Concat(op.GeoM)
+		at := image.Rect(x, y, x+w, y+h).Add(r.Min).Intersect(r)
+		dst.DrawImage(p.SubImage(at).(*ebiten.Image), &o)
+	}
+	switch effect {
+	case level.Fade:
+		op.ColorScale.ScaleAlpha(float32(shown))
+	case level.Burn:
+		// Measured in the original: only red is left after the first half.
+		cool := float32(max(0, 2*shown-1))
+		op.ColorScale.Scale(1, cool, cool, 1)
+		op.ColorScale.ScaleAlpha(float32(min(1, 2*shown)))
+	case level.Zoom:
+		if shown <= 0 {
+			return
+		}
+		at := op.GeoM
+		op.GeoM.Reset()
+		op.GeoM.Translate(-w/2, -h/2)
+		op.GeoM.Scale(shown, shown)
+		op.GeoM.Translate(w/2, h/2)
+		op.GeoM.Concat(at)
+	case level.Door:
+		if open := int(w * shown); open > 0 {
+			part((r.Dx()-open)/2, 0, open, r.Dy())
+		}
+		return
+	case level.Mosaic:
+		const size = 8
+		for y := 0; y < r.Dy(); y += size {
+			for x := 0; x < r.Dx(); x += size {
+				// Every square has its own fixed moment that looks random.
+				n := uint32(x/size)*0x9E3779B1 ^ uint32(y/size)*0x85EBCA77
+				n = (n ^ n>>15) * 0x2C1B3C6D
+				if float64(n>>16)/(1<<16) < shown {
+					part(x, y, size, size)
+				}
+			}
+		}
+		return
+	}
+	dst.DrawImage(p, op)
+}
+
+// banner remembers since when the result of a game is shown.
+type banner struct {
+	game session.Game
+	from int // tick
+}
+
+// putBanner writes the result of the mission in the original's letters.
+func (g *Game) putBanner(dst *ebiten.Image, f *sim.Frame, object string, x, y float64) {
+	if g.banner.game != g.game {
+		g.banner = banner{g.game, f.Tick}
+	}
+	o := g.assets.Objects[object]
+	i := g.first(object, "stopped")
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(x-float64(i.HotX), y-float64(i.HotY))
+	const ms = 1000 / sim.TicksPerSecond
+	age, left := (f.Tick-g.banner.from)*ms, (g.banner.from+sim.BannerTicks-f.Tick)*ms
+	switch in, out := o.FadeIn, o.FadeOut; {
+	case in != nil && age < in.MS:
+		appear(dst, g.picture(i), op, in.Effect, float64(age)/float64(in.MS))
+	case out != nil && left < out.MS:
+		appear(dst, g.picture(i), op, out.Effect, float64(left)/float64(out.MS))
+	default:
+		dst.DrawImage(g.picture(i), op)
+	}
 }
 
 // first returns an object's first picture in one of its animations.
@@ -119,11 +201,7 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 	for i := range f.Sprites {
 		s := &f.Sprites[i]
 		x, y := between(s.PrevX, s.X), between(s.PrevY, s.Y)
-		if f.Mode == sim.Versus && s.Team >= 0 {
-			g.putTeam(dst, s, x, y)
-		} else {
-			g.put(dst, s.Image, x, y, s.Opacity)
-		}
+		g.putSprite(dst, s, x, y, f.Mode == sim.Versus && s.Team >= 0)
 	}
 	for n, p := range f.Players {
 		if s := f.Find(p.Commander); s != nil {
@@ -201,12 +279,14 @@ func (g *Game) hud(dst *ebiten.Image) {
 	}
 	g.drawModeStatus(dst)
 	switch result := f.Result(g.game.Slot()); {
-	case result != sim.Playing && f.Mode == sim.Versus && f.Winner < 0:
+	case result == sim.Playing:
+		g.banner = banner{} // the next game can use the same connection
+	case f.Mode == sim.Versus && f.Winner < 0:
 		write(dst, "DRAW", g.text.large, ScreenWidth/2, 321, text.AlignCenter, yellow)
 	case result == sim.Won:
-		g.put(dst, g.first("Mission Complete", "stopped"), 331, 321, 1)
+		g.putBanner(dst, f, "Mission Complete", 331, 321)
 	case result == sim.Lost:
-		g.put(dst, g.first("Mission Failed", "stopped"), 356, 320, 1)
+		g.putBanner(dst, f, "Mission Failed", 356, 320)
 	}
 }
 

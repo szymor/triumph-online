@@ -18,6 +18,13 @@ Building the game does not need the original.
 | `sounds/`, `music/` | OGG Vorbis. |
 | `midi/` | The original music. Not part of the built game. |
 
+## Objects
+
+- `fadeIn` and `fadeOut` say how an object appears and disappears, besides its animations: the `effect` and
+  its length in `ms`.
+  - `fade` turns transparent, `burn` turns red and then transparent, `zoom` shrinks, `mosaic` vanishes in small squares and
+    `door` closes from the sides. `fadeIn` runs the same way backwards.
+
 ## Levels
 
 - `backdrops` are drawn first, in order. Their `x`, `y` is the top left corner.

@@ -209,26 +209,28 @@ func (w *World) enemyKinds() []Kind {
 	return slices.Clip(bugKinds)
 }
 
-// aim turns entities one step toward an enemy: the closest one of another team, or the newest bug of a kind.
-func (w *World) aim(who []*Entity, bug Kind) {
+// aim turns an entity one step toward an enemy: the closest one of another team, or the newest bug of
+// a kind. In the original every soldier picks the same bug, so they concentrate their fire. Of the
+// choices tried, the newest one matches recordings of the original best.
+func (w *World) aim(e *Entity, bug Kind) {
 	if !w.versus {
-		turnTo(who, w.units[bug])
+		if all := w.units[bug]; len(all) > 0 {
+			e.turn(all[len(all)-1].px(), all[len(all)-1].py())
+		}
 		return
 	}
-	for _, e := range who {
-		var best *Entity
-		least := 1 << 30
-		for _, k := range armyKinds {
-			for _, o := range w.units[k] {
-				dx, dy := o.px()-e.px(), o.py()-e.py()
-				if d := dx*dx + dy*dy; d < least && w.foe(e, o) && !o.gone {
-					best, least = o, d
-				}
+	var best *Entity
+	least := 1 << 30
+	for _, k := range armyKinds {
+		for _, o := range w.units[k] {
+			dx, dy := o.px()-e.px(), o.py()-e.py()
+			if d := dx*dx + dy*dy; d < least && w.foe(e, o) && !o.gone {
+				best, least = o, d
 			}
 		}
-		if best != nil {
-			e.turn(best.px(), best.py())
-		}
+	}
+	if best != nil {
+		e.turn(best.px(), best.py())
 	}
 }
 

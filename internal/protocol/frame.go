@@ -61,6 +61,8 @@ type sprite struct {
 	team    int8
 	solid   bool
 	opacity uint8
+	effect  level.Effect
+	shown   uint8
 	image   int
 	x, y    int32
 }
@@ -69,6 +71,7 @@ const (
 	hasLook = 1 << iota // kind, team, solid, opacity
 	hasImage
 	hasPlace
+	hasEffect // and how far it has appeared
 )
 
 const (
@@ -146,7 +149,8 @@ func (e *Encoder) Encode(u *Update) []byte {
 	ids := make([]uint32, 0, len(f.Sprites))
 	for i := range f.Sprites {
 		s := &f.Sprites[i]
-		now[s.ID] = sprite{s.Kind, s.Team, s.Solid, uint8(math.Round(s.Opacity * 255)), s.Image.Number,
+		now[s.ID] = sprite{s.Kind, s.Team, s.Solid, uint8(math.Round(s.Opacity * 255)), s.Effect,
+			uint8(math.Round(s.Shown * 255)), s.Image.Number,
 			int32(math.Round(s.X * scale)), int32(math.Round(s.Y * scale))}
 		ids = append(ids, s.ID)
 	}
@@ -187,6 +191,9 @@ func (e *Encoder) Encode(u *Update) []byte {
 		if old.x != s.x || old.y != s.y {
 			has |= hasPlace
 		}
+		if !known && s.effect != level.NoEffect || known && (old.effect != s.effect || old.shown != s.shown) {
+			has |= hasEffect
+		}
 		b = append(b, has)
 		if has&hasLook != 0 {
 			b = append(b, byte(s.kind), byte(s.team), flag(s.solid), s.opacity)
@@ -197,6 +204,9 @@ func (e *Encoder) Encode(u *Update) []byte {
 		if has&hasPlace != 0 {
 			b = binary.AppendVarint(b, int64(s.x-old.x))
 			b = binary.AppendVarint(b, int64(s.y-old.y))
+		}
+		if has&hasEffect != 0 {
+			b = append(b, byte(s.effect), s.shown)
 		}
 	}
 	e.sprites = now
@@ -315,6 +325,9 @@ func (d *Decoder) Decode(b []byte) (*Update, error) {
 	for range r.uint(maxCount) {
 		last += uint32(r.uint(math.MaxUint32))
 		s, known := d.sprites[last]
+		if !known {
+			s.shown = 255
+		}
 		has := r.byte()
 		if !known && has&(hasLook|hasImage) != hasLook|hasImage {
 			r.broken = true
@@ -335,6 +348,9 @@ func (d *Decoder) Decode(b []byte) (*Update, error) {
 			s.x += r.int()
 			s.y += r.int()
 		}
+		if has&hasEffect != 0 {
+			s.effect, s.shown = level.Effect(r.index(int(level.Effects))), r.byte()
+		}
 		if r.broken {
 			return nil, errBroken
 		}
@@ -346,7 +362,7 @@ func (d *Decoder) Decode(b []byte) (*Update, error) {
 	for id, s := range d.sprites {
 		x, y := float64(s.x)/scale, float64(s.y)/scale
 		u.Frame.Sprites = append(u.Frame.Sprites, sim.Sprite{ID: id, Kind: s.kind, Team: s.team, Solid: s.solid,
-			Opacity: float64(s.opacity) / 255, Image: d.images[s.image], X: x, Y: y, PrevX: x, PrevY: y})
+			Opacity: float64(s.opacity) / 255, Effect: s.effect, Shown: float64(s.shown) / 255, Image: d.images[s.image], X: x, Y: y, PrevX: x, PrevY: y})
 	}
 	// The order in which the simulation draws: slime lies on the ground, and newer things are on top.
 	slices.SortFunc(u.Frame.Sprites, func(a, b sim.Sprite) int {

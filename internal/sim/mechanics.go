@@ -224,10 +224,8 @@ func (w *World) manned() int {
 }
 
 func (w *World) cannons() {
+	w.mind.run("cannons", w.living(Cannon))
 	for _, c := range w.units[Cannon] {
-		if w.every(2000) {
-			c.roll2, c.roll1 = int16(w.rand.IntN(30)), int16(w.rand.IntN(15))
-		}
 		if !c.flag {
 			for _, t := range w.units[Troop] {
 				if t.Order == Follow && !t.gone && !t.leaving && w.overlap(t, c) {
@@ -239,14 +237,6 @@ func (w *World) cannons() {
 				}
 			}
 			continue
-		}
-		if c.roll1 <= 10 && w.every(100) {
-			w.aim([]*Entity{c}, Krate)
-		}
-		if c.roll2 > 5 && c.roll2 <= 10 && w.every(150) {
-			w.shoot(PlasmaFlash, c)
-			w.shoot(PlasmaBall, c)
-			w.say(soundCannon)
 		}
 		for _, k := range [...]Kind{Bite, Spit} {
 			for _, a := range w.units[k] {
@@ -326,48 +316,15 @@ func (w *World) jumpers() {
 	if w.mission.jumpers == 0 {
 		return
 	}
-	ready := w.pick(Krate, func(e *Entity) bool { return e.roll2 == 15 && e.damage < w.krateHealth })
-	if w.once(latchJump, len(ready) > 0 && w.count(Shadow) < w.mission.jumpers) {
-		w.say(soundJump)
-		for _, e := range ready {
-			w.from(Jump, e).Dir = e.Dir
-			e.gone = true
-		}
-	}
+	w.mind.run("krates_jump", w.pick(Krate, func(e *Entity) bool { return e.damage < w.krateHealth }))
 	for _, e := range w.units[Jump] {
 		if e.finished {
 			w.from(Shadow, e).ghost = true
 			e.gone = true
 		}
 	}
+	w.mind.run("shadows", w.living(Shadow))
 	for _, e := range w.units[Shadow] {
-		if w.every(2000) {
-			e.roll2 = int16(w.rand.IntN(20))
-		}
-		if w.every(100) {
-			e.roll1 = int16(w.rand.IntN(30))
-		}
-		if e.roll2 <= 5 {
-			e.start()
-		} else if e.roll2 >= 15 {
-			e.stop()
-		}
-		if n := int(e.roll2) - 6; n >= 0 && n < len(w.Players) && w.every(100) {
-			if c := w.Players[n].commander; c != nil {
-				e.turn(c.px(), c.py())
-			}
-		}
-		if e.roll2 == 11 {
-			if w.count(Troop) == 0 {
-				e.roll2 = int16(w.rand.IntN(20))
-			} else if w.every(50) {
-				turnTo([]*Entity{e}, w.units[Troop])
-			}
-		}
-		if w.outside(e) {
-			e.turn(512, 270)
-			e.start()
-		}
 		if w.onWall(e) {
 			continue // a bug that landed here could never be reached
 		}
@@ -451,7 +408,8 @@ func (w *World) crystal() {
 				c.y -= one
 			}
 			if b.finished {
-				b.gone, c.gone, w.lifted = true, true, true
+				w.kill(b)
+				c.gone, w.lifted = true, true
 			}
 		}
 		if c.damage >= 7 && !c.gone {

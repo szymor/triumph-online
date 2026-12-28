@@ -20,3 +20,4 @@ The music was rendered with the [FluidR3 GM](https://tracker.debian.org/pkg/flui
 ## Libraries
 
 - [Ebitengine](https://ebitengine.org/), Apache License 2.0
+- [GopherLua](https://github.com/yuin/gopher-lua), MIT licence

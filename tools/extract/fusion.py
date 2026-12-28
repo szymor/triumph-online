@@ -19,6 +19,9 @@ COUNTER = 7
 
 _LAST = 0x7F7F
 
+# The original's names for the effects that its objects use.
+TRANSITIONS = {b"STDTFADE": "fade", b"STDTZOOM": "zoom", b"STDTMOSA": "mosaic", b"STDTDOOR": "door", b"SFTRCFAD": "burn"}
+
 
 def u16(data, at):
     return struct.unpack_from("<H", data, at)[0]
@@ -101,6 +104,8 @@ class Object:
     movement: Movement = None
     animations: dict = field(default_factory=dict)  # number -> {direction: Direction}
     paragraphs: list = field(default_factory=list)
+    fade_in: tuple = None  # (effect, milliseconds)
+    fade_out: tuple = None
 
 
 @dataclass
@@ -198,6 +203,14 @@ def _paragraphs(data):
     return [cstring(data[base + offset + 10:]).replace("\r\n", "\n").strip() for offset in offsets]
 
 
+def _transition(data, pointer):
+    """How an object appears or disappears, on top of its animations."""
+    at = u32(data, pointer)
+    if not at:
+        return None
+    return TRANSITIONS[data[at:at + 8]], u32(data, at + 8)
+
+
 def _object(chunk_list):
     handle = kind = None
     name, data, opacity, blend = "", b"", 1, None
@@ -234,6 +247,7 @@ def _object(chunk_list):
                                     u32(data, movement + 8), data[movement + 12:animations])
         # An object without movement stores its animations in the movement's place.
         obj.animations = _animations(data, animations)
+        obj.fade_in, obj.fade_out = _transition(data, 52), _transition(data, 56)
     elif kind == TEXT:
         obj.paragraphs = _paragraphs(data)
     return obj

@@ -53,7 +53,8 @@ advances one tick. Single-player runs it in the client and online play runs it o
 |---|---|
 | `cmd/triumph` | Game client |
 | `cmd/triumph-server` | Headless server; must not import Ebitengine |
-| `internal/sim` | Units, weapons, AI, orders, modes, win and loss rules |
+| `internal/sim` | Units, weapons, orders, modes, win and loss rules, bots |
+| `internal/sim/ai` | Lua scripts: what soldiers and bugs decide |
 | `internal/level` | Level format, loading and validation |
 | `internal/session` | Common interface over local and remote games |
 | `internal/protocol` | Message types, encoding, version number |
@@ -64,8 +65,8 @@ advances one tick. Single-player runs it in the client and online play runs it o
 
 ### Libraries
 
-Go 1.27, Ebitengine v2.10, `coder/websocket` v1.8 and `ebitenui` v0.7 for menus. Versions were current on 2026-12-28.
-`ebitenui` is pre-1.0, so it stays behind our own screen code. Chat input is tried out early, in M2.
+Go 1.27, Ebitengine v2.10, `coder/websocket` v1.8, `gopher-lua` v1.1 and `ebitenui` v0.7 for menus. Versions were
+current on 2026-12-28. `ebitenui` is pre-1.0, so it stays behind our own screen code. Chat input is tried out early, in M2.
 
 ### Simulation
 
@@ -139,6 +140,16 @@ instead of in M3.
 A tick may take 20 ms. At half load, one thread could run about 150 rooms' rules. This leaves out networking, which does
 not exist yet and will probably be the real limit. Until M6 measures it on the VPS, plan for 25 rooms per core.
 
+**With the Lua scripts** (added before M6) a tick takes about four times as long:
+
+| Rooms | Troop and bug limit | Threads | Average tick | CPU per room | Memory per room |
+|---|---|---|---|---|---|
+| 20 | 50 | 1 | 0.12 ms | 0.60% of a thread | 104 kB |
+| 200 | 50 | 8 | 0.29 ms | 1.44% of a thread | 91 kB |
+| 100 | 100 | 8 | 0.31 ms | 1.53% of a thread | 91 kB |
+
+At half load this is still 33 rooms per thread or more, so the plan of 25 rooms per core holds.
+
 ### M3: Campaign
 - Remaining mechanics: doors, terminals, reinforcements, air strikes, tanks, cannons, breakable walls, telepads,
   evolver plants, Advanced Krates, ground bots and the crystal.
@@ -185,6 +196,12 @@ reconnecting. They run on one computer, so a match between people on separate ma
 - **Shots** come from the server, so they appear after the delay, a little behind a running commander.
 - **Campaign:** merits belong to the room and are gone with it. The host can choose any mission to go on from.
 - **Not encrypted** until M6 adds TLS.
+
+### Remarks before the release (done)
+- Dying bugs burn away, and tanks, shields, slime, the tractor beam and the mission's result have the original's transitions.
+- The help shows the terminal on a wall and the evolver plant fully grown. Longer texts are justified.
+- Lua scripts control soldiers and bugs. 53 whole games on all levels and in all modes ran exactly as with the Go code that
+  they replace.
 
 ### M6: First release
 - Server settings through a config file, flags and environment variables.

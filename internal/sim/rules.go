@@ -1,33 +1,21 @@
 package sim
 
-import "slices"
+import (
+	"slices"
+
+	lua "github.com/yuin/gopher-lua"
+)
 
 // Latches for rules that only act when their condition becomes true. The
 // original has one latch per rule, not per unit: while one bug fulfils the
 // condition, no other bug can trigger the rule. This limits how often bugs spit.
 const (
-	latchSpitTroop = iota
-	latchBiteTroop
-	latchBiteAttack
-	latchAdvancedSpitTroop
-	latchAdvancedSpitCommander
-	latchAdvancedBiteTroop
+	latchBiteAttack = iota
 	latchAdvancedAttack
-	latchAdvancedSpawn
-	latchHatch
 	latchHatched
-	latchJump
 	latchBeam
 	latchItems // one per item, up to 9 more
-
-	latchPerPlayer = iota + 20 // the rest exist once per player
-	latchSpitCommander
-	latchBiteCommander
-	latchAdvancedBite
-	latchCount
 )
-
-func (w *World) latch(id, player int) int { return id + player*(latchCount-latchPerPlayer) }
 
 func (w *World) spawnCommander(player int, at [2]int) {
 	e := w.add(Commander, at[0], at[1])
@@ -236,6 +224,9 @@ func (w *World) pick(k Kind, ok func(e *Entity) bool) []*Entity {
 	return out
 }
 
+// living returns the entities of a kind that still take part in the game.
+func (w *World) living(k Kind) []*Entity { return w.pick(k, func(*Entity) bool { return true }) }
+
 // ordered calls f for every entity of a kind near a commander who is giving an order.
 func (w *World) ordered(k Kind, f func(e *Entity, player int, o Order)) {
 	for n := range w.Players {
@@ -262,65 +253,7 @@ func (w *World) near(commander, e *Entity) bool {
 }
 
 func (w *World) troops() {
-	all := w.units[Troop]
-	if w.every(2000) {
-		for _, e := range all {
-			e.roll2, e.roll1 = int16(w.rand.IntN(30)), int16(w.rand.IntN(15))
-		}
-	}
-	for _, e := range all {
-		switch {
-		case e.roll2 >= 0 && e.roll2 < 5 && e.Order != Defend, e.roll2 >= 0 && e.roll2 < 10 && e.Order == Attack:
-			e.start()
-		case e.roll2 >= 25 && e.Order != Follow:
-			e.stop()
-		}
-		if e.Order == Follow {
-			if c := w.Players[e.Player].commander; c != nil && w.overlap(e, c) {
-				e.stop()
-			} else {
-				e.start()
-			}
-		}
-	}
-	if w.every(100) {
-		where := func(ok func(e *Entity) bool) []*Entity { return w.pick(Troop, ok) }
-		w.aim(where(func(e *Entity) bool {
-			return e.Order == Attack && (e.roll1 <= 10 || e.roll1 > 12) || e.Order != Attack && e.Order != Follow && e.roll1 <= 5
-		}), Krate)
-		w.aim(where(func(e *Entity) bool { return e.Order != Follow && (e.roll1 == 11 || e.roll1 == 12) }), Egg)
-		for _, e := range all {
-			switch {
-			case e.Order == Follow:
-				if c := w.Players[e.Player].commander; c != nil {
-					e.turn(c.px(), c.py())
-				}
-			case e.Order != Attack && e.roll1 > 12:
-				w.march(e)
-			}
-		}
-	}
-	w.ordered(Troop, func(e *Entity, player int, o Order) {
-		e.Order = o
-		switch o {
-		case Attack:
-			e.start()
-			e.roll2 -= 7
-		case Follow:
-			e.Player = int8(player)
-		case Defend:
-			e.stop()
-		}
-	})
-	for _, e := range all {
-		if e.roll2 > 5 && e.roll2 <= 10 {
-			if e.Order == Defend {
-				w.fire(e, 200, 250, 200)
-			} else {
-				w.fire(e, 400, 350, 250)
-			}
-		}
-	}
+	w.mind.run("troops", w.living(Troop))
 	for _, k := range [...]Kind{Troop, Commander} {
 		for _, e := range w.units[k] {
 			w.hurtSoldier(e)
@@ -533,45 +466,15 @@ func (w *World) vehicles() {
 		}
 	}
 
-	w.gunners(Tank, 10, soundTankGun)
-	w.gunners(GroundBot, 7, soundBot)
+	w.mind.run("vehicles", w.living(Tank), lua.LString("Tank"), lua.LString(soundTankGun))
+	w.wear(Tank, 10)
+	w.mind.run("vehicles", w.living(GroundBot), lua.LString("GroundBot"), lua.LString(soundBot))
+	w.wear(GroundBot, 7)
 }
 
-// gunners controls the tanks and ground bots.
-func (w *World) gunners(kind Kind, health int16, gun Sound) {
-	all := w.units[kind]
-	if w.every(2000) {
-		for _, e := range all {
-			e.roll2, e.roll1 = int16(w.rand.IntN(30)), int16(w.rand.IntN(15))
-		}
-	}
-	w.ordered(kind, func(e *Entity, _ int, o Order) {
-		switch o {
-		case Attack:
-			e.start()
-			e.roll1 = 12
-		case Defend:
-			e.stop()
-			e.roll1 = 7
-		}
-	})
-	if w.every(100) {
-		w.aim(w.pick(kind, func(e *Entity) bool { return e.roll1 <= 10 }), Krate)
-		w.aim(w.pick(kind, func(e *Entity) bool { return e.roll1 == 11 || e.roll1 == 12 }), Egg)
-	}
-	for _, e := range all {
-		if e.roll2 < 5 {
-			e.start()
-		} else if e.roll2 >= 25 {
-			e.stop()
-		}
-		if e.roll1 > 12 && w.every(100) {
-			w.march(e)
-		}
-		if e.roll2 > 10 && e.roll2 <= 15 && w.every(200) {
-			w.shoot(Bullet, e)
-			w.say(gun)
-		}
+// wear applies bites and spit to tanks and ground bots.
+func (w *World) wear(kind Kind, health int16) {
+	for _, e := range w.units[kind] {
 		for _, k := range [...]Kind{Bite, Spit} {
 			for _, a := range w.units[k] {
 				if !a.gone && !a.leaving && w.overlap(a, e) {
@@ -592,21 +495,7 @@ func (w *World) gunners(kind Kind, health int16, gun Sound) {
 }
 
 func (w *World) eggs() {
-	all := w.units[Egg]
-	if w.every(500) {
-		for _, e := range all {
-			e.roll2 = int16(w.rand.IntN(100))
-		}
-	}
-	hatching := w.pick(Egg, func(e *Entity) bool { return e.roll2 <= 3 && w.tick > TicksPerSecond/2 })
-	if w.once(latchHatch, len(hatching) > 0 && w.count(Krate) < w.cfg.Cap) {
-		w.say(soundHatch)
-		for _, e := range hatching {
-			if !e.is(running) {
-				e.play(running)
-			}
-		}
-	}
+	w.mind.run("eggs", w.living(Egg))
 	born := w.pick(Egg, func(e *Entity) bool { return e.is(running) && e.frame == 9 })
 	if w.once(latchHatched, len(born) > 0) {
 		w.say(soundKrateBorn)
@@ -614,7 +503,7 @@ func (w *World) eggs() {
 			w.from(Krate, e)
 		}
 	}
-	for _, e := range all {
+	for _, e := range w.units[Egg] {
 		if e.is(running) && e.finished {
 			e.restore()
 		}
@@ -824,7 +713,7 @@ func (w *World) plants() {
 			}
 		}
 		for _, e := range w.units[Krate] {
-			if !g.gone && !e.gone && w.overlap(e, g) {
+			if !g.gone && !e.gone && !e.leaving && w.overlap(e, g) {
 				w.from(Evolving, e).Dir = e.Dir
 				w.kill(g)
 				w.kill(e)
@@ -842,120 +731,18 @@ func (w *World) plants() {
 	}
 }
 
-// hunt picks what bugs do. Both kinds share it.
-func (w *World) hunt(k Kind, awake func(e *Entity) bool) {
-	all := w.units[k]
-	for _, e := range all {
-		if !awake(e) {
+// meetsTroops reports whether a bug has just touched a troop, and whether it touches one at all.
+func (w *World) meetsTroops(e *Entity) (meets, touches bool) {
+	for _, t := range w.units[Troop] {
+		if t.leaving {
 			continue
 		}
-		if w.every(2000) {
-			e.roll2 = int16(w.rand.IntN(20))
+		if w.contact(e, t) {
+			meets = true
 		}
-		if w.every(100) {
-			e.roll1 = int16(w.rand.IntN(30))
-		}
-		if e.roll2 <= 5 {
-			e.start()
-		} else if e.roll2 >= 15 {
-			e.stop()
-		}
-		if w.every(330) {
-			for n := range w.Players {
-				if c := w.Players[n].commander; c != nil && w.near(c, e) {
-					e.roll2 = int16(6 + n)
-				}
-			}
-		}
-		if n := int(e.roll2) - 6; n >= 0 && n < len(w.Players) && w.every(100) {
-			if c := w.Players[n].commander; c != nil {
-				e.turn(c.px(), c.py())
-			}
-		}
-		if e.roll2 == 11 && w.count(Troop) == 0 {
-			e.roll2 = int16(w.rand.IntN(20))
-		}
-		if e.px() < 0 || e.py() < 0 || e.px() > w.level.W || e.py() > w.level.H {
-			w.kill(e)
-		}
+		touches = touches || w.touching[pair{e.ID, t.ID}]
 	}
-	rolled := func(roll int16) []*Entity {
-		return w.pick(k, func(e *Entity) bool { return awake(e) && e.roll2 == roll })
-	}
-	if w.every(100) {
-		if w.count(Tank) > 0 {
-			turnTo(rolled(10), w.units[Tank])
-		} else {
-			turnTo(rolled(10), w.units[GroundBot])
-		}
-	}
-	if w.every(50) {
-		turnTo(rolled(11), w.units[Troop])
-		if k == Krate {
-			turnTo(rolled(13), w.units[Growplant])
-		}
-	}
-}
-
-// spit makes the given bugs shoot when one of them starts to want to.
-func (w *World) spit(latch int, who []*Entity) {
-	if w.once(latch, len(who) > 0) {
-		w.say(soundKrateSpits)
-		for _, e := range who {
-			w.shoot(Spit, e)
-		}
-	}
-}
-
-// bite starts attacks on soldiers that a bug has just touched, and repeats them on troops.
-func (w *World) bite(k Kind, latchTroop, latchCommander int, commanderRoll int16, awake func(e *Entity) bool) {
-	attack := func(who []*Entity, roll2 int16) {
-		if len(who) == 0 {
-			return
-		}
-		w.say(soundKrateBites)
-		for _, e := range who {
-			e.roll2 = roll2
-			e.play(climbing)
-		}
-	}
-	for n := range w.Players {
-		c := w.Players[n].commander
-		if c == nil {
-			continue
-		}
-		who := w.pick(k, func(e *Entity) bool { return awake(e) && w.contact(e, c) && e.roll1 <= commanderRoll })
-		if w.once(w.latch(latchCommander, n), len(who) > 0) {
-			attack(who, int16(6+n))
-		}
-	}
-	again := w.every(3000)
-	var first, repeat []*Entity
-	for _, e := range w.units[k] {
-		if e.gone || e.leaving || !awake(e) {
-			continue
-		}
-		fresh, touching := false, false
-		for _, t := range w.units[Troop] {
-			if t.leaving {
-				continue
-			}
-			if w.contact(e, t) {
-				fresh = true
-			}
-			touching = touching || w.touching[pair{e.ID, t.ID}]
-		}
-		if fresh && e.roll1 <= 10 {
-			first = append(first, e)
-		}
-		if again && touching && e.roll1 <= 10 {
-			repeat = append(repeat, e)
-		}
-	}
-	if w.once(latchTroop, len(first) > 0) {
-		attack(first, 12)
-	}
-	attack(repeat, 12)
+	return meets, touches
 }
 
 // strike creates the bite itself, one image into the attack.
@@ -982,9 +769,19 @@ func (w *World) runOver(e *Entity) {
 	}
 }
 
+// stray removes bugs that have left the level.
+func (w *World) stray(k Kind) {
+	for _, e := range w.units[k] {
+		if e.px() < 0 || e.py() < 0 || e.px() > w.level.W || e.py() > w.level.H {
+			w.kill(e)
+		}
+	}
+}
+
 func (w *World) krates() {
 	awake := func(e *Entity) bool { return e.damage < w.krateHealth }
-	w.hunt(Krate, func(*Entity) bool { return true })
+	w.mind.run("krates_think", w.living(Krate))
+	w.stray(Krate)
 	for _, e := range w.units[Krate] {
 		for _, s := range w.units[Shield] {
 			if w.overlap(s, e) {
@@ -1002,15 +799,7 @@ func (w *World) krates() {
 			e.start()
 		}
 	}
-	w.spit(latchSpitTroop, w.pick(Krate, func(e *Entity) bool {
-		return awake(e) && e.roll2 >= 10 && e.roll2 <= 13 && e.roll1 <= 2
-	}))
-	for n := range w.Players {
-		w.spit(w.latch(latchSpitCommander, n), w.pick(Krate, func(e *Entity) bool {
-			return awake(e) && int(e.roll2) == 6+n && e.roll1 <= 2
-		}))
-	}
-	w.bite(Krate, latchBiteTroop, latchBiteCommander, 20, awake)
+	w.mind.run("krates_attack", w.pick(Krate, awake))
 	w.strike(Krate, latchBiteAttack)
 	for _, e := range w.units[Krate] {
 		if e.is(climbing) {
@@ -1032,17 +821,8 @@ func (w *World) krates() {
 
 func (w *World) advanced() {
 	awake := func(e *Entity) bool { return e.damage < w.advancedHealth }
-	w.hunt(Advanced, awake)
-	touchesSoldier := func(e *Entity, kinds ...Kind) bool {
-		for _, k := range kinds {
-			for _, o := range w.units[k] {
-				if !o.leaving && w.overlap(e, o) {
-					return true
-				}
-			}
-		}
-		return false
-	}
+	w.mind.run("advanced_think", w.pick(Advanced, awake))
+	w.stray(Advanced)
 	for _, e := range w.units[Advanced] {
 		for _, s := range w.units[Shield] {
 			if w.overlap(s, e) {
@@ -1056,26 +836,10 @@ func (w *World) advanced() {
 		}
 		w.runOver(e)
 	}
-	w.spit(latchAdvancedSpitTroop, w.pick(Advanced, func(e *Entity) bool {
-		return awake(e) && e.roll2 >= 10 && e.roll2 <= 13 && e.roll1 <= 2 && !touchesSoldier(e, Commander, Troop)
-	}))
-	w.spit(latchAdvancedSpitCommander, w.pick(Advanced, func(e *Entity) bool {
-		return awake(e) && e.roll2 >= 6 && int(e.roll2) < 6+len(w.Players) && e.roll1 <= 2 &&
-			w.count(Commander) > 0 && !touchesSoldier(e, Commander)
-	}))
-	w.bite(Advanced, latchAdvancedBiteTroop, latchAdvancedBite, 15, awake)
+	w.mind.run("advanced_attack", w.pick(Advanced, awake))
 	w.strike(Advanced, latchAdvancedAttack)
 
-	spawning := w.pick(Advanced, func(e *Entity) bool {
-		return awake(e) && e.roll2 >= 15 && !e.is(climbing) && !w.outside(e)
-	})
-	if w.once(latchAdvancedSpawn, len(spawning) > 0 && w.count(Krate) < w.cfg.Cap) {
-		w.say(soundAdvancedSpawns)
-		for _, e := range spawning {
-			w.from(Krate, e)
-			w.from(Splat, e)
-		}
-	}
+	w.mind.run("advanced_breed", w.pick(Advanced, awake))
 	for _, e := range w.units[Advanced] {
 		switch {
 		case e.is(crouching):
@@ -1088,7 +852,7 @@ func (w *World) advanced() {
 			if e.finished {
 				w.kill(e)
 			}
-		case !awake(e) && !e.gone:
+		case !awake(e) && !e.gone && !e.leaving:
 			w.say(soundAdvancedDies)
 			w.Score.Kills++
 			w.killed[Advanced]++
@@ -1138,7 +902,8 @@ func (w *World) effects() {
 	}
 }
 
-const bannerTicks = 10 * TicksPerSecond
+// BannerTicks is how long the result stays on the screen before the game is over.
+const BannerTicks = 10 * TicksPerSecond
 
 // end decides whether the mission is won or lost.
 func (w *World) end() {
@@ -1148,7 +913,7 @@ func (w *World) end() {
 	}
 	switch {
 	case w.Phase != Playing:
-		w.Over = w.tick-w.endTick >= bannerTicks
+		w.Over = w.tick-w.endTick >= BannerTicks
 		return
 	case w.cfg.Mode != Survival && w.tick > w.mission.earliestWin*TicksPerSecond && w.Bugs() == 0 && w.goalsMet() && w.sieged() &&
 		(!w.mission.crystal || w.lifted):

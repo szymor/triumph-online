@@ -5,6 +5,7 @@ go 1.27.0
 require (
 	github.com/coder/websocket v1.8.17
 	github.com/hajimehoshi/ebiten/v2 v2.10.7
+	github.com/yuin/gopher-lua v1.1.2
 	golang.org/x/image v0.49.0
 )
 

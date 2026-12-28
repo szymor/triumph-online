@@ -261,7 +261,25 @@ The game also contains a "cheeze end" screen for easy or cheated wins. No rule l
 
 Button 1 fires, opens doors and uses terminals. Button 2 gives orders. Both together throw grenades.
 
+## Appearing and disappearing (decoded)
+
+Besides their animations, some objects have a transition of Multimedia Fusion's own. A unit that fades out no longer takes
+part in the game.
+
+| Object | Transition |
+| --- | --- |
+| Krate, Advanced Krate, jumping Krate | Burns away in 0.45 s: the last picture turns red in the first half and transparent in the second (measured) |
+| Tank, ground bot | Turn transparent in 1.01 s, under the explosion (measured) |
+| Slime | Turns transparent in 1.13 s |
+| Shield | Zooms away in 0.56 s. That it shrinks to its centre is a **guess** |
+| Tractor beam | Opens from its middle in 2 s and closes in 2 s |
+| Mission Complete, Mission Failed | Appear in squares of 8 pixels in 1.01 s and vanish in 2 s (measured) |
+
+The original also opens and closes whole screens from the middle, which takes 4 s at the start of a mission.
+
 ## Differences in Triumph Online
+
+- **Transitions:** screens change at once. The result of a mission is shown for 10 s including its transition, not 12 s.
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
 - **SMAC suit:** it takes every kind of hit for its commander.

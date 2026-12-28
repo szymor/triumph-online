@@ -80,6 +80,7 @@ Before committing, run all checks and build every platform into `build/`. This a
 - [`docs/implementation-plan.md`](docs/implementation-plan.md): what is built and what comes next
 - [`docs/original-rules.md`](docs/original-rules.md): how the original game behaves
 - [`docs/skirmish-rules.md`](docs/skirmish-rules.md): the rules of the skirmish modes
+- [`internal/sim/ai/`](internal/sim/ai): the Lua scripts that decide what soldiers and bugs do
 - [`tools/extract/`](tools/extract): the exporter. It needs the original game, which is not included here
 
 ## Licence

@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	lua "github.com/yuin/gopher-lua"
+
 	"github.com/szymor/triumph-online/internal/level"
 )
 
@@ -169,7 +171,11 @@ type Entity struct {
 	heading     uint8 // where a commander moves, which can differ from where they aim
 
 	def     *definition
-	picture *level.Image // replaces the animations. For things that only a client knows about
+	script  *lua.LUserData // what stands for it in scripts
+	picture *level.Image   // replaces the animations. For things that only a client knows about
+
+	fading *level.Transition // nil if it is simply there
+	fade   int16             // ticks since the transition began
 
 	leaving bool // plays its last animation and no longer takes part in the game
 	gone    bool
@@ -288,6 +294,14 @@ func (w *World) image(e *Entity) *level.Image {
 
 func (w *World) animate(e *Entity) {
 	e.finished = false
+	if e.fading != nil {
+		if e.fade++; int(e.fade)*msPerTick >= e.fading.MS {
+			e.gone, e.fading = e.leaving, nil
+		}
+		if e.leaving {
+			return // the last picture stays
+		}
+	}
 	if !e.forced {
 		a := stopped
 		if e.speed != 0 {
@@ -324,13 +338,22 @@ type Sprite struct {
 	Image        *level.Image
 	Solid        bool // blocks commanders
 	Opacity      float64
+	Effect       level.Effect // how it appears or disappears at the moment
+	Shown        float64      // how far it has appeared, from 0 to 1
 	X, Y         float64
 	PrevX, PrevY float64 // where it was one tick ago
 }
 
 func (w *World) sprite(e *Entity) Sprite {
-	return Sprite{ID: e.ID, Kind: e.Kind, Team: e.Team, Image: w.image(e), Solid: solid(e), Opacity: e.def.object.Opacity,
-		X: float64(e.x) / one, Y: float64(e.y) / one, PrevX: float64(e.prevX) / one, PrevY: float64(e.prevY) / one}
+	s := Sprite{ID: e.ID, Kind: e.Kind, Team: e.Team, Image: w.image(e), Solid: solid(e), Opacity: e.def.object.Opacity,
+		X: float64(e.x) / one, Y: float64(e.y) / one, PrevX: float64(e.prevX) / one, PrevY: float64(e.prevY) / one, Shown: 1}
+	if e.fading != nil {
+		s.Effect, s.Shown = e.fading.Effect, float64(e.fade)*msPerTick/float64(e.fading.MS)
+		if e.leaving {
+			s.Shown = 1 - s.Shown
+		}
+	}
+	return s
 }
 
 func solid(e *Entity) bool {

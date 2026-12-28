@@ -65,7 +65,8 @@ func TestFramesSurviveTheTrip(t *testing.T) {
 				}
 				x, y := &sent.Frame.Sprites[i], &got.Frame.Sprites[i]
 				if x.ID != y.ID || x.Kind != y.Kind || x.Image != y.Image || x.Team != y.Team || x.Solid != y.Solid ||
-					math.Abs(x.X-y.X) > 0.1 || math.Abs(x.Y-y.Y) > 0.1 || math.Abs(x.Opacity-y.Opacity) > 0.01 {
+					math.Abs(x.X-y.X) > 0.1 || math.Abs(x.Y-y.Y) > 0.1 || math.Abs(x.Opacity-y.Opacity) > 0.01 ||
+					x.Effect != y.Effect || math.Abs(x.Shown-y.Shown) > 0.01 {
 					t.Fatalf("%s: tick %d: sent %+v, got %+v", file, tick, *x, *y)
 				}
 			}

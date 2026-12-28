@@ -52,6 +52,12 @@ class OriginalTest(unittest.TestCase):
         self.assertEqual((len(self.app.frames), len(self.app.images), len(self.app.sounds), len(self.app.music)),
                          (26, 995, 62, 14))
 
+    def test_dying_units_fade_out(self):
+        fades = {o.name: o.fade_out for o in self.app.objects.values() if o.fade_out}
+        self.assertEqual(fades["Krate Ground Bug"], ("burn", 450))
+        self.assertEqual(fades["Tank"], ("fade", 1010))
+        self.assertNotIn("Troop", fades)
+
     def test_every_rule_has_a_readable_name(self):
         printer = events.Printer(self.app)
         for frame in self.app.frames:

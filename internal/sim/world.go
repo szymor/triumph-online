@@ -11,6 +11,8 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	lua "github.com/yuin/gopher-lua"
+
 	"github.com/szymor/triumph-online/internal/level"
 )
 
@@ -111,6 +113,7 @@ type World struct {
 	defs  [kinds]*definition
 	solid *level.Mask // the level's walls and every closed door
 	rand  *rand.Rand
+	mind  *mind
 	cfg   Config
 
 	units [kinds][]*Entity
@@ -136,10 +139,13 @@ type World struct {
 }
 
 // Rules holds what every mission shares. It is read-only, so many worlds can use it at once.
-type Rules struct{ defs map[string]*definition }
+type Rules struct {
+	defs    map[string]*definition
+	scripts []*lua.FunctionProto
+}
 
 func NewRules(a *level.Assets) *Rules {
-	r := &Rules{map[string]*definition{}}
+	r := &Rules{map[string]*definition{}, compile(scriptFiles)}
 	for name, o := range a.Objects {
 		r.defs[name] = define(o)
 	}
@@ -163,6 +169,7 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 		krateHealth: d.krate, advancedHealth: d.advanced, growplantRoll: d.growplant}
 	w.mission.adapt(cfg.Mode)
 	w.versus, w.teamCap, w.Winner = cfg.Mode == Versus, cfg.Cap, -1
+	w.mind = newMind(w, r.scripts)
 	teams := map[int8]bool{}
 	for i := range w.Players {
 		w.Players[i].Grenades = 1
@@ -252,7 +259,7 @@ func (w *World) add(k Kind, x, y int) *Entity { return w.place(w.defs[k], k, x, 
 
 func (w *World) place(d *definition, k Kind, x, y int) *Entity {
 	w.ids++
-	e := &Entity{ID: w.ids, Kind: k, def: d, Player: -1, speed: int32(d.object.Speed) * 256}
+	e := &Entity{ID: w.ids, Kind: k, def: d, Player: -1, speed: int32(d.object.Speed) * 256, fading: d.object.FadeIn}
 	e.saved = e.speed
 	if w.versus {
 		e.Team = -1
@@ -289,7 +296,7 @@ func (w *World) shoot(k Kind, e *Entity) *Entity {
 	return s
 }
 
-// kill takes an entity out of the game. Its last animation, if it has one, is still shown.
+// kill takes an entity out of the game. Its last animation or fading away, if it has one, is still shown.
 func (w *World) kill(e *Entity) {
 	if e.gone || e.leaving {
 		return
@@ -304,13 +311,18 @@ func (w *World) kill(e *Entity) {
 		w.Players[e.Player].commander = nil
 		w.Players[e.Player].Bubble = NoBubble
 	}
-	if e.def.anims[disappearing] == nil {
+	last := e.def.anims[disappearing] != nil
+	if !last && e.def.object.FadeOut == nil {
 		e.gone = true
 		return
 	}
 	e.leaving = true
 	e.speed, e.saved = 0, 0
-	e.play(disappearing)
+	if last {
+		e.play(disappearing)
+	} else {
+		e.fading, e.fade = e.def.object.FadeOut, 0
+	}
 }
 
 // settle adds the new entities and drops the ones that are gone.

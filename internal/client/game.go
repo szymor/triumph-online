@@ -79,6 +79,7 @@ type Game struct {
 	chat    chat
 	sound   *sound
 	phase   sim.Phase
+	banner  banner
 	updated time.Time
 
 	background *ebiten.Image
@@ -87,7 +88,7 @@ type Game struct {
 	pictures   map[*level.Image]*ebiten.Image
 	uniforms   map[uniform]*ebiten.Image
 	text       fonts
-	wrapped    map[string][]string
+	wrapped    map[string][]line
 }
 
 // New loads the game. A mission other than 0 starts a new campaign there, for testing.
@@ -97,7 +98,7 @@ func New(files storage.Storage, mission int) (*Game, error) {
 		return nil, err
 	}
 	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(),
-		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]string{},
+		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]line{},
 		uniforms: map[uniform]*ebiten.Image{}, muted: map[int]bool{}, levelNames: map[int]string{}, records: map[string]int{}, skirmish: defaultSkirmish()}
 	if g.text, err = loadFonts(); err != nil {
 		return nil, err

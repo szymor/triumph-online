@@ -103,6 +103,9 @@ def describe_object(app, obj):
                             "images": a.images}
                 for direction, a in directions.items()}
             for n, directions in obj.animations.items()}
+    for key, transition in (("fadeIn", obj.fade_in), ("fadeOut", obj.fade_out)):
+        if transition:
+            d[key] = dict(zip(("effect", "ms"), transition))
     if obj.kind == fusion.TEXT:
         d["text"] = obj.paragraphs
     if obj.kind == fusion.COUNTER:

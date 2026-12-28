@@ -134,18 +134,6 @@ func (e *Entity) turn(x, y int) {
 	}
 }
 
-// turnTo turns entities toward the newest of the targets. Everyone picks the same one, so soldiers
-// concentrate their fire. Of the choices tried, this one matches recordings of the original best.
-func turnTo(who, targets []*Entity) {
-	if len(targets) == 0 {
-		return
-	}
-	t := targets[len(targets)-1]
-	for _, e := range who {
-		e.turn(t.px(), t.py())
-	}
-}
-
 // blockedAt reports whether a wall or the level's edge stops a commander at (x, y). It uses one
 // picture for every direction, so that turning cannot push the commander into a wall.
 func (w *World) blockedAt(x, y int) bool {

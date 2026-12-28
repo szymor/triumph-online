@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"regexp"
+	"slices"
 	"testing"
 
 	"github.com/szymor/triumph-online/assets"
@@ -147,6 +148,29 @@ func TestGunKillsKrate(t *testing.T) {
 	}
 }
 
+// TestDeadBugsBurnAway checks that a dead bug is still seen for 450 ms, but no longer takes part.
+func TestDeadBugsBurnAway(t *testing.T) {
+	w := empty(t)
+	k := w.put(Krate, 500, 400, 0)
+	w.kill(k)
+	last := 1.0
+	for tick := range 23 {
+		w.Step(nil)
+		s := w.Sprites(nil)
+		i := slices.IndexFunc(s, func(s Sprite) bool { return s.Kind == Krate })
+		if tick == 22 {
+			if i >= 0 {
+				t.Error("still there after 460 ms")
+			}
+			return
+		}
+		if i < 0 || s[i].Effect != level.Burn || s[i].Shown >= last || s[i].Solid || w.Bugs() != 0 {
+			t.Fatalf("tick %d: %d bugs, sprites %+v", tick, w.Bugs(), s)
+		}
+		last = s[i].Shown
+	}
+}
+
 func TestGrenade(t *testing.T) {
 	w := empty(t)
 	c := w.Players[0].commander
@@ -245,7 +269,7 @@ func TestWinAndLose(t *testing.T) {
 	if w.Phase != Won {
 		t.Fatal("not won without bugs")
 	}
-	w.run(bannerTicks+1, Input{})
+	w.run(BannerTicks+1, Input{})
 	if !w.Over {
 		t.Error("the win banner never ends")
 	}

@@ -364,19 +364,24 @@ func dye(c color.NRGBA, to color.RGBA) color.NRGBA {
 	return color.NRGBA{part(to.R), part(to.G), part(to.B), c.A}
 }
 
-// putTeam draws a unit in its team's colour.
-func (g *Game) putTeam(dst *ebiten.Image, s *sim.Sprite, x, y float64) {
+// putSprite draws a sprite, if wanted in its team's colour.
+func (g *Game) putSprite(dst *ebiten.Image, s *sim.Sprite, x, y float64, team bool) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(x-float64(s.Image.HotX), y-float64(s.Image.HotY))
 	op.ColorScale.ScaleAlpha(float32(s.Opacity))
+	p := g.picture(s.Image)
 	switch s.Kind {
 	case sim.Commander, sim.Troop, sim.DropTroop, sim.ZiplineDrop, sim.DeadGunner:
-		dst.DrawImage(g.dressed(s.Image, s.Team), op)
-		return
+		if team {
+			p = g.dressed(s.Image, s.Team)
+		}
 	case sim.Tank, sim.GroundBot, sim.AirSupport, sim.Cannon:
+		if !team {
+			break
+		}
 		c := teams[s.Team].colour
 		light := func(v uint8) float32 { return 0.35 + 0.75*float32(v)/255 }
 		op.ColorScale.Scale(light(c.R), light(c.G), light(c.B), 1)
 	}
-	dst.DrawImage(g.picture(s.Image), op)
+	appear(dst, p, op, s.Effect, s.Shown)
 }
