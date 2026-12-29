@@ -48,15 +48,14 @@ const (
 	moveRight
 	fire
 	giveOrders
-	throw
 
-	actions = int(throw) + 1
+	actions = int(giveOrders) + 1
 )
 
-var actionNames = [actions]string{"Up", "Down", "Left", "Right", "Fire", "Give orders", "Throw a grenade"}
+var actionNames = [actions]string{"Up", "Down", "Left", "Right", "Fire", "Give orders"}
 
-// buttons are what the rules know. The original throws with both buttons, so the third one is only a shortcut.
-var buttons = [actions]sim.Buttons{sim.Up, sim.Down, sim.Left, sim.Right, sim.Shoot, sim.Command, sim.Shoot | sim.Command}
+// buttons are what the rules know. Fire and orders together throw a grenade.
+var buttons = [actions]sim.Buttons{sim.Up, sim.Down, sim.Left, sim.Right, sim.Shoot, sim.Command}
 
 // controls are how one player plays. The keys and the buttons of a gamepad are kept side by side, so that a player
 // can go from one to the other and back.
@@ -68,19 +67,19 @@ type controls struct {
 }
 
 var defaultPad = [actions]ebiten.StandardGamepadButton{fire: ebiten.StandardGamepadButtonFrontBottomRight,
-	giveOrders: ebiten.StandardGamepadButtonFrontBottomLeft, throw: ebiten.StandardGamepadButtonFrontTopRight}
+	giveOrders: ebiten.StandardGamepadButtonFrontBottomLeft}
 
-// defaultControls are the original's for the first three players. It had no key only for grenades. Its fourth player had the
-// same keys as the first one.
+// defaultControls are the original's for the first three players. Its fourth player had the same keys as
+// the first one.
 func defaultControls() [sim.MaxPlayers]controls {
 	c := [sim.MaxPlayers]controls{
-		{Keys: [actions]ebiten.Key{ebiten.KeyW, ebiten.KeyS, ebiten.KeyA, ebiten.KeyD, ebiten.KeyV, ebiten.KeyB, ebiten.KeyG}},
+		{Keys: [actions]ebiten.Key{ebiten.KeyW, ebiten.KeyS, ebiten.KeyA, ebiten.KeyD, ebiten.KeyV, ebiten.KeyB}},
 		{Keys: [actions]ebiten.Key{ebiten.KeyO, ebiten.KeyL, ebiten.KeyK, ebiten.KeySemicolon, ebiten.KeyEnter,
-			ebiten.KeyShiftRight, ebiten.KeyP}},
+			ebiten.KeyShiftRight}},
 		{Keys: [actions]ebiten.Key{ebiten.KeyArrowUp, ebiten.KeyArrowDown, ebiten.KeyArrowLeft, ebiten.KeyArrowRight,
-			ebiten.KeyNumpadMultiply, ebiten.KeyNumpadSubtract, ebiten.KeyNumpadAdd}},
+			ebiten.KeyNumpadMultiply, ebiten.KeyNumpadSubtract}},
 		{Device: firstGamepad, Keys: [actions]ebiten.Key{ebiten.KeyNumpad8, ebiten.KeyNumpad5, ebiten.KeyNumpad4,
-			ebiten.KeyNumpad6, ebiten.KeyNumpad0, ebiten.KeyNumpadDecimal, ebiten.KeyNumpad9}},
+			ebiten.KeyNumpad6, ebiten.KeyNumpad0, ebiten.KeyNumpadDecimal}},
 	}
 	for n := range c {
 		c[n].Pad, c[n].StickAim = defaultPad, true

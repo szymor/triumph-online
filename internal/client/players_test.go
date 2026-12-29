@@ -166,7 +166,7 @@ func TestChangingKeys(t *testing.T) {
 		t.Errorf("warnings: %q", w)
 	}
 	g.change(t, "Device", "Gamepad 1 (not connected)")
-	g.choose(t, "Throw")
+	g.choose(t, "Fire")
 	g.bindButton(ebiten.StandardGamepadButtonCenterRight)
 	if !g.tuning.waiting {
 		t.Error("took the Start button")
@@ -266,5 +266,35 @@ func TestRivalsAtOneComputer(t *testing.T) {
 	g.change(t, "Players at this computer", "4")
 	if c := g.skirmish.config(); c.Players != 4 || slices.ContainsFunc(g.menu.items, func(i item) bool { return i.label == "Allied bots" }) {
 		t.Errorf("%d commanders, want 4 without bots", c.Players)
+	}
+}
+
+func TestBothButtonsThrow(t *testing.T) {
+	c := defaultControls()
+	if in := c[0].read(holding(ebiten.KeyV, ebiten.KeyB), &padSet{}, true); in.Buttons != sim.Shoot|sim.Command {
+		t.Errorf("the keys do %b", in.Buttons)
+	}
+	s := &padSet{{connected: true}}
+	s[0].held[ebiten.StandardGamepadButtonFrontBottomRight], s[0].held[ebiten.StandardGamepadButtonFrontBottomLeft] = 1, 1
+	if in := c[3].read(holding(), s, false); in.Buttons != sim.Shoot|sim.Command {
+		t.Errorf("the triggers do %b", in.Buttons)
+	}
+}
+
+// TestOldGrenadeKeyIsForgotten reads settings from when grenades had a key of their own, the seventh one.
+func TestOldGrenadeKeyIsForgotten(t *testing.T) {
+	files := storage.Memory{}
+	s := store{files}
+	want := defaults()
+	want.Controls[1].Keys[fire] = ebiten.KeyQ
+	s.save("settings", want)
+	old := string(files["settings"])
+	last := `"` + want.Controls[1].Keys[giveOrders].String() + `"`
+	if strings.Count(old, last) != 1 {
+		t.Fatalf("no %s in %s", last, old)
+	}
+	files["settings"] = []byte(strings.Replace(old, last, last+`, "P"`, 1))
+	if got := s.settings(); got != want {
+		t.Errorf("got %+v", got)
 	}
 }

@@ -282,9 +282,9 @@ const controlsHelp = `These are the first keys of player 1. "Players" in the tit
 W A S D or arrow keys: move.
 V: fire. Hold it to keep firing.
 B: give orders. Then W attack, A normal, S defend, D follow. Next to a tank or a free cannon, B gets you in, and out again.
-G, or fire and orders together: throw a grenade.
+V and B together: throw a grenade.
 
-On a gamepad, the left stick moves, the right stick aims, the right trigger fires, the left trigger gives orders, and the right shoulder button throws a grenade.
+On a gamepad, the left stick moves, the right stick aims, the right trigger fires, the left trigger gives orders, and both together throw a grenade.
 
 M: mouse on or off. Enter: chat. Esc: pause. N: mute. F11: full screen.
 

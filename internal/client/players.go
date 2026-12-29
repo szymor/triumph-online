@@ -90,11 +90,9 @@ func (g *Game) tune(player int, back func(), chosen int) {
 			g.sound.play("menu")
 			g.tuning.waiting, g.tuning.action = true, a
 		}, hint: "Press Enter, and then the new key. Esc keeps the old one."}
-		switch a {
-		case giveOrders:
-			i.hint += "\n\nAfter this key, a direction tells the troops near you what to do."
-		case throw:
-			i.hint += "\n\nFiring and giving orders at the same time throws a grenade too."
+		if a == giveOrders {
+			i.hint += "\n\nAfter this key, a direction tells the troops near you what to do. Together with fire, it throws a grenade. " +
+				"Next to a tank or a free cannon, it gets you in and out."
 		}
 		items = append(items, i)
 	}

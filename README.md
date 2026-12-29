@@ -30,7 +30,7 @@ These are the first keys of player 1:
 |---|---|
 | W A S D or arrows | Move |
 | V | Fire, open and close doors, use computer terminals |
-| G, or V and B together | Throw a grenade |
+| V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |
 | B next to a tank or a free cannon | Get in, and out again. Inside you drive or aim, and fire |
 | M | Turn the mouse on or off. The commander aims at the pointer: left button fires, right button gives orders, both throw a grenade |
@@ -42,12 +42,14 @@ These are the first keys of player 1:
 Up to four people can play the campaign and skirmishes together on one screen. "Players" in the title menu sets how many,
 and who uses the keyboard, the mouse (one player) or a gamepad. All keys and buttons can be changed there.
 
-| Player | Move | Fire | Orders | Grenade |
-|---|---|---|---|---|
-| 1 | W A S D | V | B | G |
-| 2 | O K L ; | Enter | Right Shift | P |
-| 3 | Arrows | Numpad * | Numpad - | Numpad + |
-| 4 | Gamepad: left stick or D-pad | Right trigger | Left trigger | Right shoulder |
+| Player | Move | Fire | Orders |
+|---|---|---|---|
+| 1 | W A S D | V | B |
+| 2 | O K L ; | Enter | Right Shift |
+| 3 | Arrows | Numpad * | Numpad - |
+| 4 | Gamepad: left stick or D-pad | Right trigger | Left trigger |
+
+Fire and orders together throw a grenade.
 
 The right stick of a gamepad aims, which can be turned off. Many keyboards miss keys when several players hold some at once;
 gamepads do not. In online games, there is one player at each computer.

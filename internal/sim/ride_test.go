@@ -37,9 +37,9 @@ func TestGettingInAndOut(t *testing.T) {
 		if p := f.Players[0]; p.Ride != o.ID || p.Reach != 0 || p.Armour == 0 || f.Find(c.ID) != nil || f.Body(0).ID != o.ID {
 			t.Errorf("%s: %+v", objectNames[k], f.Players[0])
 		}
-		w.Step([]Input{{Buttons: Command | Shoot}}) // a grenade key
+		w.Step([]Input{{Buttons: Command | Shoot}}) // a grenade
 		if w.Players[0].ride == nil || w.count(Grenade) > 0 {
-			t.Errorf("%s: a grenade key did something", objectNames[k])
+			t.Errorf("%s: both buttons did something", objectNames[k])
 		}
 		w.Step([]Input{{Buttons: Shoot}})
 		w.Step([]Input{{Buttons: Command | Shoot}}) // out while shooting
