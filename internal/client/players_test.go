@@ -39,8 +39,8 @@ func TestEveryPlayerHasTheirOwnKeys(t *testing.T) {
 			}
 		}
 	}
-	if got := c[0].read(holding(ebiten.KeyArrowUp), &padSet{}, true).Buttons; got != sim.Up {
-		t.Errorf("an arrow key does %b for somebody who plays alone", got)
+	if got := c[0].read(holding(ebiten.KeyArrowUp), &padSet{}, true).Buttons; got != 0 {
+		t.Errorf("an arrow key does %b for player 1, who has other keys", got)
 	}
 }
 

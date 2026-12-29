@@ -31,7 +31,7 @@ These are the first keys of player 1:
 
 | Key | Action |
 |---|---|
-| W A S D or arrows | Move |
+| W A S D | Move |
 | V | Fire, open and close doors, use computer terminals |
 | V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |

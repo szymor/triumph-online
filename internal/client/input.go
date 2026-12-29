@@ -65,6 +65,7 @@ func repeating(k ebiten.Key) bool {
 
 // steered reports a step in a menu. a is one of the four directions.
 func steered(a action) bool {
+	arrows := [...]ebiten.Key{ebiten.KeyArrowUp, ebiten.KeyArrowDown, ebiten.KeyArrowLeft, ebiten.KeyArrowRight}
 	letters := [...]ebiten.Key{ebiten.KeyW, ebiten.KeyS, ebiten.KeyA, ebiten.KeyD}
 	return repeating(arrows[a]) || repeating(letters[a]) || pads.repeating(a)
 }

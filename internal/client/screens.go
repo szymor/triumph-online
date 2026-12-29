@@ -281,7 +281,7 @@ func (g *Game) drawOptions(dst *ebiten.Image) {
 
 const controlsHelp = `These are the first keys of player 1. "Players and controls" in the options changes them, and adds up to three more players at the same computer, with keys of their own, a mouse or gamepads.
 
-W A S D or arrow keys: move.
+W A S D: move.
 V: fire. Hold it to keep firing.
 B: give orders. Then W attack, A normal, S defend, D follow. Next to a tank or a free cannon, B gets you in, and out again.
 V and B together: throw a grenade.

@@ -108,19 +108,12 @@ func reservedButton(b ebiten.StandardGamepadButton) bool {
 // typing reports whether the player uses the keys. Somebody who plays alone can always use them.
 func (c *controls) typing(alone bool) bool { return alone || c.Device.gamepad() < 0 }
 
-var arrows = [...]ebiten.Key{ebiten.KeyArrowUp, ebiten.KeyArrowDown, ebiten.KeyArrowLeft, ebiten.KeyArrowRight}
-
-// read collects what a player does, except with the mouse. The arrow keys move somebody who plays alone, too.
+// read collects what a player does, except with the mouse.
 func (c *controls) read(down func(ebiten.Key) bool, pads *padSet, alone bool) sim.Input {
 	var in sim.Input
 	if c.typing(alone) {
 		for a, k := range c.Keys {
 			if down(k) {
-				in.Buttons |= buttons[a]
-			}
-		}
-		for a, k := range arrows {
-			if alone && down(k) && !slices.Contains(c.Keys[:], k) {
 				in.Buttons |= buttons[a]
 			}
 		}

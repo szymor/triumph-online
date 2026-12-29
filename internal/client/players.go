@@ -63,7 +63,7 @@ func (g *Game) tune(player int, back func(), chosen int) {
 		g.store.save("settings", g.settings)
 		g.tune(player, back, chosen)
 	}
-	hint := "The arrow keys work too when you play alone."
+	hint := ""
 	if player > 0 {
 		hint = "Many keyboards miss keys when several players hold some at once. Gamepads do not."
 	}
