@@ -21,6 +21,7 @@ import (
 	"github.com/szymor/triumph-online/internal/protocol"
 	"github.com/szymor/triumph-online/internal/release"
 	"github.com/szymor/triumph-online/internal/sim"
+	"github.com/szymor/triumph-online/internal/web"
 )
 
 // Config limits what a server accepts.
@@ -86,6 +87,7 @@ func New(cfg Config) (*Server, error) {
 	}
 	s.mux.HandleFunc("GET /status", s.status)
 	s.mux.HandleFunc("GET "+protocol.Path, s.connect)
+	s.mux.Handle("GET /", web.Handler())
 	go s.sweep()
 	return s, nil
 }

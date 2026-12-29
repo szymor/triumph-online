@@ -11,12 +11,16 @@ your server in the game, under Options, Server.
 4. For players elsewhere, forward TCP port 2099 in your router to your computer. They enter your address on the internet
    with the port, such as `203.0.113.7:2099`.
 
+Players can also open `http://192.168.1.5:2099` in a browser and play there, without a download. The browser version has no
+music. It needs a keyboard or a gamepad, and a browser with WebGL 2, such as a current Chrome, Edge or Firefox.
+
 This connection is not encrypted, so others in the same network could read the chat.
 
 ## On a Linux server, for everyone
 
 You need a server with systemd, a name that leads to it (such as `play.example.org`), and TCP port 443 open and unused.
-A small one is enough: 512 MB of memory and one processor. Each player receives about 6 kB per second.
+A small one is enough: 512 MB of memory and one processor. Each player receives about 6 kB per second, and the browser
+version is a download of 11 MB, which browsers keep.
 
 1. Unpack the download on the server. Use `arm64` instead of `amd64` for ARM processors.
 
@@ -51,7 +55,7 @@ A small one is enough: 512 MB of memory and one processor. Each player receives 
 
    It should answer with something like `{"version":"684605f","protocol":6,"players":0,"rooms":0}`.
 
-Players enter only the name, `play.example.org`.
+Players enter only the name, `play.example.org`, or open `https://play.example.org` in a browser.
 
 ### Behind nginx
 
@@ -65,6 +69,9 @@ behind-proxy = true
 Add this to the nginx site that has your name and its certificate:
 
 ```nginx
+location / {
+    proxy_pass http://127.0.0.1:2099;
+}
 location = /play {
     proxy_pass http://127.0.0.1:2099;
     proxy_http_version 1.1;
@@ -74,6 +81,10 @@ location = /play {
     proxy_buffering off;
 }
 ```
+
+The first part is only for the browser version, which can also have a folder of its own: use `location /triumph/`, and
+`http://127.0.0.1:2099/` with a slash at its end. Then `/triumph/play` needs the second part as well, and leads to
+`http://127.0.0.1:2099/play`.
 
 Never use `behind-proxy` without a proxy: players could then pretend to have any address.
 
@@ -114,4 +125,5 @@ A restart ends all running games.
 - **"no answer" in the game:** the port is closed. Check the firewall of the server, and the one of your hosting company.
 - **No certificate:** the name has to lead to this server, also over IPv6 if it has an AAAA record. Let's Encrypt has to reach
   port 443.
+- **"This server was built without the browser version":** you built it yourself. Run `scripts/web.sh` before `go build`.
 - **"wrong version" in the game:** update the server or the game.

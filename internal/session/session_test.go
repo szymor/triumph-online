@@ -33,6 +33,23 @@ func TestAddress(t *testing.T) {
 	}
 }
 
+func TestServerOfPage(t *testing.T) {
+	for page, want := range map[string]string{
+		"http://example.org:2099/": "example.org:2099", "http://example.org:2099": "example.org:2099",
+		"http://example.org/": "example.org:80", "https://example.org/": "example.org",
+		"https://example.org/war/index.html": "example.org/war", "https://example.org:8443/": "wss://example.org:8443",
+		"https://10.0.0.1/": "wss://10.0.0.1", "http://localhost:2099/?a#b": "localhost:2099",
+		"file:///home/me/index.html": DefaultServer, "": DefaultServer,
+	} {
+		if got := OfPage(page); got != want {
+			t.Errorf("OfPage(%q) = %q, want %q", page, got, want)
+		}
+		if _, err := Address(OfPage(page)); err != nil {
+			t.Errorf("OfPage(%q) is no address: %v", page, err)
+		}
+	}
+}
+
 // TestRemoteIsSmooth plays over a simulated network with 150 ms of delay. The player's own commander
 // has to answer at once and must not jump, and the others have to move evenly.
 func TestRemoteIsSmooth(t *testing.T) {

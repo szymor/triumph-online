@@ -267,7 +267,7 @@ func (g *Game) hear(r *protocol.Reply) {
 			g.disconnect()
 			why := r.Error
 			if release.Newer(r.Release, r.Released) {
-				why += " Get version " + r.Release + " at " + release.Page + "."
+				why += " " + howToUpdate(r.Release)
 			}
 			g.trouble(fmt.Errorf("%w: %s", errRefused, why))
 			return
@@ -529,7 +529,7 @@ func (g *Game) drawFoot(dst *ebiten.Image, keys string) {
 	if n := g.net; n.notice != "" && time.Since(n.noticed) < 6*time.Second {
 		pen(dst, fit(n.notice, g.text.body, mainWidth), g.text.body, pageLeft, pageBottom-26, text.AlignStart, yellow)
 	} else if n.newer != "" {
-		pen(dst, "Version "+n.newer+" is out: "+release.Page, g.text.body, pageLeft, pageBottom-26, text.AlignStart, yellow)
+		pen(dst, howToUpdate(n.newer), g.text.body, pageLeft, pageBottom-26, text.AlignStart, yellow)
 	}
 	if g.chat.open {
 		keys = "Enter: send     Esc: cancel"

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Triumph Online</title>
+<meta name="description" content="A top-down game of armies against alien bugs, alone or with friends. A remake of Triumph! War 2099.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<script src="start.js" defer></script>
+</head>
+<body>
+<main id="cover">
+	<img id="logo" src="logo.png" alt="Triumph Online" width="500" height="205">
+	<div id="loading">
+		<div id="bar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100"><div id="done"></div></div>
+		<p id="state" aria-live="polite">Loading…</p>
+	</div>
+	<div id="trouble" role="alert" hidden>
+		<h1 id="what"></h1>
+		<p id="why"></p>
+		<pre id="details" hidden></pre>
+		<button id="again" type="button">Try again</button>
+	</div>
+	<noscript><p>The game needs JavaScript. Allow it for this page, or
+		<a href="https://github.com/szymor/triumph-online/releases">download the game</a>.</p></noscript>
+	<footer>Remake by Szymon Morawski, after <cite>Triumph! War 2099</cite> by Anthony Lopes, 2001.
+		<a href="https://github.com/szymor/triumph-online">Source code</a> · <a href="licences.txt">Licences</a></footer>
+</main>
+</body>
+</html>

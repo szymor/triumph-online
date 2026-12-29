@@ -48,6 +48,27 @@ func Address(s string) (string, error) {
 	return u.String(), nil
 }
 
+// OfPage returns the server that a page with the game came from, as short as Address allows.
+func OfPage(page string) string {
+	u, err := url.Parse(page)
+	if err != nil || u.Host == "" || u.Scheme != "http" && u.Scheme != "https" {
+		return DefaultServer
+	}
+	path := strings.TrimSuffix(u.Path[:strings.LastIndex(u.Path, "/")+1], "/")
+	full := "wss://" + u.Host + path
+	if u.Scheme == "http" {
+		if u.Port() == "" {
+			u.Host += ":80"
+		}
+		full = "ws://" + u.Host + path
+	}
+	want, _ := Address(full)
+	if got, _ := Address(u.Host + path); got == want {
+		return u.Host + path
+	}
+	return full
+}
+
 // public reports whether this is a name on the internet.
 func public(host string) bool {
 	return strings.Contains(host, ".") && net.ParseIP(host) == nil && !strings.HasSuffix(host, ".local") &&

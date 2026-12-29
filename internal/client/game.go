@@ -113,6 +113,10 @@ type Game struct {
 	wrapped    map[string][]line
 
 	seed func() uint64 // for the next game
+
+	full    bool // the screen
+	left    bool // the full screen, with the browser's own key for that
+	started bool // something was drawn
 }
 
 // New loads the game. A mission other than 0 starts a new campaign there, for testing.
@@ -132,6 +136,9 @@ func New(files storage.Storage, mission int, silent bool) (*Game, error) {
 		g.pages = append(g.pages, ebiten.NewImageFromImage(p))
 	}
 	g.settings = g.store.settings()
+	if inBrowser {
+		g.settings.Fullscreen = false // a page may only ask for it when the player presses something
+	}
 	if !g.store.load("skirmish", &g.skirmish) {
 		g.skirmish = defaultSkirmish()
 	}
@@ -193,6 +200,9 @@ func (g *Game) Update() error {
 		g.settings.Fullscreen = !ebiten.IsFullscreen()
 		g.remember()
 	}
+	if inBrowser {
+		g.followBrowser()
+	}
 	if !g.chat.open && g.screen != prompted && !g.tuning.waiting {
 		if inpututil.IsKeyJustPressed(ebiten.KeyM) && g.free(ebiten.KeyM) && g.screen != tuned {
 			g.toggleMouse()
@@ -212,7 +222,7 @@ func (g *Game) Update() error {
 		g.updateOnline()
 	}
 
-	escape := escaped()
+	escape := escaped() || g.left
 	switch g.screen {
 	case starting:
 		if anyKey() {
@@ -272,6 +282,18 @@ func (g *Game) Update() error {
 	return nil
 }
 
+// followBrowser takes notice of what the player does with the browser itself.
+func (g *Game) followBrowser() {
+	full := ebiten.IsFullscreen()
+	// F11 and the options change the setting first. The browser's own way out is Esc, and the game does not hear of that key.
+	g.left = g.full && !full && g.settings.Fullscreen && inpututil.KeyPressDuration(ebiten.KeyEscape) == 0
+	if full != g.full {
+		g.full, g.settings.Fullscreen = full, full
+	}
+	battle := g.screen == opening || g.screen == playing || g.screen == paused
+	warnBeforeLeaving(battle || g.net != nil && g.net.room != nil)
+}
+
 // remember applies and saves settings that a key has changed.
 func (g *Game) remember() {
 	g.applySettings()
@@ -281,7 +303,7 @@ func (g *Game) remember() {
 func (g *Game) play() {
 	var in []sim.Input
 	missing := g.missing() >= 0
-	stop := missing && !g.unplugged && g.net == nil && !g.finale.on
+	stop := (missing && !g.unplugged || pageHidden()) && g.net == nil && !g.finale.on
 	g.unplugged = missing
 	chatKey, chat := g.chatKey()
 	switch {
@@ -289,7 +311,7 @@ func (g *Game) play() {
 		g.say(g.chat.update())
 	case g.skippable() && g.continued():
 		g.skip()
-	case inpututil.IsKeyJustPressed(ebiten.KeyEscape), started(), stop:
+	case inpututil.IsKeyJustPressed(ebiten.KeyEscape), started(), stop, g.left:
 		if g.pause(); g.net != nil {
 			break // nobody can stop an online game
 		}

@@ -224,7 +224,7 @@ internet. The music stays as it is, although its SoundFont names no licence; [CR
 downloads are on the [releases page](https://github.com/szymor/triumph-online/releases).
 
 - An address without a port is encrypted if it is a name on the internet, and goes to port 443.
-- The official server is not encrypted for now. M8 needs a certificate, and port 2099 has to stay open then for older
+- The official server is not encrypted for now. If it gets a certificate later, port 2099 has to stay open for older
   copies of the game.
 - The version check only asks the server that the player has chosen, and no one else.
 
@@ -239,8 +239,14 @@ The VPS is updated by hand, as the [hosting guide](hosting.md) says: GitHub has 
 running games.
 
 ### M8: Browser version
-- Loading screen, smaller asset downloads, browser storage, performance tuning.
-- The page is served by the game server itself, over HTTPS.
+- The game server hands out the page itself, on its own port, so that the page and the server always fit together.
+  `scripts/web.sh` builds it into the server. The download is 11 MB without the music.
+- No certificate is needed: a page without encryption may connect to a server without encryption. The game runs without
+  the features that browsers keep for encrypted pages.
+- A loading screen shows the progress, and says what is wrong if the game cannot run.
+- The browser keeps its shortcuts in the menus. During a battle the game gets all keys, and the browser asks before it
+  leaves the page. Esc out of full screen opens the menu, a hidden page pauses a local game, and an online game goes on.
+- A test plays a match between a real Chromium and the desktop client, also on GitHub.
 
 **Done when** browser and desktop players can share a room.
 

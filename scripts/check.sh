@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every check and builds every platform into build/, or only the parts that are named:
-#   scripts/check.sh [style] [builds] [extraction] [rules] [client] [others]
+#   scripts/check.sh [style] [builds] [extraction] [rules] [client] [browser] [others]
 # GitHub runs each part on a computer of its own.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -36,7 +36,10 @@ extraction() { start "extraction test" python3 -m unittest discover -q tools/ext
 # Whole games on every level take minutes, and longer on a slow computer.
 rules() { start "test of the rules" go test -timeout 30m ./internal/sim; }
 
-client() { start "test of the client" go test ./internal/client; }
+client() { start "test of the client" go test -skip '^TestBrowser' ./internal/client; }
+
+# The browser version, in a real Chromium against a real server.
+browser() { start "test in a browser" env TRIUMPH_BROWSER=1 go test -run '^TestBrowser|^TestGame$|^TestPage$' ./internal/client ./internal/web; }
 
 others() {
 	local packages
@@ -47,7 +50,8 @@ others() {
 
 for part in "${@:-all}"; do
 	case $part in
-	all) style; builds; extraction; rules; client; others ;;
+	all) scripts/web.sh; style; builds; extraction; rules; client; browser; others ;;
+	browser) scripts/web.sh; browser ;;
 	style | builds | extraction | rules | client | others) "$part" ;;
 	*) fail "there is no part $part" ;;
 	esac
