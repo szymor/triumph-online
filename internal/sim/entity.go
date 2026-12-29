@@ -168,6 +168,7 @@ type Entity struct {
 	back        bool  // on the way back along a path
 	ghost       bool  // passes through walls
 	step, pause int16 // progress on a path
+	entering    bool  // a bug that is still walking in over the level's edge
 	left        int32 // distance left on this step of a path
 	heading     uint8 // where a commander moves, which can differ from where they aim
 

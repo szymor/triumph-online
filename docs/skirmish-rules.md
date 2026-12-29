@@ -20,7 +20,11 @@ The original only has the campaign. These rules are new. Everything not listed h
 - The level's own bugs, eggs and growplants are gone, and all doors start open. Bugs can break every door.
 - Each side starts with about 12 troops, or with the level's own if there are more.
 - A wave begins 8 s after the last bug has died, or 60 s after the previous wave.
-- Wave *n* brings `6 + 2 × difficulty + 4n` Krates and `(n + difficulty − 4) ÷ 2` Advanced Krates. They drop from above.
+- Wave *n* brings `6 + 2 × difficulty + 4n` Krates and `(n + difficulty − 4) ÷ 2` Advanced Krates.
+- **Outdoors** (missions 1–5), each wave walks in from one side of the level that chance decides. No bug jumps.
+- **Indoors** (missions 6–9), they drop from above. Krates also jump, at most 10 at once.
+- When fewer than 5 troops are left, or none has died for 30 s, bugs that walk track the troops down. This way nobody can
+  hide for ever. Troops that get stuck in a wall are put back on open ground.
 - Every third wave, Krates need one more hit. The limit for Krates at one time grows by 5 per wave.
 - It ends when the army is gone. The result is the number of the wave.
 

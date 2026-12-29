@@ -111,9 +111,12 @@ type World struct {
 	versus            bool
 	teamCap           int
 	ground            *ground
-	waveAge, quiet    int // ticks since the wave began, and since its last bug died
-	nextSquad         int // the first tick in which a reserve squad of a campaign can come
-	toCome, bigToCome int // bugs of this wave that have not landed yet
+	waveAge, quiet    int     // ticks since the wave began, and since its last bug died
+	nextSquad         int     // the first tick in which a reserve squad of a campaign can come
+	toCome, bigToCome int     // bugs of this wave that have not come yet
+	trail             []int32 // how far every place is from one of the last troops, or nil
+	lost, lostAt      int     // troops lost so far, and the tick of the last loss
+	side              int     // of the level, where the bugs of this wave walk in
 
 	level *level.Level
 	defs  [kinds]*definition

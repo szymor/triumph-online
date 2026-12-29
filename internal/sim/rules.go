@@ -817,6 +817,10 @@ func (w *World) runOver(e *Entity) {
 // stray removes bugs that have left the level.
 func (w *World) stray(k Kind) {
 	for _, e := range w.units[k] {
+		if e.entering {
+			w.enter(e)
+			continue
+		}
 		if e.px() < 0 || e.py() < 0 || e.px() > w.level.W || e.py() > w.level.H {
 			w.kill(e)
 		}

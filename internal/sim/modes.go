@@ -1,6 +1,10 @@
 package sim
 
-import "slices"
+import (
+	"cmp"
+	"math"
+	"slices"
+)
 
 // This file holds what the original does not have: the skirmish modes.
 
@@ -25,8 +29,9 @@ const (
 	suddenDeath = 8 * 60 * TicksPerSecond
 	timeLimit   = 12 * 60 * TicksPerSecond
 
-	wavePause = 8 * TicksPerSecond
-	waveTime  = 60 * TicksPerSecond // the next wave does not wait any longer than this
+	wavePause  = 8 * TicksPerSecond
+	standstill = 30 * TicksPerSecond // without losses, before bugs track the troops down
+	waveTime   = 60 * TicksPerSecond // the next wave does not wait any longer than this
 )
 
 // Stats counts a team's fights with other teams.
@@ -46,12 +51,14 @@ func (m *mission) adapt(mode Mode) {
 	}
 	m.locked, m.unlocker, m.keepOut, m.growplants, m.startsWithTransports = nil, 0, [2]int{}, false, false
 	if mode == Survival {
+		if m.zipline { // there is a roof
+			m.jumpers = 10
+		}
 		// Nobody can hide behind a door for ever.
-		if m.jumpers = 10; m.doorHealth == nil {
-			m.doorHealth = map[uint8]int16{}
-			for n := range uint8(20) {
-				m.doorHealth[n] = 15
-			}
+		weak := m.doorHealth
+		m.doorHealth = map[uint8]int16{}
+		for n := range uint8(20) {
+			m.doorHealth[n] = cmp.Or(weak[n], 15)
 		}
 	}
 }
@@ -155,11 +162,141 @@ func (w *World) landing(k Kind, distance int) (x, y int, ok bool) {
 	return 0, 0, false
 }
 
-// waves sends in the bugs of Survival. They drop from above, because most levels have no way in.
+// entrance picks a random place at a side of the level from which a bug can walk to the commanders. It
+// returns the place just outside, and the direction in.
+func (w *World) entrance(k Kind, side, distance int) (x, y int, in uint8, ok bool) {
+	g := w.survey()
+	away := g.distances(w.spawns[0][0], w.spawns[0][1], g.free)
+	i := w.defs[k].anims[stopped][0].Images[0]
+	size := max(i.Mask.W, i.Mask.H)
+	in = uint8(side * 8)
+	dx, dy := int(math.Round(cos[in])), -int(math.Round(sin[in]))
+	for range 40 {
+		// The first place that is completely inside, and from there back to the outside.
+		x, y = size+w.rand.IntN(w.level.W-2*size), size+w.rand.IntN(w.level.H-2*size)
+		switch {
+		case dx > 0:
+			x = size
+		case dx < 0:
+			x = w.level.W - size
+		case dy > 0:
+			y = size
+		default:
+			y = w.level.H - size
+		}
+		if ok = away[g.at(x, y)] > 0; !ok {
+			continue
+		}
+		for _, c := range w.units[Commander] {
+			ok = ok && (c.px()-x)*(c.px()-x)+(c.py()-y)*(c.py()-y) >= distance*distance
+		}
+		for step := 0; ok && step < 2*size; step++ {
+			px, py := x-dx*step, y-dy*step
+			ok = !w.solid.Overlap(&i.Mask, px-i.HotX, py-i.HotY)
+			for _, kind := range [...]Kind{Drum, Canister, Chemical, Tank, GroundBot} {
+				for _, o := range w.units[kind] {
+					ok = ok && (abs(o.px()-px) > 40 || abs(o.py()-py) > 40)
+				}
+			}
+		}
+		if ok {
+			return x - 2*size*dx, y - 2*size*dy, in, true
+		}
+	}
+	return 0, 0, 0, false
+}
+
+// enter keeps a bug walking straight on until all of it is inside the level.
+func (w *World) enter(e *Entity) {
+	if e.leaving || e.gone {
+		return
+	}
+	if !w.crossesEdgeAt(e, e.px(), e.py()) {
+		e.entering = false
+		return
+	}
+	e.Dir = e.heading
+	e.roll2 = 0 // it wants to walk
+	if !e.forced {
+		e.start()
+	}
+}
+
+// track leads walking bugs to a troop of Survival when few are left or none has died for a while.
+// Otherwise troops in a closed room could hide for ever.
+func (w *World) track() {
+	if w.Score.TroopsLost != w.lost {
+		w.lost, w.lostAt = w.Score.TroopsLost, w.tick
+	}
+	if n := w.count(Troop); n == 0 || n >= fewTroops && w.tick-w.lostAt < standstill {
+		w.trail = nil
+		return
+	}
+	g := w.survey()
+	if w.trail == nil || w.tick%(TicksPerSecond/2) == 0 {
+		x, y := w.within(w.units[Troop][0])
+		w.trail = g.distances(x, y, g.free)
+	}
+	for _, k := range [...]Kind{Krate, Advanced} {
+		for _, e := range w.units[k] {
+			if e.entering || e.leaving || e.gone || e.roll2 > 5 || e.px() < 0 || e.py() < 0 || e.px() >= w.level.W || e.py() >= w.level.H {
+				continue
+			}
+			col, row := e.px()/cell, e.py()/cell
+			best, least := -1, int32(math.MaxInt32)
+			for y := max(0, row-2); y <= min(g.rows-1, row+2); y++ {
+				for x := max(0, col-2); x <= min(g.cols-1, col+2); x++ {
+					if d := w.trail[y*g.cols+x]; d > 0 && d < least {
+						best, least = y*g.cols+x, d
+					}
+				}
+			}
+			if best >= 0 {
+				e.turn(g.centre(best))
+			}
+		}
+	}
+}
+
+// unstick puts troops of Survival that are in a wall or outside the level back where bugs can reach them.
+func (w *World) unstick() {
+	if w.tick%TicksPerSecond != 0 {
+		return
+	}
+	g := w.survey()
+	var away []int32
+	for _, t := range w.units[Troop] {
+		if t.gone || t.leaving || !w.onWall(t) && g.free[g.at(w.within(t))] {
+			continue
+		}
+		if away == nil {
+			away = g.distances(w.spawns[0][0], w.spawns[0][1], g.free)
+		}
+		best, least := -1, math.MaxInt
+		for i, d := range away {
+			x, y := g.centre(i)
+			if off := (x-t.px())*(x-t.px()) + (y-t.py())*(y-t.py()); d > 0 && off < least {
+				best, least = i, off
+			}
+		}
+		if best >= 0 && least > 20*20 { // closer than that, it only brushes a wall
+			t.place(g.centre(best))
+		}
+	}
+}
+
+// within returns an entity's position, or the nearest one inside the level.
+func (w *World) within(e *Entity) (x, y int) {
+	return min(max(e.px(), 0), w.level.W-1), min(max(e.py(), 0), w.level.H-1)
+}
+
+// waves sends in the bugs of Survival. They walk in over the edges, or drop from above if there is a roof.
 func (w *World) waves() {
 	if w.cfg.Mode != Survival || w.Phase != Playing {
 		return
 	}
+	w.unstick()
+	w.track()
 	w.waveAge++
 	beaten := w.toCome+w.bigToCome+w.Bugs() == 0
 	if beaten {
@@ -171,10 +308,28 @@ func (w *World) waves() {
 		w.toCome += 6 + 2*w.cfg.Difficulty + 4*w.Wave
 		w.bigToCome += max(0, w.Wave+w.cfg.Difficulty-4) / 2
 		w.krateHealth = difficulties[w.cfg.Difficulty-1].krate + int16(w.Wave/3)
+		w.side = w.rand.IntN(4)
 		w.say(soundAlarm)
 	}
 	// The limit grows too. Otherwise an army that can hold it would never lose.
 	if !w.every(160) || w.count(Krate)+w.count(Landing) >= w.cfg.Cap+5*(w.Wave-1) {
+		return
+	}
+	if !w.mission.zipline { // there is no roof
+		k, left := Krate, &w.toCome
+		if w.toCome == 0 {
+			k, left = Advanced, &w.bigToCome
+		}
+		if *left == 0 {
+			return
+		}
+		if x, y, in, ok := w.entrance(k, w.side, 170); ok {
+			*left--
+			b := w.add(k, x, y)
+			b.Dir, b.heading, b.entering = in, in, true
+		} else {
+			w.side = w.rand.IntN(4) // no way in here
+		}
 		return
 	}
 	switch {

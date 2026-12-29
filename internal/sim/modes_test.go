@@ -67,6 +67,73 @@ func TestSurvivalEndsEverywhere(t *testing.T) {
 	})
 }
 
+// TestWavesArrive checks that bugs walk in where the sky is open, and drop and jump only where they should.
+func TestWavesArrive(t *testing.T) {
+	levels(t, func(t *testing.T, n int) {
+		w := modeWorld(t, Survival, n, 5, 1, 0)
+		seen, inside := map[uint32]bool{}, 0
+		dropped, jumped := false, false
+		for range 90 * TicksPerSecond {
+			w.Players[0].safe = 10 // the game must not end
+			w.Step(nil)
+			dropped = dropped || w.count(Landing) > 0
+			jumped = jumped || w.count(Jump) > 0
+			for _, k := range [...]Kind{Krate, Advanced} {
+				for _, e := range w.units[k] {
+					if e.entering && w.onWall(e) {
+						t.Fatalf("a bug walks in through a wall at %d, %d", e.px(), e.py())
+					}
+					if e.entering {
+						seen[e.ID] = true
+					} else if seen[e.ID] {
+						delete(seen, e.ID)
+						inside++
+					}
+				}
+			}
+		}
+		t.Logf("wave %d: %d walked in, dropped %v, jumped %v", w.Wave, inside, dropped, jumped)
+		if open := n <= 5; open != (inside > 10) || open == dropped {
+			t.Errorf("%d bugs walked in, dropped: %v", inside, dropped)
+		}
+		if jumped != (n >= 6) {
+			t.Errorf("jumped: %v", jumped)
+		}
+	})
+}
+
+// TestNobodyHidesForEver puts one troop outside the level, and one into a closed room.
+func TestNobodyHidesForEver(t *testing.T) {
+	setup(t)
+	w := modeWorld(t, Survival, 4, 3, 1, 0)
+	for _, k := range [...]Kind{Troop, Tank} {
+		for _, e := range w.units[k] {
+			e.gone = true
+		}
+	}
+	w.settle()
+	stuck, hidden := w.put(Troop, 274, 786, 0), w.put(Troop, 870, 420, 0)
+	for _, d := range w.units[Door] {
+		if d.number == 6 { // the only way into the room
+			d.open = false
+			d.restore()
+		}
+	}
+	w.wallUp()
+	w.run(TicksPerSecond+1, Input{})
+	if w.outside(stuck) || w.onWall(stuck) {
+		t.Errorf("a troop is stuck at %d, %d", stuck.px(), stuck.py())
+	}
+	for i := 0; i < 5*60*TicksPerSecond && !(stuck.gone && hidden.gone); i++ {
+		w.Step(nil)
+	}
+	if !stuck.gone || !hidden.gone {
+		t.Errorf("after %d s, the troops live at %d, %d and %d, %d", w.tick/TicksPerSecond,
+			stuck.px(), stuck.py(), hidden.px(), hidden.py())
+	}
+	t.Logf("over after %d s", w.tick/TicksPerSecond)
+}
+
 func TestVersusEndsEverywhere(t *testing.T) {
 	levels(t, func(t *testing.T, n int) {
 		if Bases(n) == 0 {

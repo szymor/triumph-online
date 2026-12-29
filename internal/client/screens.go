@@ -200,7 +200,7 @@ const skirmishHelp = `A skirmish is a single game on any level. You choose the l
 
 EXTERMINATION: destroy every bug and every egg.
 
-SURVIVAL: bugs drop from the sky in waves. Each wave is larger than the last. See how far you get.
+SURVIVAL: bugs come in waves, and each wave is larger than the last. Outdoors, a wave walks in from one side of the level. Indoors, it drops from the ceiling. See how far you get.
 
 ARMY VS ARMY: there are no bugs. Up to four commanders lead their own armies, alone or in teams. Troops take four hits and commanders take six. A commander comes back 10 seconds after death while the army has troops. Two squads per commander wait in reserve and arrive when the army is almost gone.
 
