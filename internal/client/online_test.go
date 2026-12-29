@@ -113,6 +113,12 @@ func TestOnline(t *testing.T) {
 	bob.say("hello?")
 	together(t, "Bob's own message", func() bool { return bob.chat.lines[len(bob.chat.lines)-1].text == "hello?" }, both...)
 	together(t, "a moment", func() bool { return ann.net.conn.Delay() > 0 }, both...)
+	if l := bob.chat.lines[len(bob.chat.lines)-1]; l.slot != 1 || bob.colourOf(1) == bob.colourOf(0) {
+		t.Errorf("Bob's message has the colour of player %d", l.slot)
+	}
+	if n := len(ann.heard()); n >= len(ann.chat.lines) {
+		t.Errorf("all %d messages are shown, also the ones of a muted player", n)
+	}
 	for _, l := range ann.chat.lines {
 		if l.text == "hello?" {
 			t.Error("a muted player was heard")

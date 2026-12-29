@@ -13,15 +13,29 @@ import (
 
 const (
 	chatLines = 30
-	chatShort = 6 // during a battle
-	chatShown = 8 * time.Second
+
+	// During a battle
+	chatShort = 5  // messages
+	chatOpen  = 10 // messages while the player writes
+	chatFresh = 20 * time.Second
+	chatShown = 2 * time.Minute
+	chatFades = time.Second // how long each change takes
+	chatOld   = 0.75        // how visible a message is that is no longer fresh
 )
 
 type chatLine struct {
 	id         int // of the player, on a server
+	slot       int // of the player, in a room or a game. Otherwise -1
 	from, text string
 	team       bool
 	at         time.Time
+}
+
+// visible tells how much of a message can be seen during a battle, from 0 to 1.
+func (l *chatLine) visible(now time.Time) float64 {
+	age := now.Sub(l.at)
+	part := func(from time.Duration) float64 { return min(max(float64(age-from)/float64(chatFades), 0), 1) }
+	return (1 - (1-chatOld)*part(chatFresh)) * (1 - part(chatShown-chatFades))
 }
 
 // textBox is a line that the player types.

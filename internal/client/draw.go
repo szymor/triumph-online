@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -221,7 +222,7 @@ func (g *Game) field() *ebiten.Image {
 				if _, talking := bubbles[p.Bubble]; talking {
 					top = min(top, y-32) // the bubble needs the space
 				}
-				g.drawName(dst, g.net.names[n], x, top)
+				g.drawName(dst, g.net.names[n], x, top, g.colourOf(n))
 			}
 		}
 	}
@@ -280,13 +281,13 @@ func drawAim(dst *ebiten.Image, x, y float64, aim uint8) {
 var heads = map[sim.Kind]int{sim.Commander: 18, sim.Tank: 20, sim.Cannon: 20}
 
 // drawName writes a name above a head, or below the feet if there is no space above.
-func (g *Game) drawName(dst *ebiten.Image, name string, x, top float64) {
+func (g *Game) drawName(dst *ebiten.Image, name string, x, top float64, colour color.RGBA) {
 	half := text.Advance(name, g.text.tiny)/2 + 3
 	y := top - 17
 	if y < 2 {
 		y = top + 40
 	}
-	write(dst, name, g.text.tiny, min(max(x, half), FieldWidth-half), y, text.AlignCenter, white)
+	write(dst, name, g.text.tiny, min(max(x, half), FieldWidth-half), y, text.AlignCenter, colour)
 }
 
 // labels are the signs P1 to P4, which tell the players at one computer apart. Online, everyone has a name.
@@ -311,15 +312,30 @@ func sprint(v int) string { return strconv.Itoa(v) }
 // drawBattleChat shows the last messages over the battlefield for a while, with the text box below them.
 func (g *Game) drawBattleChat(dst *ebiten.Image) {
 	const left, width, y = PanelWidth + 18, FieldWidth - 36, ScreenHeight - 34
+	most, now := chatShort, time.Now()
+	visible := func(l *chatLine) float64 { return l.visible(now) }
 	if g.chat.open {
+		most, visible = chatOpen, func(*chatLine) float64 { return 1 }
 		vector.FillRect(dst, left-8, y-4, width+16, 28, shade, false)
 		write(dst, g.chatEntry(width), g.text.small, left, y, text.AlignStart, white)
 	}
-	lines := g.chat.lines[max(0, len(g.chat.lines)-chatShort):]
-	for len(lines) > 0 && !g.chat.open && time.Since(lines[0].at) > chatShown {
+	lines := g.heard()
+	lines = lines[max(0, len(lines)-most):]
+	for len(lines) > 0 && visible(&lines[0]) == 0 {
 		lines = lines[1:]
 	}
-	g.drawChatLines(dst, lines, left, y, width, 0, write)
+	g.drawChatLines(dst, lines, left, y-4, width, 0, visible, 0.6)
+}
+
+// heard returns the messages without those of muted players.
+func (g *Game) heard() []chatLine {
+	lines := make([]chatLine, 0, len(g.chat.lines))
+	for _, l := range g.chat.lines {
+		if l.id == 0 || !g.muted[l.id] {
+			lines = append(lines, l)
+		}
+	}
+	return lines
 }
 
 // drawChatBox shows the chat next to a menu.
@@ -333,10 +349,7 @@ func (g *Game) drawChatBox(dst *ebiten.Image, y, height float64) {
 	} else {
 		pen(dst, "Press T to write", g.text.small, sideLeft+12, bottom-26, text.AlignStart, faded(grey, 0.6))
 	}
-	g.drawChatLines(dst, g.chat.lines, sideLeft+12, bottom-40, sideWidth-24, y+34,
-		func(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, align text.Align, c color.Color) {
-			pen(dst, s, face, x, y, align, c.(color.RGBA))
-		})
+	g.drawChatLines(dst, g.heard(), sideLeft+12, bottom-40, sideWidth-24, y+34, func(*chatLine) float64 { return 1 }, 0)
 }
 
 // chatEntry is the text box. Only the end of a long text fits.
@@ -351,25 +364,53 @@ func (g *Game) chatEntry(width float64) string {
 	return to + tail(g.chat.text+blink(), g.text.small, width-text.Advance(to, g.text.small))
 }
 
-// drawChatLines writes messages upwards from a position, as long as there is room.
-func (g *Game) drawChatLines(dst *ebiten.Image, lines []chatLine, x, y, width, top float64,
-	write func(*ebiten.Image, string, *text.GoTextFace, float64, float64, text.Align, color.Color)) {
+// drawChatLines writes messages upwards from a position, as long as there is room. Behind them is a plate, which is as dark
+// as told.
+func (g *Game) drawChatLines(dst *ebiten.Image, lines []chatLine, x, y, width, top float64, visible func(*chatLine) float64,
+	plate float64) {
 	const height = 22
+	face := g.text.small
 	for i := len(lines) - 1; i >= 0; i-- {
-		l := lines[i]
-		s, c := l.from+": "+l.text, yellow
-		switch {
-		case l.from == "":
-			s, c = l.text, grey
-		case l.team:
-			s, c = l.from+" (team): "+l.text, green
+		l := &lines[i]
+		type piece struct {
+			text   string
+			colour color.RGBA
 		}
-		parts := wrapped(s, width, func(s string) float64 { return text.Advance(s, g.text.small) })
+		var sender []piece
+		body := white
+		switch colour := g.colourOf(l.slot); {
+		case l.from == "":
+			body = color.RGBA{215, 215, 215, 255}
+		case l.team:
+			sender = []piece{{l.from, colour}, {" (team)", green}, {": ", colour}}
+		default:
+			sender = []piece{{l.from, colour}, {": ", colour}}
+		}
+		s := ""
+		for _, p := range sender {
+			s += p.text
+		}
+		parts := wrapped(s+l.text, width, func(s string) float64 { return text.Advance(s, face) })
 		if y -= height * float64(len(parts)); y < top {
 			return
 		}
+		a := visible(l)
 		for n, p := range parts {
-			write(dst, p.text, g.text.small, x, y+height*float64(n), text.AlignStart, c)
+			at, y := x, y+height*float64(n)
+			if plate > 0 {
+				vector.FillRect(dst, float32(x-8), float32(y), float32(text.Advance(p.text, face)+16), height, faded(color.RGBA{A: 255}, plate*a), false)
+			}
+			rest := p.text
+			for len(sender) > 0 && rest != "" {
+				after, whole := strings.CutPrefix(rest, sender[0].text)
+				if !whole {
+					break // the line ends within the name
+				}
+				fadeAt(dst, sender[0].text, face, at, y+1, text.AlignStart, sender[0].colour, a)
+				at += text.Advance(sender[0].text, face)
+				rest, sender = after, sender[1:]
+			}
+			fadeAt(dst, rest, face, at, y+1, text.AlignStart, body, a)
 		}
 	}
 }

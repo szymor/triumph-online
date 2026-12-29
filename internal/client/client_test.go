@@ -22,6 +22,16 @@ func TestAim(t *testing.T) {
 	}
 }
 
+func TestChatStaysForAWhile(t *testing.T) {
+	now := time.Now()
+	for age, want := range map[time.Duration]float64{0: 1, chatFresh: 1, 30 * time.Second: chatOld, 110 * time.Second: chatOld, chatShown: 0, time.Hour: 0} {
+		l := chatLine{at: now.Add(-age)}
+		if got := l.visible(now); math.Abs(got-want) > 1e-6 {
+			t.Errorf("after %v, %.2f of a message is visible, want %.2f", age, got, want)
+		}
+	}
+}
+
 func TestChatText(t *testing.T) {
 	c := newChat()
 	c.typed("Zażółć ")

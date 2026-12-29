@@ -193,7 +193,7 @@ func (g *Game) drawCommander(c *column, n int) {
 		name = fmt.Sprintf("Player %d", i+1)
 	}
 	if g.net != nil && n < len(g.net.names) {
-		name = g.net.names[n]
+		name, colour = g.net.names[n], g.colourOf(n)
 	}
 	if f.Mode == sim.Versus {
 		colour = teams[p.Team].colour

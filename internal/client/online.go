@@ -4,8 +4,10 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"image/color"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -317,7 +319,7 @@ func (g *Game) hear(r *protocol.Reply) {
 		}
 	case protocol.Said:
 		if c := r.Chat; c != nil && !g.muted[c.ID] {
-			g.chat.add(chatLine{id: c.ID, from: c.From, text: c.Text, team: c.Team})
+			g.chat.add(chatLine{id: c.ID, slot: g.slotOf(c.ID), from: c.From, text: c.Text, team: c.Team})
 			if g.screen != playing {
 				g.sound.play("menu1")
 			}
@@ -514,6 +516,30 @@ func (g *Game) mute(id int, name string, on bool) {
 		delete(g.muted, id)
 		g.chat.add(chatLine{text: name + " is not muted any more."})
 	}
+}
+
+// colours tell the players of an online game apart. In Army vs Army, everyone has the colour of the team instead.
+var colours = [sim.MaxPlayers]color.RGBA{{130, 205, 255, 255}, {255, 175, 70, 255}, {255, 145, 205, 255}, {170, 240, 110, 255}}
+
+// slotOf returns the place of a player in the room, which is also the place in its games, or -1.
+func (g *Game) slotOf(id int) int {
+	if g.net.room == nil || id == 0 {
+		return -1
+	}
+	return slices.IndexFunc(g.net.room.Seats, func(t protocol.Seat) bool { return t.ID == id })
+}
+
+func (g *Game) colourOf(slot int) color.RGBA {
+	if g.net == nil || slot < 0 || slot >= len(colours) {
+		return yellow
+	}
+	if !g.teamChat() {
+		return colours[slot]
+	}
+	if seats := g.net.room.Seats; slot < len(seats) && seats[slot].Team >= 0 && seats[slot].Team < len(teams) {
+		return teams[seats[slot].Team].colour
+	}
+	return yellow
 }
 
 // teamChat reports whether there are teams to write to.
