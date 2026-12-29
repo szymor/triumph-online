@@ -617,3 +617,61 @@ func TestIdlePlayersAreSentAway(t *testing.T) {
 		t.Error("Bob is still connected")
 	}
 }
+
+// TestSupplies lets a host spend the merits of a campaign.
+func TestSupplies(t *testing.T) {
+	t.Parallel()
+	s, address := start(t, Defaults(), 1)
+	ann, bob := connect(t, address, "Ann", ""), connect(t, address, "Bob", "")
+	ann.conn.Send(protocol.Request{Type: protocol.Create, Settings: &protocol.Settings{Mode: sim.Campaign, Level: 2, Difficulty: 1, Cap: 50}})
+	ann.wait(protocol.InRoom)
+	bob.conn.Send(protocol.Request{Type: protocol.Join, Code: ann.room.Code})
+	bob.wait(protocol.InRoom)
+	buy := func(k sim.Supply, back bool) protocol.Request {
+		return protocol.Request{Type: protocol.Buy, Supply: int(k), Back: back}
+	}
+	ann.refused(buy(sim.ExtraSquad, false), "not possible") // there are no merits yet
+	s.mu.Lock()
+	r := s.rooms[ann.room.Code]
+	r.campaign.Merits = 200
+	s.mu.Unlock()
+
+	bob.refused(buy(sim.ExtraSquad, false), "Only the host")
+	ann.refused(protocol.Request{Type: protocol.Buy, Supply: -1}, "not for sale")
+	ann.refused(protocol.Request{Type: protocol.Buy, Supply: 100}, "not for sale")
+	ann.conn.Send(buy(sim.ReserveSquad, false))
+	ann.conn.Send(buy(sim.StartingSuit, false))
+	ann.conn.Send(buy(sim.ExtraTank, false))
+	ann.conn.Send(buy(sim.ExtraTank, true))
+	want := sim.Supplies{sim.ReserveSquad: 1, sim.StartingSuit: 1}
+	for _, p := range []*player{ann, bob} {
+		p.until("the tank going back", func(r *protocol.Room) bool { return r.Supplies == want && r.Merits == 110 })
+	}
+
+	bob.conn.Send(protocol.Request{Type: protocol.SetReady, Ready: true})
+	ann.until("Bob is ready", func(r *protocol.Room) bool { return r.Seats[1].Ready })
+	ann.conn.Send(protocol.Request{Type: protocol.Begin})
+	ann.wait(protocol.Started)
+	s.mu.Lock()
+	var f sim.Frame
+	r.game.mu.Lock()
+	r.game.world.Frame(&f)
+	r.game.mu.Unlock()
+	s.mu.Unlock()
+	if f.Teams[0].Reserves != 1 || f.Players[0].Suit == 0 || f.Players[1].Suit == 0 {
+		t.Errorf("%d squads, suits %d and %d", f.Teams[0].Reserves, f.Players[0].Suit, f.Players[1].Suit)
+	}
+	ann.refused(buy(sim.GrenadePack, false), "Wait for the end")
+
+	// The squad goes on to the next mission, but the suits do not.
+	s.mu.Lock()
+	f.Phase, f.Score = sim.Won, sim.Score{Kills: 10}
+	r.debrief(&f)
+	v := r.state().Room
+	r.campaign.Failed = true
+	left := r.campaign.Buy(sim.ExtraSquad, false) // the next try is paid first
+	s.mu.Unlock()
+	if v.Supplies != (sim.Supplies{sim.ReserveSquad: 1}) || v.Merits != 150 || !left {
+		t.Errorf("after the mission: %+v, bought %v", v, left)
+	}
+}

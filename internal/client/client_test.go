@@ -215,7 +215,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 				t.Errorf("%d merits after a retry", g.campaign.Merits)
 			}
 		}
-		g.campaign.Win(sim.Score{Kills: 50})
+		g.campaign.Win(sim.Score{Kills: 50}, 0)
 		g.resume()
 		if g.err != nil {
 			t.Fatal(g.err)
@@ -229,7 +229,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 func TestHelpFits(t *testing.T) {
 	g := newTestGame(t, storage.Memory{})
 	for n, p := range helpPages {
-		if p.object != "" && g.pictureOf(n) == nil {
+		if p.object != "" && g.pictureOf(p.object) == nil {
 			t.Errorf("no picture of %q", p.object)
 		}
 		words, bottom := justified(g.helpText(n), g.helpFace(n), helpLeft, pageTop, g.helpColumn(n))

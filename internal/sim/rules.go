@@ -21,6 +21,9 @@ func (w *World) spawnCommander(player int, at [2]int) {
 	e := w.add(Commander, at[0], at[1])
 	e.Player, e.Team = int8(player), w.Players[player].Team
 	e.speed = 0
+	if w.cfg.Supplies[StartingGun] > 0 {
+		e.Weapon = Plasma
+	}
 	w.Players[player].commander = e
 }
 
@@ -600,6 +603,7 @@ const respawnTime = 10_000
 
 // respawn brings commanders back while they still have an army.
 func (w *World) respawn() {
+	w.callSquad()
 	squads := w.versus && w.every(respawnTime)
 	for n := range w.Players {
 		p := &w.Players[n]
@@ -959,7 +963,7 @@ func (w *World) end() {
 	case w.cfg.Mode != Survival && w.tick > w.mission.earliestWin*TicksPerSecond && w.Bugs() == 0 && w.goalsMet() && w.sieged() &&
 		(!w.mission.crystal || w.lifted):
 		w.Phase = Won
-	case w.count(Commander)+w.army() == 0, w.mission.crystal && !w.lifted && w.count(Crystal) == 0:
+	case w.count(Commander)+w.army()+w.Reserves(0) == 0, w.mission.crystal && !w.lifted && w.count(Crystal) == 0:
 		w.Phase = Lost
 	}
 	w.endTick = w.tick

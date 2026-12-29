@@ -50,6 +50,7 @@ type Config struct {
 	Difficulty int // 1 to 5
 	Cap        int // the most troops in an army, and the most bugs, at one time
 	Seed       uint64
+	Supplies   Supplies // of a campaign
 }
 
 // Bubble is the state of a player's order bubble.
@@ -75,7 +76,7 @@ type Player struct {
 	door      [2]int32 // where the commander got in
 	pushed    bool     // the order button got them in or out, and is still held
 	safe      int      // ticks left in which nothing hurts the commander
-	reserves  int      // squads that have not come yet, in Versus
+	reserves  int      // squads that have not come yet. In a campaign, the first player has those of all
 	held      Buttons
 	age       int // ticks since the bubble changed
 }
@@ -111,6 +112,7 @@ type World struct {
 	teamCap           int
 	ground            *ground
 	waveAge, quiet    int // ticks since the wave began, and since its last bug died
+	nextSquad         int // the first tick in which a reserve squad of a campaign can come
 	toCome, bigToCome int // bugs of this wave that have not landed yet
 
 	level *level.Level
@@ -252,6 +254,7 @@ func New(r *Rules, l *level.Level, cfg Config) *World {
 	w.settle()
 	w.wallUp()
 	w.muster()
+	w.equip()
 	w.settle()
 	w.sounds = nil
 	return w

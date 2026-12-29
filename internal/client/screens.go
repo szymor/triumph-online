@@ -310,8 +310,8 @@ Indoors you get a ground bot instead. It is too small to drive.`
 
 // helpPages have an object for the picture, and a text unless it is in the file.
 var helpPages = []struct{ title, object, text string }{
-	{"THE GAME", "", ""}, {"STAYING ALIVE", "", ""}, {"CONTROLS", "Commander1", controlsHelp}, {"SKIRMISH", "", skirmishHelp},
-	{"ONLINE", "", onlineHelp}, {"TROOPS", "Troop", ""}, {"KRATTE GROUND BUG", "Krate Ground Bug", ""}, {"EGG", "Egg", ""},
+	{"THE GAME", "", ""}, {"STAYING ALIVE", "", ""}, {"CONTROLS", "Commander1", controlsHelp}, {"SUPPLIES", "", suppliesHelp},
+	{"SKIRMISH", "", skirmishHelp}, {"ONLINE", "", onlineHelp}, {"TROOPS", "Troop", ""}, {"KRATTE GROUND BUG", "Krate Ground Bug", ""}, {"EGG", "Egg", ""},
 	{"ADVANCED KRATTE", "Advanced Krate Bug", ""}, {"EVOLVER PLANT", "growplant", ""}, {"CANNON", "cannon", cannonHelp},
 	{"AUTO GUN", "Auto Gun", ""}, {"PLASMA GUN", "Plasma Gun", ""}, {"FLAME GUN", "Flame Gun", ""},
 	{"GRENADE", "1 Grenade", ""}, {"REINFORCEMENTS", "Ground Reinforcements", ""},
@@ -329,7 +329,7 @@ const (
 	helpLeft    = 420
 	helpWidth   = pageLeft + pageWidth - helpLeft
 	helpPicture = 150 // the width of the column for the picture
-	helpLine    = 24
+	helpLine    = 23
 )
 
 func helpRect(page int) image.Rectangle {
@@ -374,9 +374,8 @@ func (g *Game) helpText(page int) string {
 	return strings.TrimSpace(s)
 }
 
-// pictureOf returns a page's picture, or nil.
-func (g *Game) pictureOf(page int) *ebiten.Image {
-	name := helpPages[page].object
+// pictureOf returns an object's picture, or nil.
+func (g *Game) pictureOf(name string) *ebiten.Image {
 	o := g.assets.Objects[name]
 	if o == nil {
 		return nil
@@ -440,7 +439,7 @@ func (g *Game) visible(i *level.Image) image.Rectangle {
 
 // helpColumn returns the width of a page's text.
 func (g *Game) helpColumn(page int) float64 {
-	if g.pictureOf(page) != nil {
+	if g.pictureOf(helpPages[page].object) != nil {
 		return helpWidth - helpPicture - 30
 	}
 	return helpWidth
@@ -466,23 +465,27 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		}
 		pen(dst, p.title, g.text.small, float64(r.Min.X+14), float64(r.Min.Y+1), text.AlignStart, c)
 	}
-	if i := g.pictureOf(g.page); i != nil {
-		w, h := float64(i.Bounds().Dx()), float64(i.Bounds().Dy())
-		// Pixels stay sharp when they grow by a whole number.
-		size := max(1, math.Floor(min(4, (helpPicture-6)/w, 130/h)))
-		if helpPages[g.page].object == terminalInHelp {
-			size = helpPicture / w // the wall fills the frame
-		}
-		const left = helpLeft + helpWidth - helpPicture
-		vector.FillRect(dst, left, pageTop, helpPicture, helpPicture, faded(color.RGBA{190, 170, 110, 255}, 0.28), false)
-		corners(dst, left, pageTop, helpPicture, helpPicture, 5, orbit.bottom)
-		op := &ebiten.DrawImageOptions{}
-		op.GeoM.Scale(size, size)
-		op.GeoM.Translate(left+math.Round((helpPicture-w*size)/2), pageTop+math.Round((helpPicture-h*size)/2))
-		dst.DrawImage(i, op)
+	if name := helpPages[g.page].object; g.pictureOf(name) != nil {
+		g.drawFramed(dst, g.pictureOf(name), name, helpLeft+helpWidth-helpPicture, pageTop)
 	}
 	g.paragraph(dst, g.helpText(g.page), g.helpFace(g.page), helpLeft, pageTop, g.helpColumn(g.page))
 	g.foot(dst, fmt.Sprintf("Page %d of %d     Up, Down: turn the page     Esc: back", g.page+1, len(helpPages)))
+}
+
+// drawFramed draws an object's picture in a square frame.
+func (g *Game) drawFramed(dst, i *ebiten.Image, object string, left, top float64) {
+	w, h := float64(i.Bounds().Dx()), float64(i.Bounds().Dy())
+	// Pixels stay sharp when they grow by a whole number.
+	size := max(1, math.Floor(min(4, (helpPicture-6)/w, 130/h)))
+	if object == terminalInHelp {
+		size = helpPicture / w // the wall fills the frame
+	}
+	vector.FillRect(dst, float32(left), float32(top), helpPicture, helpPicture, faded(color.RGBA{190, 170, 110, 255}, 0.28), false)
+	corners(dst, left, top, helpPicture, helpPicture, 5, orbit.bottom)
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Scale(size, size)
+	op.GeoM.Translate(left+math.Round((helpPicture-w*size)/2), top+math.Round((helpPicture-h*size)/2))
+	dst.DrawImage(i, op)
 }
 
 // The briefings.

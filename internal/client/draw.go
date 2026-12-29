@@ -156,6 +156,8 @@ func (g *Game) draw(dst *ebiten.Image, s screen) {
 		g.drawReport(dst)
 	case briefed:
 		g.drawBriefing(dst)
+	case supplied:
+		g.drawSupplies(dst)
 	case failed:
 		g.drawRetry(dst)
 	case ended:

@@ -73,7 +73,7 @@ func (r *room) info() protocol.RoomInfo {
 func (r *room) state() protocol.Reply {
 	v := &protocol.Room{Code: r.code, Private: r.private, Playing: r.game != nil, Settings: r.settings}
 	if r.settings.Mode == sim.Campaign {
-		v.Merits, v.Failed = r.campaign.Merits, r.campaign.Failed
+		v.Merits, v.Failed, v.Supplies = r.campaign.Merits, r.campaign.Failed, r.campaign.Supplies
 	}
 	for _, t := range r.seats {
 		v.Seats = append(v.Seats, protocol.Seat{ID: t.id, Name: t.name, Team: t.team, Host: t == r.host, Ready: t.ready,
@@ -182,6 +182,8 @@ func (s *Server) request(c *client, q *protocol.Request) string {
 			kicked.reply(protocol.Reply{Type: protocol.Left, Error: "The host has removed you from the room."})
 			kicked.reply(s.list())
 		}
+	case protocol.Buy:
+		return s.buy(r, q)
 	case protocol.Begin:
 		return s.begin(r)
 	default:
@@ -212,6 +214,18 @@ func (s *Server) change(r *room, v *protocol.Settings) string {
 	r.settings = *v
 	r.restart()
 	r.unready()
+	s.update(r)
+	return ""
+}
+
+// buy spends the merits of a campaign on supplies.
+func (s *Server) buy(r *room, q *protocol.Request) string {
+	if r.settings.Mode != sim.Campaign || q.Supply < 0 || q.Supply >= len(r.campaign.Supplies) {
+		return "This is not for sale."
+	}
+	if !r.campaign.Buy(sim.Supply(q.Supply), q.Back) {
+		return "That is not possible." // the client knows what is, so this is only a late click
+	}
 	s.update(r)
 	return ""
 }
@@ -384,11 +398,12 @@ func (s *Server) begin(r *room) string {
 	if r.settings.Mode == sim.Versus && len(teams) < 2 {
 		return "Somebody has to be in another team."
 	}
-	if r.settings.Mode == sim.Campaign {
-		r.campaign.Retry()
-	}
 	c := sim.Config{Mode: r.settings.Mode, Players: len(r.seats), Difficulty: r.settings.Difficulty, Cap: r.settings.Cap,
 		Seed: mathrand.Uint64()}
+	if c.Mode == sim.Campaign {
+		r.campaign.Retry()
+		c.Supplies = r.campaign.Supplies
+	}
 	names := make([]string, len(r.seats))
 	for i, t := range r.seats {
 		t.slot, names[i] = i, t.name
@@ -434,7 +449,7 @@ func (r *room) debrief(f *sim.Frame) {
 	c := &r.campaign
 	n := c.Mission
 	if f.Phase == sim.Won {
-		c.Win(f.Score)
+		c.Win(f.Score, f.Teams[0].Reserves)
 		if c.Finished() {
 			r.announce(fmt.Sprintf("You have won the campaign with %d merits!", c.Merits))
 			r.settings.Level = 1
@@ -445,7 +460,7 @@ func (r *room) debrief(f *sim.Frame) {
 		r.announce(fmt.Sprintf("Mission %d is won. You have %d merits.", n, c.Merits))
 		return
 	}
-	c.Lose()
+	c.Lose(f.Teams[0].Reserves)
 	if c.CanRetry() {
 		r.announce(fmt.Sprintf("Mission %d is lost. Another try costs %d of your %d merits.", n, campaign.RetryCost, c.Merits))
 		return

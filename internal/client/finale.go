@@ -98,9 +98,9 @@ func (g *Game) keep() {
 	switch f.Mode {
 	case sim.Campaign:
 		if g.won() {
-			g.campaign.Win(f.Score)
+			g.campaign.Win(f.Score, f.Team(g.game.Slot()).Reserves)
 		} else {
-			g.campaign.Lose()
+			g.campaign.Lose(f.Team(g.game.Slot()).Reserves)
 		}
 		g.store.save("campaign", g.campaign)
 	case sim.Survival:

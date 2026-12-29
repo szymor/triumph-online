@@ -41,6 +41,7 @@ const (
 	aboutShown
 	tuned // the players at this computer and their keys
 	briefed
+	supplied // what merits buy before a mission
 	arranged // the setup of a skirmish
 	reported // and its results
 	opening  // the level, before the game begins
@@ -88,6 +89,7 @@ type Game struct {
 	muted      map[int]bool
 	prompt     prompt
 	reading    bool // the briefing of a room
+	shopping   bool // the supplies of a room
 	levelNames map[int]string
 	test       *session.Conn
 	tested     string // what came out
@@ -175,7 +177,8 @@ func (g *Game) loadMission(n int) error {
 }
 
 func (g *Game) begin() {
-	g.start(sim.Config{Players: g.settings.Players, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap})
+	g.start(sim.Config{Players: g.settings.Players, Difficulty: g.campaign.Difficulty, Cap: g.campaign.Cap,
+		Supplies: g.campaign.Supplies})
 }
 
 // enter shows a game that already runs on the loaded level.
@@ -230,7 +233,7 @@ func (g *Game) Update() error {
 		}
 	case titled, failed, reported:
 		g.menu.update()
-	case optioned, arranged:
+	case optioned, arranged, supplied:
 		if escape {
 			g.back()
 		} else {
@@ -249,7 +252,7 @@ func (g *Game) Update() error {
 		} else if inpututil.IsKeyJustPressed(ebiten.KeyP) || pads.pressed(ebiten.StandardGamepadButtonRightTop) {
 			g.choosePlayers(g.brief)
 		} else if anyKey() {
-			g.begin()
+			g.supply()
 		}
 	case opening:
 		g.open(escape || confirmed())

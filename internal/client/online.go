@@ -327,7 +327,7 @@ func (g *Game) join(s *protocol.Start) {
 		g.fail(err)
 		return
 	}
-	n.names, g.reading = s.Names, false
+	n.names, g.reading, g.shopping = s.Names, false, false
 	if s.Settings.Mode == sim.Campaign {
 		var err error
 		if g.orders, err = g.briefing(s.Settings.Level); err != nil {
@@ -362,7 +362,7 @@ func (g *Game) lobby() {
 	n := g.net
 	n.room, n.game = nil, nil
 	n.lost = time.Time{}
-	g.chat, g.reading = newChat(), false
+	g.chat, g.reading, g.shopping = newChat(), false, false
 	g.screen = lobbied
 	g.menu = menu{}
 	g.sound.playMusic("ncar-mix", true)
@@ -616,6 +616,10 @@ func (g *Game) isHost() bool {
 
 func (g *Game) roomMenu() {
 	r := g.net.room
+	if g.shopping = g.shopping && r.Settings.Mode == sim.Campaign && !r.Playing; g.shopping {
+		g.shopMenu()
+		return
+	}
 	host := g.isHost()
 	own, me := g.seat()
 	v := r.Settings
@@ -700,6 +704,12 @@ func (g *Game) roomMenu() {
 	}
 	if v.Mode == sim.Campaign {
 		items = append(items, item{label: "Briefing", act: g.showBriefing})
+		if s := g.roomCampaign(); s.CanShop() {
+			items = append(items, item{label: "Supplies", value: func() string { return bought(r.Supplies) }, act: func() {
+				g.shopping, g.menu = true, menu{}
+				g.roomMenu()
+			}})
+		}
 	}
 	if host {
 		label := "Start"
@@ -783,6 +793,10 @@ func (g *Game) drawRoom(dst *ebiten.Image) {
 			y = g.paragraph(dst, sentences(s), g.text.body, mapLeft, y, mapWidth) + 4
 		}
 		g.foot(dst, "Press any key to go back")
+		return
+	}
+	if g.shopping {
+		g.drawSupplies(dst)
 		return
 	}
 	label := "ONLINE"

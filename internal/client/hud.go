@@ -82,6 +82,15 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 	if !rivals { // otherwise, the armies on the right tell it
 		c.label("TROOPS")
 		c.number(sprint(f.Team(g.game.Slot()).Troops), white)
+		if r := f.Team(g.game.Slot()).Reserves; r > 0 && f.Mode == sim.Campaign {
+			c.y -= 10
+			squads := "squads"
+			if r == 1 {
+				squads = "squad"
+			}
+			c.lines(fmt.Sprintf("+%d %s in reserve", r, squads), grey)
+			c.y += 8
+		}
 		c.line()
 	}
 	c.label("COMMANDERS")

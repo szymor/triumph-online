@@ -61,7 +61,8 @@ The menus work with the arrow keys and Enter, with the mouse, or with a gamepad.
 pickup.
 
 Progress is saved before each mission, in `triumph-online` in your settings folder (`~/.config` on Linux, `%AppData%` on
-Windows). A lost mission can be tried again for 100 merits. Without enough merits, the campaign is over.
+Windows). Merits buy supplies before a mission, such as troops or a tank.
+A lost mission can be tried again for 100 merits. Without enough merits, the campaign is over.
 
 ### Skirmish
 

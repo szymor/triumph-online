@@ -302,6 +302,8 @@ The mission's music starts when the level begins to open, but nothing moves and 
   games have neither, because all players share the same battle: their results follow after 7 s.
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
+- **Supplies:** the original spends merits only on another try. Here they also buy grenades, troops, armour, a plasma gun, a
+  tank and reserve squads before a mission. Who buys nothing plays by the original's rules.
 - **SMAC suit:** it takes every kind of hit for its commander.
 - **Doors:** a door does not close on a unit. In the original the unit gets stuck.
 - **Arrivals:** troops from a zipline, bugs that arrive during a siege and jumping bugs never land inside a wall, where

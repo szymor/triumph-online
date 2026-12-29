@@ -93,7 +93,7 @@ func (w *World) muster() {
 		}
 	case Survival:
 		for n := range w.Players {
-			w.escort(n, 12/len(w.Players)-w.count(Troop)/len(w.Players))
+			w.escort(Troop, w.spawns[n], 0, 12/len(w.Players)-w.count(Troop)/len(w.Players))
 		}
 	case Versus:
 		for n := range w.Players {
@@ -103,14 +103,13 @@ func (w *World) muster() {
 					mates++
 				}
 			}
-			w.escort(n, min(squad, w.teamCap/mates))
+			w.escort(Troop, w.spawns[n], w.Players[n].Team, min(squad, w.teamCap/mates))
 		}
 	}
 }
 
-// escort places troops around a player's spawn point.
-func (w *World) escort(player, n int) {
-	at := w.spawns[player]
+// escort places troops, or other units, around a point.
+func (w *World) escort(k Kind, at [2]int, team int8, n int) {
 	g := w.survey()
 	away := g.distances(at[0], at[1], g.free)
 	var near []int
@@ -122,7 +121,7 @@ func (w *World) escort(player, n int) {
 	w.rand.Shuffle(len(near), func(a, b int) { near[a], near[b] = near[b], near[a] })
 	for _, i := range near[:max(0, min(n, len(near)))] {
 		x, y := g.centre(i)
-		w.add(Troop, x, y).Team = w.Players[player].Team
+		w.add(k, x, y).Team = team
 	}
 }
 

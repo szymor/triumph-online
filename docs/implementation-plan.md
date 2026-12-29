@@ -8,7 +8,6 @@ Single-player comes first, then online play.
 | Topic | Decision |
 |---|---|
 | Modes, first release | Campaign, Extermination, Survival, Army vs Army |
-| Modes, later | Domination, Crystal Defence |
 | Skirmish | The non-campaign modes offline, on any original level |
 | Platforms | Linux and Windows; browser later, but its limits apply from day one |
 | Gameplay | Original rules, speeds and damage where recoverable; improvements come later |
@@ -250,8 +249,14 @@ running games.
 
 **Done when** browser and desktop players can share a room.
 
+### After M8
+- **Supplies (done):** after the briefing, merits buy things for the next mission. The prices are in
+  `internal/campaign/campaign.go`, and the effects in `internal/sim/supplies.go`. Reserve squads come by themselves when fewer
+  than five troops are left, and those that were not needed go on to the next mission. Online, the host buys for the room.
+- **Several players at one computer in online games:** next.
+
 ### Later
-Domination, Crystal Defence, gameplay improvements, new maps.
+Gameplay improvements, new maps. Domination and Crystal Defence were tried out in pictures and dropped.
 
 ## 5. Testing
 

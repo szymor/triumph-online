@@ -37,6 +37,7 @@ const (
 	AddBot   = "bot"      // host only
 	Kick     = "kick"     // Seat. Host only
 	SetReady = "ready"    // Ready
+	Buy      = "buy"      // Supply, Back to give it back. Host only, between the missions of a campaign
 	Begin    = "start"    // host only
 	Loaded   = "loaded"   // ready to receive frames
 	Say      = "chat"     // Text, Private for the own team only
@@ -68,6 +69,8 @@ type Request struct {
 	Team     int       `json:"team,omitempty"`
 	Ready    bool      `json:"ready,omitempty"`
 	Text     string    `json:"text,omitempty"`
+	Supply   int       `json:"supply,omitempty"`
+	Back     bool      `json:"back,omitempty"`
 }
 
 // Reply is a message from a server.
@@ -110,13 +113,14 @@ type RoomInfo struct {
 
 // Room is what its members see.
 type Room struct {
-	Code     string   `json:"code"`
-	Private  bool     `json:"private,omitempty"`
-	Playing  bool     `json:"playing,omitempty"`
-	Settings Settings `json:"settings"`
-	Merits   int      `json:"merits,omitempty"` // of a campaign
-	Failed   bool     `json:"failed,omitempty"` // the last mission of a campaign was lost
-	Seats    []Seat   `json:"seats"`
+	Code     string       `json:"code"`
+	Private  bool         `json:"private,omitempty"`
+	Playing  bool         `json:"playing,omitempty"`
+	Settings Settings     `json:"settings"`
+	Merits   int          `json:"merits,omitempty"` // of a campaign
+	Failed   bool         `json:"failed,omitempty"` // the last mission of a campaign was lost
+	Supplies sim.Supplies `json:"supplies"`         // for the next one
+	Seats    []Seat       `json:"seats"`
 }
 
 // Seat is a player or a bot in a room.

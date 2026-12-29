@@ -16,6 +16,7 @@ type item struct {
 	value  func() string
 	change func(by int)
 	hint   string // explains the line, in the options
+	note   string // in grey, between the label and the value
 }
 
 type menu struct {
@@ -25,6 +26,7 @@ type menu struct {
 	left   int
 	width  int
 	dense  bool // smaller lines, for long menus
+	apart  bool // some space above the last line
 	mx, my int
 	opened bool // a pointer that rests on a new menu chooses nothing
 }
@@ -35,6 +37,9 @@ func (m *menu) rect(i int) image.Rectangle {
 		height = 38
 	}
 	y := m.top + i*height
+	if m.apart && i >= len(m.items)-1 {
+		y += 18
+	}
 	return image.Rect(m.left, y, m.left+m.width, y+height-4)
 }
 
@@ -93,6 +98,9 @@ func (g *Game) drawMenu(dst *ebiten.Image, m *menu) {
 		}
 		y += (h - face.Size*1.25) / 2
 		pen(dst, i.label, face, x+18, y, text.AlignStart, c)
+		if i.note != "" {
+			pen(dst, i.note, g.text.body, x+w*0.58, y+2, text.AlignEnd, grey)
+		}
 		if i.value != nil {
 			s := i.value()
 			if i.change != nil {
