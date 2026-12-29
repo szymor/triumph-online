@@ -3,6 +3,7 @@ package client
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -110,6 +111,8 @@ type Game struct {
 	uniforms   map[uniform]*ebiten.Image
 	text       fonts
 	wrapped    map[string][]line
+
+	seed func() uint64 // for the next game
 }
 
 // New loads the game. A mission other than 0 starts a new campaign there, for testing.
@@ -118,7 +121,7 @@ func New(files storage.Storage, mission int, silent bool) (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
-	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(silent),
+	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(silent), seed: rand.Uint64,
 		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]line{},
 		previews: map[int]*ebiten.Image{}, letters: map[casting][]letter{},
 		uniforms: map[uniform]*ebiten.Image{}, muted: map[int]bool{}, levelNames: map[int]string{}, records: map[string]int{}, skirmish: defaultSkirmish()}

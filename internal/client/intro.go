@@ -3,7 +3,6 @@ package client
 import (
 	"fmt"
 	"image/color"
-	"math/rand/v2"
 	"regexp"
 	"strings"
 	"time"
@@ -46,7 +45,7 @@ var arriving = &look{top: white, bottom: color.RGBA{130, 185, 225, 255},
 
 // start shows the intro of the loaded level and then begins a game on it. The people at this computer are its first players.
 func (g *Game) start(c sim.Config) {
-	c.Seed = rand.Uint64()
+	c.Seed = g.seed()
 	i := intro{from: g.screen, next: session.NewLocal(g.rules, g.level, c, g.settings.Players), title: strings.ToUpper(g.level.Name)}
 	if c.Mode == sim.Campaign {
 		i.above, i.goals = fmt.Sprintf("MISSION %d", g.level.Number), goals(g.orders)
