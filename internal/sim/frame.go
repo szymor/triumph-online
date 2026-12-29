@@ -31,6 +31,9 @@ type PlayerFrame struct {
 	Bubble    Bubble
 	Commander uint32 // the ID of the sprite, or 0 while the commander is dead
 	Suit      uint32
+	Ride      uint32 // the machine that the commander is in. Only that is shown then
+	Reach     uint32 // the machine that the commander could get into now
+	Armour    uint8  // what the machine can still take
 }
 
 type TeamFrame struct {
@@ -49,6 +52,11 @@ func (w *World) Frame(f *Frame) {
 		v := PlayerFrame{Team: p.Team, Grenades: uint8(p.Grenades), Bubble: p.Bubble}
 		if p.commander != nil {
 			v.Commander = p.commander.ID
+			if p.ride != nil {
+				v.Ride, v.Armour = p.ride.ID, armour(p.ride)
+			} else if o := w.inReach(p.commander); o != nil && p.Bubble != Asking {
+				v.Reach = o.ID
+			}
 		}
 		if p.suit != nil {
 			v.Suit = p.suit.ID
@@ -85,20 +93,32 @@ func (f *Frame) Find(id uint32) *Sprite {
 	return nil
 }
 
-// Own is the exact state of a player's own commander, from which the client can go on by itself.
+// Body returns the sprite that a player moves: the commander or the machine around them. It is nil
+// while the commander is dead.
+func (f *Frame) Body(player int) *Sprite {
+	if p := &f.Players[player]; p.Ride == 0 {
+		return f.Find(p.Commander)
+	} else {
+		return f.Find(p.Ride)
+	}
+}
+
+// Own is the exact state of a player's own commander, or of the machine around them, from which the client can go on by itself.
 type Own struct {
 	Alive        bool
-	X, Y         int32 // fixed point
+	Kind         Kind   // Commander, Tank or Cannon
+	ID           uint32 // of the sprite
+	X, Y         int32  // fixed point
 	Speed        int32
 	Heading, Dir uint8
 }
 
 func (w *World) Own(player int) Own {
-	e := w.Players[player].commander
+	e := w.Players[player].body()
 	if e == nil {
 		return Own{}
 	}
-	return Own{true, e.x, e.y, e.speed, e.heading, e.Dir}
+	return Own{true, e.Kind, e.ID, e.x, e.y, e.speed, e.heading, e.Dir}
 }
 
 // Predictor moves a player's own commander before the server has answered. It follows the same rules,
@@ -112,12 +132,15 @@ type Predictor struct {
 func NewPredictor(r *Rules, l *level.Level) *Predictor {
 	solid := l.Solid.Clone()
 	w := &World{level: l, solid: &solid}
-	w.defs[Commander] = r.defs[objectNames[Commander]]
+	for _, k := range [...]Kind{Commander, Tank, Cannon} {
+		w.defs[k] = r.defs[objectNames[k]]
+	}
 	return &Predictor{w: w, e: &Entity{Kind: Commander, def: w.defs[Commander]}}
 }
 
-// See takes over walls and obstacles from a frame.
-func (p *Predictor) See(f *Frame) {
+// See takes over walls and obstacles from a frame, and the state that the server sent with it.
+func (p *Predictor) See(f *Frame, o Own) {
+	p.set(o)
 	for k := range p.w.units {
 		p.w.units[k] = p.w.units[k][:0]
 	}
@@ -125,7 +148,7 @@ func (p *Predictor) See(f *Frame) {
 	for i := range f.Sprites {
 		s := &f.Sprites[i]
 		switch {
-		case !s.Solid:
+		case !s.Solid, s.ID == o.ID:
 		case slices.Contains(barriers[:], s.Kind):
 			walls = append(walls, s.ID)
 		default:
@@ -144,8 +167,13 @@ func (p *Predictor) See(f *Frame) {
 	}
 }
 
-// Set continues from a state that the server sent.
-func (p *Predictor) Set(o Own) {
+func (p *Predictor) set(o Own) {
+	if o.Kind != p.e.Kind {
+		p.e = &Entity{Kind: o.Kind, def: p.w.defs[o.Kind]}
+		if o.Kind == Cannon {
+			p.e.play(standing)
+		}
+	}
 	p.e.x, p.e.y, p.e.speed, p.e.heading, p.e.Dir = o.X, o.Y, o.Speed, o.Heading, o.Dir
 }
 

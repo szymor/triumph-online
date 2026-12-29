@@ -51,16 +51,29 @@ func heading(b Buttons) int {
 // The original's commanders walk through ground bots and carriers.
 var commanderBlockers = []Kind{Drum, Canister, Advanced, Tank, Egg, Chemical, GroundBot, Carrier}
 
-// lead turns and moves a commander.
+// driverBlockers stop a tank with a commander inside. Tanks that drive by themselves have their own list.
+var driverBlockers = append([]Kind{Cannon}, commanderBlockers...)
+
+// lead turns and moves a commander, or the machine that the commander is in.
 func (w *World) lead(e *Entity, in Input) {
 	dir := heading(in.Buttons)
-	if dir >= 0 {
-		e.Dir = uint8(dir)
-	}
+	to := dir
 	if in.Aim > 0 && in.Aim <= 32 {
-		e.Dir = in.Aim - 1
+		to = int(in.Aim) - 1
 	}
-	w.steer(e, dir, commanderBlockers)
+	switch {
+	case to < 0:
+	case e.Kind == Commander:
+		e.Dir = uint8(to)
+	default:
+		e.turnTo(uint8(to))
+	}
+	switch e.Kind {
+	case Commander:
+		w.steer(e, dir, commanderBlockers)
+	case Tank:
+		w.steer(e, dir, driverBlockers)
+	}
 }
 
 // control applies one player's input.
@@ -72,8 +85,26 @@ func (w *World) control(n int, in Input) {
 	if e == nil {
 		return
 	}
+	p.safe = max(0, p.safe-1)
+	if in.Buttons&Command == 0 {
+		p.pushed = false
+	} else if p.pushed {
+		in.Buttons &^= Command
+		pressed &^= Command
+	}
+	if p.ride != nil {
+		w.ride(n, in, pressed)
+		return
+	}
 	w.lead(e, in)
 	w.part(e)
+	if pressed&Command != 0 && in.Buttons&Shoot == 0 && p.Bubble != Asking {
+		if o := w.inReach(e); o != nil {
+			w.getIn(n, o)
+			p.pushed = true
+			return
+		}
+	}
 	if pressed&Shoot != 0 {
 		w.use(e)
 	}
@@ -149,7 +180,7 @@ var (
 
 func (w *World) move() {
 	for _, e := range w.order {
-		if e.leaving || e.is(appearing) {
+		if e.leaving || e.is(appearing) || e.rider > 0 {
 			continue
 		}
 		switch e.Kind {
@@ -184,7 +215,7 @@ func (w *World) move() {
 func (w *World) drive(e *Entity) {
 	before := e.step
 	arrived := w.follow(e)
-	w.shove(e)
+	w.shove(e, e.Dir)
 	if !e.flag {
 		e.flag = true
 		w.say(soundTruckComes)
@@ -267,6 +298,9 @@ func (w *World) troops() {
 }
 
 func (w *World) hurtSoldier(e *Entity) {
+	if e.Kind == Commander && w.sheltered(e) {
+		return
+	}
 	for _, k := range [...]Kind{Bite, Spit} {
 		for _, a := range w.units[k] {
 			if a.gone || a.leaving || !w.overlap(a, e) || e.Kind == Commander && w.absorb(e, a) {
@@ -471,8 +505,8 @@ func (w *World) vehicles() {
 		}
 	}
 
-	w.mind.run("vehicles", w.living(Tank), lua.LString("Tank"), lua.LString(soundTankGun))
-	w.wear(Tank, 10)
+	w.mind.run("vehicles", w.unmanned(Tank), lua.LString("Tank"), lua.LString(soundTankGun))
+	w.wear(Tank, tankArmour)
 	w.mind.run("vehicles", w.living(GroundBot), lua.LString("GroundBot"), lua.LString(soundBot))
 	w.wear(GroundBot, 7)
 }
@@ -492,6 +526,7 @@ func (w *World) wear(kind Kind, health int16) {
 			}
 		}
 		if e.damage >= health {
+			w.wreck(e)
 			w.kill(e)
 			w.say(soundBigExplosion)
 			w.from(BigExplosion, e)

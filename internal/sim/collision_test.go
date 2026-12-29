@@ -156,8 +156,7 @@ func TestPredictorCollides(t *testing.T) {
 		}
 		var f Frame
 		w.Frame(&f)
-		p.See(&f)
-		p.Set(w.Own(0))
+		p.See(&f, w.Own(0))
 		in := Input{Buttons: Right}
 		p.Move(in)
 		w.control(0, in)

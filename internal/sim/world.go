@@ -71,7 +71,11 @@ type Player struct {
 
 	commander *Entity
 	suit      *Entity
-	reserves  int // squads that have not come yet, in Versus
+	ride      *Entity  // the machine that the commander is in
+	door      [2]int32 // where the commander got in
+	pushed    bool     // the order button got them in or out, and is still held
+	safe      int      // ticks left in which nothing hurts the commander
+	reserves  int      // squads that have not come yet, in Versus
 	held      Buttons
 	age       int // ticks since the bubble changed
 }
@@ -311,6 +315,9 @@ func (w *World) kill(e *Entity) {
 		w.Stats[e.Team].CommandersLost++
 		w.Players[e.Player].commander = nil
 		w.Players[e.Player].Bubble = NoBubble
+		if p := &w.Players[e.Player]; p.ride != nil {
+			w.abandon(p)
+		}
 	}
 	last := e.def.anims[disappearing] != nil
 	if !last && e.def.object.FadeOut == nil {
@@ -459,7 +466,7 @@ func (w *World) Sounds() []Sound { return w.sounds }
 // Sprites appends everything visible to a slice, in drawing order.
 func (w *World) Sprites(out []Sprite) []Sprite {
 	for _, e := range w.order {
-		if e.Kind != Bite && e.Kind < ziplineCreator {
+		if e.Kind != Bite && e.Kind < ziplineCreator && !w.inside(e) {
 			out = append(out, w.sprite(e))
 		}
 	}

@@ -38,6 +38,7 @@ type Remote struct {
 
 	predictor *sim.Predictor
 	alive     bool        // there is a commander to predict
+	body      uint32      // the sprite that is predicted: the commander or their machine
 	pending   []sim.Input // that the server has not used yet
 	sent      uint32      // the number of the last input in pending
 	unsent    int         // how many of them are not sent yet
@@ -88,18 +89,17 @@ func (r *Remote) predict(u *protocol.Update) {
 		return
 	}
 	x, y, _ := r.predictor.Place()
-	r.predictor.See(&u.Frame)
-	r.predictor.Set(u.Own)
+	r.predictor.See(&u.Frame, u.Own)
 	for _, in := range r.pending {
 		r.predictor.Move(in)
 	}
 	nx, ny, _ := r.predictor.Place()
 	r.off.x += x - nx
 	r.off.y += y - ny
-	if !r.alive || math.Hypot(r.off.x, r.off.y) > 80 {
+	if !r.alive || r.body != u.Own.ID || math.Hypot(r.off.x, r.off.y) > 80 {
 		r.off = point{}
 	}
-	r.alive = true
+	r.alive, r.body = true, u.Own.ID
 }
 
 func (r *Remote) Step(inputs ...sim.Input) {
@@ -169,7 +169,7 @@ func (r *Remote) show() {
 	}
 	own := uint32(0)
 	if r.alive {
-		own = u.Players[r.slot].Commander
+		own = r.body
 	}
 	shown := make(map[uint32]point, len(u.Sprites))
 	for _, s := range u.Sprites {

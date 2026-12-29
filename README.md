@@ -32,6 +32,7 @@ These are the first keys of player 1:
 | V | Fire, open and close doors, use computer terminals |
 | G, or V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |
+| B next to a tank or a free cannon | Get in, and out again. Inside you drive or aim, and fire |
 | M | Turn the mouse on or off. The commander aims at the pointer: left button fires, right button gives orders, both throw a grenade |
 | Enter | Chat. Tab switches between everyone and your team. T opens the chat in the lobby and in rooms |
 | Esc, N, F11, F3 | Pause (online games go on), mute, full screen, frame rate and delay |

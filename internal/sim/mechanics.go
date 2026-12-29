@@ -214,7 +214,7 @@ func (w *World) batter(a *Entity) {
 func (w *World) manned() int {
 	n := 0
 	for _, c := range w.units[Cannon] {
-		if c.flag {
+		if c.flag && c.rider == 0 {
 			n++
 		}
 	}
@@ -222,7 +222,7 @@ func (w *World) manned() int {
 }
 
 func (w *World) cannons() {
-	w.mind.run("cannons", w.living(Cannon))
+	w.mind.run("cannons", w.unmanned(Cannon))
 	for _, c := range w.units[Cannon] {
 		if !c.flag {
 			for _, t := range w.units[Troop] {
@@ -248,11 +248,13 @@ func (w *World) cannons() {
 				w.kill(a)
 			}
 		}
-		if c.damage >= 3 {
+		if c.damage >= gunArmour {
+			if !w.wreck(c) {
+				w.from(DeadGunner, c).Dir = c.Dir
+				w.say(soundTroopDies)
+			}
 			c.flag, c.damage = false, 0
 			c.play(crouching)
-			w.from(DeadGunner, c).Dir = c.Dir
-			w.say(soundTroopDies)
 			if w.versus {
 				c.Team = -1
 			}

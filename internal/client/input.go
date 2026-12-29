@@ -2,6 +2,7 @@ package client
 
 import (
 	"math"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -27,11 +28,21 @@ func (g *Game) readInputs() []sim.Input {
 		in[n].Buttons |= sim.Command
 	}
 	f := g.game.Frame()
-	if s := f.Find(f.Players[g.game.Slot()+n].Commander); s != nil {
+	if s := f.Body(g.game.Slot() + n); s != nil {
 		mx, my := ebiten.CursorPosition()
 		in[n].Aim = aim(float64(mx-PanelWidth)-s.X, float64(my)-s.Y)
 	}
 	return in
+}
+
+// orderButton names what a player at this computer gives orders with.
+func (g *Game) orderButton(n int) string {
+	c := &g.playing()[n]
+	if c.Device.gamepad() >= 0 {
+		name, _, _ := strings.Cut(padButtonName(c.Pad[giveOrders]), " (")
+		return name
+	}
+	return keyName(c.Keys[giveOrders])
 }
 
 // aim turns an offset from the commander into the value for sim.Input.Aim.

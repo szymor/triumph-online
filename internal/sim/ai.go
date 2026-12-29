@@ -201,6 +201,9 @@ func (m *mind) functions() map[string]lua.LGFunction {
 		// just_touched picks the units that touch another one now but did not one tick ago.
 		"just_touched": func(l *lua.LState) int {
 			all, other, out := l.CheckTable(1), unit(l, 2), l.CreateTable(0, 0)
+			if other.Kind == Commander && w.Players[other.Player].ride != nil {
+				other = w.Players[other.Player].ride
+			}
 			for i := range all.Len() {
 				if u := all.RawGetInt(i + 1); w.contact(entity(u), other) {
 					out.Append(u)

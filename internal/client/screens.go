@@ -281,7 +281,7 @@ const controlsHelp = `These are the first keys of player 1. "Players" in the tit
 
 W A S D or arrow keys: move.
 V: fire. Hold it to keep firing.
-B: give orders. Then W attack, A normal, S defend, D follow.
+B: give orders. Then W attack, A normal, S defend, D follow. Next to a tank or a free cannon, B gets you in, and out again.
 G, or fire and orders together: throw a grenade.
 
 On a gamepad, the left stick moves, the right stick aims, the right trigger fires, the left trigger gives orders, and the right shoulder button throws a grenade.
@@ -294,14 +294,28 @@ To open and close doors and to use computer terminals, walk up to them and press
 
 Grenades fly over walls. You can carry up to 8.`
 
+// These two replace the original's texts, because commanders could not use the machines there.
+
+const cannonHelp = `This is a mounted one-man plasma cannon. Walk up to it and press the order button to man it yourself. Press the button again to get out. Inside, you can only aim and fire. If the cannon is destroyed, you die with it.
+
+A troop can man it too. Use the follow order to escort the troop to the cannon. After several hits the troop may be lost, but the cannon remains ready for another user.`
+
+const tankHelp = `This is a ground support icon. One tank will be added to your force.
+
+Tanks fight by themselves, but you can also drive one. Walk up to it and press the order button to get in. Press the button again to get out. A tank is slower than you are, but it takes 10 hits, and you survive when it is destroyed.
+
+You cannot give orders, throw grenades or use doors and computer terminals from inside. Troops keep the last order that you gave them, so those who follow you will follow your tank.
+
+Indoors you get a ground bot instead. It is too small to drive.`
+
 // helpPages have an object for the picture, and a text unless it is in the file.
 var helpPages = []struct{ title, object, text string }{
 	{"THE GAME", "", ""}, {"STAYING ALIVE", "", ""}, {"CONTROLS", "Commander1", controlsHelp}, {"SKIRMISH", "", skirmishHelp},
 	{"ONLINE", "", onlineHelp}, {"TROOPS", "Troop", ""}, {"KRATTE GROUND BUG", "Krate Ground Bug", ""}, {"EGG", "Egg", ""},
-	{"ADVANCED KRATTE", "Advanced Krate Bug", ""}, {"EVOLVER PLANT", "growplant", ""}, {"CANNON", "cannon", ""},
+	{"ADVANCED KRATTE", "Advanced Krate Bug", ""}, {"EVOLVER PLANT", "growplant", ""}, {"CANNON", "cannon", cannonHelp},
 	{"AUTO GUN", "Auto Gun", ""}, {"PLASMA GUN", "Plasma Gun", ""}, {"FLAME GUN", "Flame Gun", ""},
 	{"GRENADE", "1 Grenade", ""}, {"REINFORCEMENTS", "Ground Reinforcements", ""},
-	{"AIR STRIKE AND INFILTRATION", "Airial Reinforcements", ""}, {"GROUND SUPPORT", "Ground Support", ""},
+	{"AIR STRIKE AND INFILTRATION", "Airial Reinforcements", ""}, {"GROUND SUPPORT", "Ground Support", tankHelp},
 	{"BLITZ!", "BLITZ!", ""}, {"EXPLOSIVES", "Large explosive drum", ""}, {"COMPUTER TERMINAL", terminalInHelp, ""},
 }
 

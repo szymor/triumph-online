@@ -144,6 +144,7 @@ type Entity struct {
 	Dir    uint8 // 0 is right, 8 up, 16 left, 24 down
 	Weapon Weapon
 	Order  Order
+	rider  int8 // the player inside, plus one
 
 	x, y         int32 // fixed point
 	prevX, prevY int32
@@ -336,7 +337,7 @@ type Sprite struct {
 	Kind         Kind
 	Team         int8
 	Image        *level.Image
-	Solid        bool // blocks commanders, or slows them down
+	Solid        bool // blocks commanders or their tanks, or slows them down
 	Opacity      float64
 	Effect       level.Effect // how it appears or disappears at the moment
 	Shown        float64      // how far it has appeared, from 0 to 1
@@ -361,7 +362,7 @@ func solid(e *Entity) bool {
 		return false
 	}
 	return slices.Contains(barriers[:], e.Kind) || slices.Contains(commanderBlockers, e.Kind) ||
-		slices.Contains(hinderers, e.Kind)
+		slices.Contains(hinderers, e.Kind) || slices.Contains(driverBlockers, e.Kind)
 }
 
 // Valid reports whether there is such a kind.

@@ -315,5 +315,9 @@ The mission's music starts when the level begins to open, but nothing moves and 
   through them. A moving carrier pushes commanders aside. The soldiers of a commander's own team step aside, and small bugs
   slow a commander down to 70 % of the usual speed. Commanders never block each other. If something moves onto a commander,
   the only way is away from it.
+- **Riding:** commanders can man an empty cannon and drive a tank of their own team. The order button gets them in and out.
+  A driven tank moves at speed 6 instead of 3 and fires a bullet every 0.2 s. It takes 10 hits, and when it is destroyed,
+  the commander gets out alive and nothing hurts them for 1 s. A manned cannon fires every 0.15 s, takes 3 damage, and its
+  commander dies with it. No orders, grenades, doors or terminals from inside. Bots do not use machines.
 - **Commander and walls:** a commander slides along walls. How the original handles this has not been checked, so it is a
   **guess**. So is the way units bounce.

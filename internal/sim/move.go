@@ -132,7 +132,11 @@ func turned(d uint8, by int) uint8 { return uint8((int(d) + by) & 31) }
 
 // turn faces an entity one step closer to a point.
 func (e *Entity) turn(x, y int) {
-	want := direction(float64(x-e.px()), float64(y-e.py()))
+	e.turnTo(direction(float64(x-e.px()), float64(y-e.py())))
+}
+
+// turnTo faces an entity one step closer to a direction.
+func (e *Entity) turnTo(want uint8) {
 	switch diff := (want - e.Dir) & 31; {
 	case diff == 0:
 	case diff <= 16:
@@ -142,29 +146,32 @@ func (e *Entity) turn(x, y int) {
 	}
 }
 
-// outline is the one picture with which commanders bump into things, whatever they do. Turning and
-// walking change the visible picture, which must not push them into a wall or an obstacle.
-func (w *World) outline() *level.Image { return w.defs[Commander].anims[stopped][8].Images[0] }
+// outline is the one picture with which commanders and their tanks bump into things, whatever they do.
+// Turning and walking change the visible picture, which must not push them into a wall or an obstacle.
+func (w *World) outline(k Kind) *level.Image { return w.defs[k].anims[stopped][8].Images[0] }
 
 // meets reports whether a commander at (x, y) bumps into an entity.
-func (w *World) meets(x, y int, o *Entity) bool {
-	a, b := w.outline(), w.image(o)
+func (w *World) meets(x, y int, o *Entity) bool { return w.bumps(Commander, x, y, o) }
+
+// bumps is the same for a commander or a tank.
+func (w *World) bumps(k Kind, x, y int, o *Entity) bool {
+	a, b := w.outline(k), w.image(o)
 	return a.Mask.Overlap(&b.Mask, o.px()-b.HotX-x+a.HotX, o.py()-b.HotY-y+a.HotY)
 }
 
-// barred reports whether an obstacle keeps a commander from moving by (dx, dy). Something can also have
-// moved onto the commander, who may only get away from its middle then.
+// barred reports whether an obstacle keeps a commander or a tank from moving by (dx, dy). Something can also have
+// moved onto them, and they may only get away from its middle then.
 func (w *World) barred(c *Entity, dx, dy int32, blockers []Kind) bool {
 	x, y := int((c.x+dx)>>16), int((c.y+dy)>>16)
 	for _, k := range blockers {
 		for _, o := range w.units[k] {
-			if !blocks(o) || !w.meets(x, y, o) {
+			if o == c || !blocks(o) || !w.bumps(c.Kind, x, y, o) {
 				continue
 			}
-			if !w.meets(c.px(), c.py(), o) {
+			if !w.bumps(c.Kind, c.px(), c.py(), o) {
 				return true
 			}
-			i := w.outline()
+			i := w.outline(c.Kind)
 			ox, oy := w.middle(o)
 			fromX, fromY := c.px()-i.HotX+i.Mask.W/2-ox, c.py()-i.HotY+i.Mask.H/2-oy
 			if float64(fromX)*float64(dx)+float64(fromY)*float64(dy) < 0 {
@@ -176,17 +183,24 @@ func (w *World) barred(c *Entity, dx, dy int32, blockers []Kind) bool {
 }
 
 // blockedAt reports whether a wall or the level's edge stops a commander at (x, y).
-func (w *World) blockedAt(x, y int) bool {
-	i := w.outline()
+func (w *World) blockedAt(x, y int) bool { return w.walled(Commander, x, y) }
+
+func (w *World) blocked(e *Entity, x, y int) bool { return w.walled(e.Kind, x, y) }
+
+func (w *World) walled(k Kind, x, y int) bool {
+	i := w.outline(k)
 	x, y = x-i.HotX, y-i.HotY
 	return x < 0 || y < 0 || x+i.Mask.W > w.level.W || y+i.Mask.H > w.level.H || w.solid.Overlap(&i.Mask, x, y)
 }
 
-// steer moves a commander, sliding along whatever is in the way.
+// steer moves a commander or their tank, sliding along whatever is in the way.
 func (w *World) steer(e *Entity, dir int, blockers []Kind) {
-	const max, change = 9 * 256, 3 * 256
+	most, change := int32(9*256), int32(3*256)
+	if e.Kind == Tank {
+		most, change = 6*256, 256
+	}
 	if dir >= 0 {
-		e.speed = min(max, e.speed+change)
+		e.speed = min(most, e.speed+change)
 		e.heading = uint8(dir)
 	} else if e.speed = e.speed - change; e.speed < 0 {
 		e.speed = 0
@@ -195,12 +209,12 @@ func (w *World) steer(e *Entity, dir int, blockers []Kind) {
 		return
 	}
 	step := float64(e.speed) / 256 / 8 * one
-	if w.hindered(e) {
+	if e.Kind == Commander && w.hindered(e) {
 		step *= slow
 	}
 	dx, dy := int32(cos[e.heading]*step), -int32(sin[e.heading]*step)
 	free := func(dx, dy int32) bool {
-		return !w.blockedAt(int((e.x+dx)>>16), int((e.y+dy)>>16)) && !w.barred(e, dx, dy, blockers)
+		return !w.blocked(e, int((e.x+dx)>>16), int((e.y+dy)>>16)) && !w.barred(e, dx, dy, blockers)
 	}
 	switch {
 	case free(dx, dy):
@@ -250,7 +264,8 @@ func (w *World) nudge(e *Entity, dir uint8, pixels float64) bool {
 	return true
 }
 
-// part makes the soldiers of a commander's own team step aside while the commander walks through them.
+// part makes the soldiers of a commander's own team step aside while the commander, or the tank with the
+// commander inside, moves through them.
 // They never block the way.
 func (w *World) part(c *Entity) {
 	if c.x == c.prevX && c.y == c.prevY {
@@ -263,18 +278,18 @@ func (w *World) part(c *Entity) {
 	}
 }
 
-// shove moves commanders out of the way of a carrier, which never stops for them: to the side, or
-// along with it where there is no room.
-func (w *World) shove(e *Entity) {
+// shove moves commanders out of the way of a carrier, which never stops for them, or of somebody else's
+// tank: to the side, or along with it where there is no room.
+func (w *World) shove(e *Entity, dir uint8) {
 	if e.x == e.prevX && e.y == e.prevY {
 		return
 	}
 	for _, c := range w.units[Commander] {
-		if c.gone || c.leaving || !w.meets(c.px(), c.py(), e) {
+		if c.gone || c.leaving || w.inside(c) || !w.meets(c.px(), c.py(), e) {
 			continue
 		}
-		if !w.nudge(c, aside(e, c, e.Dir), 2) {
-			w.nudge(c, e.Dir, float64(e.speed)/256/8+1)
+		if !w.nudge(c, aside(e, c, dir), 2) {
+			w.nudge(c, dir, float64(e.speed)/256/8+1)
 		}
 	}
 }

@@ -14,7 +14,7 @@ import (
 
 // Version changes whenever clients and servers of different builds can no
 // longer play together.
-const Version = 4
+const Version = 5
 
 const (
 	Path = "/play" // of the WebSocket

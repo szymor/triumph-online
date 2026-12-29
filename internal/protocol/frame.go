@@ -95,6 +95,9 @@ func header(f *sim.Frame) []byte {
 		b = append(b, byte(p.Team), p.Grenades, byte(p.Bubble))
 		b = binary.AppendUvarint(b, uint64(p.Commander))
 		b = binary.AppendUvarint(b, uint64(p.Suit))
+		b = binary.AppendUvarint(b, uint64(p.Ride))
+		b = binary.AppendUvarint(b, uint64(p.Reach))
+		b = append(b, p.Armour)
 	}
 	for _, t := range f.Teams {
 		for _, v := range [...]int{t.Kills, t.TroopsLost, t.CommandersLost, t.Troops, t.Reserves} {
@@ -131,6 +134,8 @@ func (e *Encoder) Encode(u *Update) []byte {
 	b = binary.AppendUvarint(b, uint64(f.Tick))
 	b = binary.AppendUvarint(b, uint64(u.Ack))
 	if u.Own.Alive {
+		b = append(b, byte(u.Own.Kind))
+		b = binary.AppendUvarint(b, uint64(u.Own.ID))
 		b = binary.AppendVarint(b, int64(u.Own.X))
 		b = binary.AppendVarint(b, int64(u.Own.Y))
 		b = binary.AppendVarint(b, int64(u.Own.Speed))
@@ -286,7 +291,8 @@ func (r *reader) header() (f sim.Frame) {
 	for range players {
 		f.Players = append(f.Players, sim.PlayerFrame{Team: int8(r.index(sim.MaxPlayers)),
 			Grenades: r.index(sim.MaxGrenades + 1), Bubble: sim.Bubble(r.byte()),
-			Commander: uint32(r.uint(math.MaxUint32)), Suit: uint32(r.uint(math.MaxUint32))})
+			Commander: uint32(r.uint(math.MaxUint32)), Suit: uint32(r.uint(math.MaxUint32)),
+			Ride: uint32(r.uint(math.MaxUint32)), Reach: uint32(r.uint(math.MaxUint32)), Armour: r.byte()})
 	}
 	for i := range f.Teams {
 		t := &f.Teams[i]
@@ -305,8 +311,12 @@ func (d *Decoder) Decode(b []byte) (*Update, error) {
 	tick := r.number()
 	u := &Update{Ack: uint32(r.uint(math.MaxUint32))}
 	if flags&hasOwn != 0 {
-		u.Own = sim.Own{Alive: true, X: r.int(), Y: r.int(), Speed: r.int(), Heading: r.index(level.Directions),
+		u.Own = sim.Own{Alive: true, Kind: sim.Kind(r.byte()), ID: uint32(r.uint(math.MaxUint32)), X: r.int(), Y: r.int(), Speed: r.int(), Heading: r.index(level.Directions),
 			Dir: r.index(level.Directions)}
+		if !u.Own.Kind.Led() {
+			r.broken = true
+			return nil, errBroken
+		}
 	}
 	if flags&hasHeader != 0 {
 		d.last, d.known = r.header(), true

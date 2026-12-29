@@ -196,11 +196,16 @@ func (g *Game) field() *ebiten.Image {
 		g.putSprite(dst, s, x, y, f.Mode == sim.Versus && s.Team >= 0)
 	}
 	for n, p := range f.Players {
-		if s := f.Find(p.Commander); s != nil {
+		if s := f.Body(n); s != nil {
 			x, y := between(s.PrevX, s.X), between(s.PrevY, s.Y)
 			g.commanderSigns(dst, n, p.Bubble, x, y)
 			if i := n - g.game.Slot(); g.screen == playing && !g.finale.on && i >= 0 && i < len(g.aims) && g.aims[i] > 0 {
 				drawAim(dst, x, y, g.aims[i])
+			}
+			if i := n - g.game.Slot(); g.screen == playing && !g.finale.on && i >= 0 && i < g.game.Here() {
+				if o := f.Find(p.Reach); o != nil {
+					g.drawHint(dst, g.orderButton(i)+": get in", o.X, o.Y-44)
+				}
 			}
 			if g.net != nil && n < len(g.net.names) {
 				write(dst, g.net.names[n], g.text.small, x, y+22, text.AlignCenter, white)
@@ -236,6 +241,15 @@ func (g *Game) drawMission(dst *ebiten.Image) {
 		}
 		g.drawMenu(dst, &g.menu)
 	}
+}
+
+// drawHint writes what a button does right now, on a dark plate that can be read on any ground.
+func (g *Game) drawHint(dst *ebiten.Image, s string, x, y float64) {
+	width := text.Advance(s, g.text.small) + 16
+	x = min(max(x, width/2+4), FieldWidth-width/2-4)
+	y = max(y, 4)
+	vector.FillRect(dst, float32(x-width/2), float32(y), float32(width), 22, color.RGBA{A: 170}, false)
+	write(dst, s, g.text.small, x, y+2, text.AlignCenter, yellow)
 }
 
 // drawAim shows where a gamepad points: a dotted line in front of the commander.

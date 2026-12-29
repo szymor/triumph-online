@@ -27,6 +27,48 @@ func TestAddress(t *testing.T) {
 // TestRemoteIsSmooth plays over a simulated network with 150 ms of delay. The player's own commander
 // has to answer at once and must not jump, and the others have to move evenly.
 func TestRemoteIsSmooth(t *testing.T) {
+	overNetwork(t, func(*sim.Frame) (sim.Input, bool) { return sim.Input{}, false })
+}
+
+// TestRemoteDrivesSmoothly is the same in a tank.
+func TestRemoteDrivesSmoothly(t *testing.T) {
+	driven := 0
+	overNetwork(t, func(f *sim.Frame) (sim.Input, bool) {
+		p, me := &f.Players[0], f.Body(0)
+		switch {
+		case me == nil || p.Ride != 0:
+			if p.Ride != 0 {
+				driven++
+			}
+			return sim.Input{}, false
+		case p.Reach != 0:
+			return sim.Input{Buttons: sim.Command}, true
+		}
+		var in sim.Input
+		for i := range f.Sprites {
+			if s := &f.Sprites[i]; s.Kind == sim.Tank {
+				if s.X > me.X+3 {
+					in.Buttons |= sim.Right
+				} else if s.X < me.X-3 {
+					in.Buttons |= sim.Left
+				}
+				if s.Y > me.Y+3 {
+					in.Buttons |= sim.Down
+				} else if s.Y < me.Y-3 {
+					in.Buttons |= sim.Up
+				}
+				break
+			}
+		}
+		return in, in.Buttons != 0
+	})
+	if t.Logf("%d ticks in a tank", driven); driven < 5*sim.TicksPerSecond {
+		t.Error("hardly drove")
+	}
+}
+
+// overNetwork plays at random, unless the pilot has a better idea.
+func overNetwork(t *testing.T, pilot func(f *sim.Frame) (sim.Input, bool)) {
 	a, err := level.LoadAssets(assets.FS)
 	if err != nil {
 		t.Fatal(err)
@@ -104,7 +146,13 @@ func TestRemoteIsSmooth(t *testing.T) {
 		if r.IntN(25) == 0 {
 			in = sim.Input{Buttons: sim.Buttons(r.IntN(32)), Aim: uint8(r.IntN(33))}
 		}
-		g.Step(in)
+		now := in
+		if better, ok := pilot(g.Frame()); ok {
+			now = better
+		} else if g.Frame().Players[0].Ride != 0 {
+			now.Buttons &^= sim.Command
+		}
+		g.Step(now)
 		f := g.Frame()
 		for i := range f.Sprites {
 			s := &f.Sprites[i]
@@ -116,7 +164,7 @@ func TestRemoteIsSmooth(t *testing.T) {
 				jumps++
 			}
 		}
-		if own := f.Find(f.Players[0].Commander); own != nil && g.alive && own.Image == nil {
+		if own := f.Body(0); own != nil && g.alive && own.Image == nil {
 			wrongImages++
 		}
 	}

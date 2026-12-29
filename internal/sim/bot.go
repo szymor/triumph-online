@@ -229,6 +229,13 @@ func (b *Bot) Play() Input {
 		b.order, b.aim = NoOrder, 0
 		return Input{}
 	}
+	if w.Players[b.player].ride != nil {
+		// It takes over from a person who has left. Bots fight on foot.
+		if w.tick%4 < 2 {
+			return Input{Buttons: Command}
+		}
+		return Input{}
+	}
 	var in Input
 	threat, near := b.threat(c)
 	if threat == nil {
@@ -289,6 +296,8 @@ func (b *Bot) Play() Input {
 		in.Buttons &^= Shoot
 		if b.tapped = !b.tapped; b.tapped {
 			in.Buttons |= Shoot
+		} else if w.inReach(c) != nil {
+			in.Buttons &^= Command
 		}
 	}
 	return in
@@ -318,14 +327,14 @@ func (b *Bot) command(c, threat *Entity, in *Input) bool {
 		case p.Bubble == Asking && b.asked > 2:
 			in.Buttons = map[Order]Buttons{Attack: Up, Follow: Right}[b.order]
 			b.order = NoOrder
-		case b.asked > 10:
+		case b.asked > 10, p.Bubble != Asking && w.inReach(c) != nil: // the button would do something else
 			b.order = NoOrder
 		default:
 			in.Buttons = Command
 		}
 		return true
 	}
-	if !w.versus || p.Bubble != NoBubble || w.tick < b.ordered+3*TicksPerSecond || w.tick%10 != 0 {
+	if !w.versus || p.Bubble != NoBubble || w.inReach(c) != nil || w.tick < b.ordered+3*TicksPerSecond || w.tick%10 != 0 {
 		return false
 	}
 	want := Follow

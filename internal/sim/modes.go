@@ -257,7 +257,7 @@ func (w *World) strikeArmy(s *Entity, damage int16) bool {
 	}
 	for _, k := range [...]Kind{Shield, Commander, Troop, Tank, GroundBot, Cannon} {
 		for _, o := range w.units[k] {
-			if o.gone || o.leaving || !w.foe(s, o) {
+			if o.gone || o.leaving || !w.foe(s, o) || k == Commander && w.sheltered(o) {
 				continue
 			}
 			if s.Kind == Explosion && !w.contact(s, o) || s.Kind != Explosion && !w.overlap(s, o) {
@@ -334,6 +334,11 @@ func (w *World) armyOf(team int8) int {
 	n := 0
 	for _, k := range [...]Kind{Troop, AirSupport, DropTroop, ziplineCreator, ZiplineDrop, Cannon} {
 		n += w.countTeam(k, team)
+	}
+	for i := range w.Players {
+		if p := &w.Players[i]; p.ride != nil && p.ride.Kind == Cannon && p.Team == team {
+			n-- // it needs its commander
+		}
 	}
 	return n
 }

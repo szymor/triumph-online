@@ -143,6 +143,9 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 	}
 
 	var keys [][2]string
+	if g.game.Here() == 1 && f.Players[g.game.Slot()].Ride != 0 {
+		keys = append(keys, [2]string{"Get out", g.orderButton(0)})
+	}
 	if k, ok := g.chatKey(); ok {
 		keys = append(keys, [2]string{"Chat", keyName(k)})
 	}
@@ -164,7 +167,9 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 	}
 }
 
-// drawCommander shows a commander's sign, name and grenades.
+var armoured = color.RGBA{130, 210, 255, 255}
+
+// drawCommander shows a commander's sign, name and grenades, or the armour of their machine.
 func (g *Game) drawCommander(c *column, n int) {
 	f := g.game.Frame()
 	p := f.Players[n]
@@ -192,6 +197,12 @@ func (g *Game) drawCommander(c *column, n int) {
 	indent := float64(sign.Rect.Dx()) + 8
 	pen(c.dst, fit(name, g.text.small, panelInside-indent), g.text.small, c.x+indent, c.y-2, text.AlignStart, colour)
 	c.y += 24
+	if p.Ride != 0 {
+		// Grenades cannot be thrown from inside, but armour counts there.
+		pen(c.dst, "Armour "+sprint(int(p.Armour)), g.text.small, c.x, c.y-6, text.AlignStart, armoured)
+		c.y += 24
+		return
+	}
 	for i := range sim.MaxGrenades {
 		shell := faded(white, 0.14)
 		if i < int(p.Grenades) {

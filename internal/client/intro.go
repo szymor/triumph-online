@@ -95,7 +95,7 @@ func (g *Game) drawIntro(dst *ebiten.Image) {
 	// In the end the picture is exactly the one with which the game begins.
 	x, y := FieldWidth/2.0, FieldHeight/2.0
 	f := g.game.Frame()
-	if s := f.Find(f.Players[g.game.Slot()].Commander); s != nil {
+	if s := f.Body(g.game.Slot()); s != nil {
 		x, y = s.X, s.Y
 	}
 	p := part(t, 0, introEnd-0.1)
