@@ -46,6 +46,9 @@ func newTestGame(t *testing.T, files storage.Storage) *Game {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The same games every time: some of them would be won without a player, and tests need to lose.
+	seed := uint64(0)
+	g.seed = func() uint64 { seed++; return seed }
 	return g
 }
 
