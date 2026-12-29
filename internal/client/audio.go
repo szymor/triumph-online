@@ -44,34 +44,37 @@ func newSound(silent bool) *sound {
 // effects are the unpacked sounds. Unpacking takes so long that a battle would stand still for it, especially in a
 // browser, so all of it happens in the background as soon as the program starts.
 var effects struct {
-	start sync.Once
-	mu    sync.Mutex
-	pcm   map[string][]byte
+	start   sync.Once
+	mu      sync.Mutex
+	pcm     map[string][]byte
+	volumes map[string]float64 // that make them fit together
 }
 
-// effect returns a sound. If it is not ready yet, or unpacking it in the background has failed, that happens now.
-func effect(name string) []byte {
+// effect returns a sound and its volume. If it is not ready yet, or unpacking it in the background has failed, that happens now.
+func effect(name string) ([]byte, float64) {
 	effects.mu.Lock()
 	pcm, known := effects.pcm[name]
+	volume := effects.volumes[name]
 	effects.mu.Unlock()
 	if known {
-		return pcm
+		return pcm, volume
 	}
 	pcm, err := decode(name)
 	if err != nil {
 		log.Printf("sound %s: %v", name, err)
 	}
-	keepEffect(name, pcm)
-	return pcm
+	return pcm, keepEffect(name, pcm)
 }
 
-func keepEffect(name string, pcm []byte) {
+func keepEffect(name string, pcm []byte) float64 {
+	volume := evenOut(pcm)
 	effects.mu.Lock()
 	defer effects.mu.Unlock()
 	if effects.pcm == nil {
-		effects.pcm = map[string][]byte{}
+		effects.pcm, effects.volumes = map[string][]byte{}, map[string]float64{}
 	}
-	effects.pcm[name] = pcm
+	effects.pcm[name], effects.volumes[name] = pcm, volume
+	return volume
 }
 
 func soundNames() []string {
@@ -88,7 +91,7 @@ func (s *sound) play(name string) {
 	if s.ctx == nil {
 		return
 	}
-	pcm := effect(name)
+	pcm, volume := effect(name)
 	live := s.voices[:0]
 	for _, v := range s.voices {
 		if v.IsPlaying() {
@@ -100,7 +103,7 @@ func (s *sound) play(name string) {
 		return
 	}
 	p := s.ctx.NewPlayerFromBytes(pcm)
-	p.SetVolume(s.sounds)
+	p.SetVolume(s.sounds * volume)
 	p.Play()
 	s.voices = append(s.voices, p)
 }

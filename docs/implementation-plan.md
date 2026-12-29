@@ -11,7 +11,7 @@ Single-player comes first, then online play.
 | Skirmish | The non-campaign modes offline, on any original level |
 | Platforms | Linux and Windows; browser later, but its limits apply from day one |
 | Gameplay | Original rules, speeds and damage where recoverable; improvements come later |
-| Local multiplayer | Up to 4 players at one computer, in the campaign and skirmishes. Not yet together in an online room |
+| Local multiplayer | Up to 4 players at one computer, in the campaign and skirmishes. Online, one player per computer |
 | Online | Nicknames only, public rooms, private rooms with join codes, lobby and match chat |
 | Hosting and CI | GitHub, with GitHub Actions added after the first release (M7) |
 | Code licence | GPL-3.0; it does not cover the original assets |
@@ -253,10 +253,11 @@ running games.
 - **Supplies (done):** after the briefing, merits buy things for the next mission. The prices are in
   `internal/campaign/campaign.go`, and the effects in `internal/sim/supplies.go`. Reserve squads come by themselves when fewer
   than five troops are left, and those that were not needed go on to the next mission. Online, the host buys for the room.
-- **Several players at one computer in online games:** next.
 
 ### Later
 Gameplay improvements, new maps. Domination and Crystal Defence were tried out in pictures and dropped.
+Several players at one computer in an online room were dropped too: few would use it, and the server and the rooms would
+become much more complicated.
 
 ## 5. Testing
 

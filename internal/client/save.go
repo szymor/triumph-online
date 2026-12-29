@@ -28,7 +28,7 @@ type settings struct {
 }
 
 func defaults() settings {
-	return settings{Difficulty: 3, Cap: 50, Sound: 5, Music: 4, Server: homeServer(),
+	return settings{Difficulty: 3, Cap: 50, Sound: 7, Music: 7, Server: homeServer(),
 		Players: 1, Controls: defaultControls()}
 }
 

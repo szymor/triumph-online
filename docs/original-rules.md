@@ -302,6 +302,7 @@ The mission's music starts when the level begins to open, but nothing moves and 
   games have neither, because all players share the same battle: their results follow after 7 s.
 
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
+- **Loudness:** the original plays its sounds as they are. We play the loud ones more quietly, so that they fit the music.
 - **Supplies:** the original spends merits only on another try. Here they also buy grenades, troops, armour, a plasma gun, a
   tank and reserve squads before a mission. Who buys nothing plays by the original's rules.
 - **SMAC suit:** it takes every kind of hit for its commander.

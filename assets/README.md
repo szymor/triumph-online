@@ -18,7 +18,7 @@ Building the game does not need the original.
 | `help.txt` | The instructions, with the original's language mistakes corrected by hand. The uncorrected ones are in `objects.json`. |
 | `ui/background.png` | The title's picture without the original's lettering. Added by hand, not extracted. |
 | `ui/logo.svg`, `ui/logo.png`, `ui/logo-small.png` | The logo of Triumph Online, drawn by `tools/logo/logo.py`. The game uses the PNG files. |
-| `sounds/`, `music/` | OGG Vorbis. |
+| `sounds/`, `music/` | OGG Vorbis. The sounds are as loud as in the original, and the game evens them out. Every music track has -20 LUFS. |
 | `midi/` | The original music. Not part of the built game. |
 
 ## Objects

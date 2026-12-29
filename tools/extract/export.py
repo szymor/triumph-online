@@ -27,7 +27,9 @@ ANIMATIONS = ("stopped", "walking", "running", "appearing", "disappearing", "bou
               "falling", "climbing", "crouch down", "stand up")
 MOVEMENTS = {3: "eight directions", 4: "ball", 5: "path"}
 SOLID = ("shape", "box")
-GAIN = "0.14"  # low enough that the loudest track does not clip
+GAIN = "0.14"  # low enough that the loudest track does not clip. Afterwards, every track gets the same loudness:
+LOUDNESS = -20  # LUFS
+PEAK = -1  # dB. A track with higher peaks stays quieter
 # Large SoundFonts do not fit in memory, so only the instruments that a track uses are loaded.
 SYNTH = ("-o", "synth.dynamic-sample-loading=1", "-o", "synth.polyphony=1024")
 
@@ -217,6 +219,14 @@ def export_sound(sound, out, tmp):
     encode(wav, f"{out}/sounds/{slug(sound.name)}.ogg", "-q:a", "5")
 
 
+def loudness(path):
+    """Returns the loudness in LUFS and the highest peak in dB."""
+    text = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", "ebur128=peak=true:framelog=quiet",
+                           "-f", "null", "-"], check=True, capture_output=True, text=True).stderr
+    text = text[text.rindex("Summary:"):]
+    return tuple(float(re.search(name + r":\s+(\S+)", text).group(1)) for name in ("I", "Peak"))
+
+
 def export_music(music, out, tmp, soundfont, looped):
     source = f"{out}/midi/{slug(music.name)}.mid"
     with open(source, "wb") as f:
@@ -227,7 +237,9 @@ def export_music(music, out, tmp, soundfont, looped):
                        check=True, stdout=subprocess.DEVNULL)
         # FluidSynth lets the last notes fade out after the end. In a loop that would be a pause.
         cut = ["-t", f"{midi.length(music.data):.3f}"] if looped else []
-        encode(wav, f"{out}/music/{slug(music.name)}.ogg", *cut, "-q:a", "4")
+        now, peak = loudness(wav)
+        gain = min(LOUDNESS - now, PEAK - peak)
+        encode(wav, f"{out}/music/{slug(music.name)}.ogg", *cut, "-af", f"volume={gain:.2f}dB", "-q:a", "4")
         os.remove(wav)
 
 
