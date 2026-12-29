@@ -1,6 +1,7 @@
 # Rules of the original game
 
-How *Triumph! War 2099* (version 2.3) behaves. The new game copies these rules first and improves on them later.
+How *Triumph! War 2099* (version 2.3) behaves. The new game follows these rules, apart from the
+[differences](#differences-in-triumph-online) at the end.
 
 The rules come from the event scripts in the original executable. [`original-rules/`](original-rules) holds a readable
 copy of every script. For a detail that is missing here, look there.
@@ -25,9 +26,9 @@ Each section says how sure we are:
 Units turn as often as their rules say, usually every 0.1 s. A half turn then takes 1.6 s.
 
 **Timers** (decoded from the engine at `4368a9`, and the respawn measured): "every" is a countdown that belongs to one event.
-It only runs while the conditions written before it hold, pauses otherwise, and starts again when it fires. So an event that begins with its timer
-follows the mission's clock, while "button 1 held, every 0.25 s" counts only the time for which the button is held. All
-units share the timer of an event. The dumped scripts show the order of the conditions.
+It only runs while the conditions written before it hold, pauses otherwise, and starts again when it fires. So an event
+that begins with its timer follows the mission's clock, while "button 1 held, every 0.25 s" counts only the time for
+which the button is held. All units share the timer of an event. The dumped scripts show the order of the conditions.
 
 Our respawn is simpler in one way: the original has one event, and so one countdown, for each way to still have an army
 (troops, or only a Troop Carrier, and so on). If that changed during the wait, another countdown took over. Ours always takes 10 s.
@@ -58,7 +59,7 @@ Levels are 1024×768 and do not scroll. The status bar covers the top 32 rows.
 
 A deceleration value is looked up in a table inside the program (decoded, at file offset 0x39E58). That the table gives
 256ths of a speed unit per tick is a **guess**. Smoke in a recording slows down in roughly this way, but too few pixels
-to prove the exact numbers. Compare flames and grenades side by side with the original in M2.
+to prove the exact numbers.
 
 | Shot | Speed lost per tick | Lasts | Range |
 | --- | --- | --- | --- |
@@ -262,10 +263,14 @@ The game also contains a "cheeze end" screen for easy or cheated wins. No rule l
 
 ## Controls (decoded)
 
+The keys that the program starts with. The options offer other sets, and joysticks.
+
 | | Move | Button 1 | Button 2 |
 | --- | --- | --- | --- |
-| Player 1 (measured: D moves right) | W A S D | V | B |
-| Player 2 | Arrows | Numpad * | Numpad − |
+| Player 1 | W A S D | V | B |
+| Player 2 | O K L ; | Enter | Shift |
+| Player 3 | Arrows | Numpad * | Numpad − |
+| Player 4 | W A S D | C | V |
 
 Button 1 fires, opens doors and uses terminals. Button 2 gives orders. Both together throw grenades.
 
@@ -300,7 +305,6 @@ The mission's music starts when the level begins to open, but nothing moves and 
 - **Result of a mission:** a new finale replaces the original's lettering, which stayed for 12 s including its transition.
   The last moments run in slow motion, and the result stays until the player presses Space, Enter or a mouse button. Online
   games have neither, because all players share the same battle: their results follow after 7 s.
-
 - **Merits:** the original counts several deaths at the same moment as one. We count each of them.
 - **Loudness:** the original plays its sounds as they are. We play the loud ones more quietly, so that they fit the music.
 - **Supplies:** the original spends merits only on another try. Here they also buy grenades, troops, armour, a plasma gun, a

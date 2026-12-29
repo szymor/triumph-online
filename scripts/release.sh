@@ -23,6 +23,10 @@ pack() {
 	# Without cgo, the program does not depend on the C library of this computer.
 	env GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -buildvcs=true -trimpath -ldflags="$flags $extra" -o "$dir/$program" "$package"
 	cp LICENSE CREDITS.md "$@" "$dir/"
+	if [ -f "$dir/README.md" ]; then
+		# The pictures and the other documents are only on GitHub.
+		sed -e '/^!\[/d' -e 's#](docs/#](https://github.com/szymor/triumph-online/blob/master/docs/#g' README.md | cat -s >"$dir/README.md"
+	fi
 	GOOS=$os GOARCH=$arch CGO_ENABLED=0 scripts/notices.sh "$package" >"$dir/LIBRARIES.txt"
 	if [ "$os" = windows ]; then
 		python3 -m zipfile -c "$out/$name.zip" "$dir"

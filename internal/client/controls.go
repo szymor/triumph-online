@@ -69,8 +69,8 @@ type controls struct {
 var defaultPad = [actions]ebiten.StandardGamepadButton{fire: ebiten.StandardGamepadButtonFrontBottomRight,
 	giveOrders: ebiten.StandardGamepadButtonFrontBottomLeft}
 
-// defaultControls are the original's for the first three players. Its fourth player had the same keys as
-// the first one.
+// defaultControls are the original's for the first three players. Its fourth player moved with the
+// same keys as the first one.
 func defaultControls() [sim.MaxPlayers]controls {
 	c := [sim.MaxPlayers]controls{
 		{Keys: [actions]ebiten.Key{ebiten.KeyW, ebiten.KeyS, ebiten.KeyA, ebiten.KeyD, ebiten.KeyV, ebiten.KeyB}},

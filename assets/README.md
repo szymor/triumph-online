@@ -23,6 +23,11 @@ Building the game does not need the original.
 
 ## Objects
 
+- Animations are listed by name, then by direction. Direction 0 is right, 8 is up, 16 is left and 24 is down.
+- An animation's `speed` is `[slowest, fastest]` in percent of one image per tick. There are 50 ticks per second.
+- `repeat` 0 means for ever. When repeating, it goes back to image `backTo`.
+- A movement's `speed` is in eighths of a pixel per tick. `directions` is a bit mask of the possible starting directions.
+- The `steps` of a path are `[speed, x, y, pause]`.
 - `fadeIn` and `fadeOut` say how an object appears and disappears, besides its animations: the `effect` and
   its length in `ms`.
   - `fade` turns transparent, `burn` turns red and then transparent, `zoom` shrinks, `mosaic` vanishes in small squares and
@@ -37,11 +42,3 @@ Building the game does not need the original.
   object marked `template` is not in the level at the start. The rules create it later.
 - A backdrop that is not solid clears the walls below it. Caves is one solid rock with floors drawn over it.
 - `blend: "or"` combines the bits of the colour with the picture behind it.
-
-## Objects
-
-- Animations are listed by name, then by direction. Direction 0 is right, 8 is up, 16 is left and 24 is down.
-- An animation's `speed` is `[slowest, fastest]` in percent of one image per tick. There are 50 ticks per second.
-- `repeat` 0 means for ever. When repeating, it goes back to image `backTo`.
-- A movement's `speed` is in eighths of a pixel per tick. `directions` is a bit mask of the possible starting directions.
-- The `steps` of a path are `[speed, x, y, pause]`.

@@ -1,49 +1,49 @@
 # Triumph Online
 
-A top-down game of armies against alien bugs, a remake of *Triumph! War 2099*.
-You lead a squad of AI troops through a campaign, skirmishes and online matches.
+Lead an army against the Kratte, a race of alien bugs. Your troops fight by themselves. You give the orders, bring in
+reinforcements and try to stay alive.
 
-**Status:** early development. The campaign, skirmishes and online play work. The game uses the official server unless you
-choose another one; its connections are not encrypted yet. A server also hands out a browser version, which has no music.
-See the [implementation plan](docs/implementation-plan.md).
+Triumph Online is a remake of *Triumph! War 2099* from 2001, for Linux, Windows and the browser. It is free, and its code is open.
 
-**Download** the game for Linux or Windows from the [releases](https://github.com/szymor/triumph-online/releases), unpack it
-and start `triumph` or `triumph.exe`. Windows may warn about an unknown publisher, because the program is not signed.
+![The title screen](docs/screenshots/title.jpg)
 
-## About
+- **Campaign:** the nine missions of the original, alone or with up to three others.
+- **Skirmish:** single games on the original's levels, with bots as allies or rivals.
+- **Online:** rooms for up to four players, with chat. You need no account, only a name.
+- **One computer, four players:** share the keyboard, the mouse and gamepads.
 
-| | Original | Remake |
-|---|---|---|
-| **Name** | *Triumph! War 2099* | Triumph Online |
-| **Author** | Anthony Lopes, Darksun Games | Szymon Morawski |
-| **Year** | 2001 | in development |
+## Play
 
-In the original, one to four commanders shared a computer and led an army of AI troops through nine missions against the
-Kratte, a race of alien bugs. Anthony Lopes made its graphics, sounds, code and levels, all with Clickteam's Click & Create.
+1. Download the game for Linux or Windows from the [releases](https://github.com/szymor/triumph-online/releases).
+2. Unpack it and start `triumph`, or `triumph.exe` on Windows.
 
-The remake is a new program in Go. It follows the original's rules, uses its graphics, sounds, music and levels, and adds
-skirmishes, online play, bots and new screens. It is an unofficial fan project, not affiliated with or endorsed by the
-original's author. See [CREDITS.md](CREDITS.md).
+Windows may warn about an unknown publisher, because the program is not signed.
+
+Every game server also has a browser version, which needs no download and has no music. Open the server's address in a
+current Chrome, Edge or Firefox.
+
+"How to play" in the title menu explains every unit and pickup.
 
 ## Controls
-
-These are the first keys of player 1:
 
 | Key | Action |
 |---|---|
 | W A S D | Move |
 | V | Fire, open and close doors, use computer terminals |
-| V and B together | Throw a grenade |
 | B, then a direction | Order nearby troops: up attack, left normal, down defend, right follow |
-| B next to a tank or a free cannon | Get in, and out again. Inside you drive or aim, and fire |
-| M | Turn the mouse on or off. The commander aims at the pointer: left button fires, right button gives orders, both throw a grenade |
-| Enter | Chat. Tab switches between everyone and your team. T opens the chat in the lobby and in rooms |
-| Esc, N, F11, F3 | Pause (online games go on), mute, full screen, frame rate and delay |
+| V and B together | Throw a grenade |
+| B next to a tank or a free cannon | Get in, and out again. Inside, you drive or aim, and fire |
+| M | Turn the mouse on or off. You aim at the pointer: the left button fires, the right one gives orders, both throw a grenade |
+| Enter | Chat. Tab switches between everyone and your team. In the lobby and in rooms, T opens the chat |
+| Esc | Pause. Online games go on |
+| N, F11, F3 | Mute, full screen, frame rate and delay |
+
+The menus work with the arrow keys and Enter, the mouse, or a gamepad.
 
 ### Several players at one computer
 
-Up to four people can play the campaign and skirmishes together on one screen. "Players and controls" in the options
-sets how many, and who uses the keyboard, the mouse (one player) or a gamepad. All keys and buttons can be changed there.
+Up to four people can play the campaign and skirmishes on one screen. "Players and controls" in the options sets how many
+there are and who uses the keyboard, the mouse or a gamepad. You can change all keys and buttons there. They start as:
 
 | Player | Move | Fire | Orders |
 |---|---|---|---|
@@ -52,95 +52,55 @@ sets how many, and who uses the keyboard, the mouse (one player) or a gamepad. A
 | 3 | Arrows | Numpad * | Numpad - |
 | 4 | Gamepad: left stick or D-pad | Right trigger | Left trigger |
 
-Fire and orders together throw a grenade.
+The right stick of a gamepad aims. Many keyboards miss keys when several players hold some at once, but gamepads do not.
 
-The right stick of a gamepad aims, which can be turned off. Many keyboards miss keys when several players hold some at once;
-gamepads do not. In online games, there is one player at each computer.
+## Campaign
 
-The menus work with the arrow keys and Enter, with the mouse, or with a gamepad. "How to play" in the title menu explains every unit and
-pickup.
+![Hold Base, the fifth mission: the bugs besiege the base](docs/screenshots/hold-base.jpg)
 
-Progress is saved before each mission, in `triumph-online` in your settings folder (`~/.config` on Linux, `%AppData%` on
-Windows). Merits buy supplies before a mission, such as troops or a tank.
-A lost mission can be tried again for 100 merits. Without enough merits, the campaign is over.
+Each mission begins with a briefing. You win when all bugs and eggs are gone and the mission's own goals are met. If you
+die, you come back after 10 seconds, as long as some of your army is left.
 
-### Skirmish
+![The briefing of the third mission](docs/screenshots/briefing.jpg)
 
-A single game on any of the nine levels, with up to four commanders: people at this computer, and bots as allies or rivals:
+Killed bugs earn merits, and lost soldiers cost some. Merits buy supplies for the next mission, such as grenades, a squad or
+a tank. They also pay for another try after a defeat, which costs 100. Without enough merits, the campaign is over.
 
-- **Extermination:** destroy every bug and egg.
-- **Survival:** hold out against waves of bugs that keep growing. The best wave is kept for each level and difficulty.
-- **Army vs Army:** up to four commanders with their own armies, alone or in teams, and no bugs. Not available on Inside
-  1st level.
+The game saves your progress before each mission, in the folder `triumph-online` in `~/.config` on Linux and in `%AppData%` on
+Windows.
 
-### Online
+![Crystal Chamber, the last mission](docs/screenshots/crystal-chamber.jpg)
 
-Up to four players share a room, which is either public or needs its code. The host chooses the mode (the campaign too),
-the level and the bots. Bots also take over for players who lose their connection. They have a minute to come back.
-`/mute` and a name hides what somebody writes.
+## Skirmish
 
-Anyone can host a server, at home for friends or on the internet with encryption: see [Hosting a server](docs/hosting.md).
+- **Extermination:** destroy every bug and every egg.
+- **Survival:** hold out against waves of bugs that keep growing. The game remembers your best wave for each level and
+  difficulty.
+- **Army vs Army:** up to four commanders lead their own armies, alone or in teams. There are no bugs. Every level but Inside
+  1st level has it.
 
-## Building
+![Army vs Army: two teams fight around a base](docs/screenshots/army-vs-army.jpg)
 
-You need Go 1.27 or newer. On Linux you also need a C compiler and the X11, OpenGL and ALSA development files.
+The [skirmish rules](docs/skirmish-rules.md) have all the numbers.
 
-```bash
-go run ./cmd/triumph
-```
+## Online
 
-To start at a later mission, for testing (nothing is saved):
+Join a public room, or enter the code of a private one. You can also open your own: the host chooses the mode, the level and
+the bots, and can play the campaign with the others too. There is one player at each computer.
 
-```bash
-go run ./cmd/triumph -mission 7
-```
+If you lose your connection, a bot plays for you, and you have a minute to come back. `/mute` and a name hides what somebody
+writes.
 
-To see how many full rooms this computer can run at once, without graphics:
+You can also play on a server of your own, at home or on the internet: see [Hosting a server](docs/hosting.md). Players
+choose the server in the options.
 
-```bash
-go run ./cmd/triumph-load
-```
+## About
 
-The browser version is part of the server. To try it, build both and open <http://localhost:2099>:
+*Triumph! War 2099* was made by Anthony Lopes of Darksun Games, who created its graphics, sounds, code and levels. This
+remake by Szymon Morawski is a new program. It follows the original's rules and uses its graphics, sounds, music and levels. It
+is an unofficial fan project, not affiliated with or endorsed by the original's author.
 
-```bash
-./scripts/web.sh
-go run ./cmd/triumph-server
-```
-
-Before committing, run all checks and build every platform into `build/`. This also needs Python 3 with numpy and Pillow, and
-Chromium or Chrome:
-
-```bash
-./scripts/check.sh
-```
-
-GitHub runs the same checks on every push to `master` and on every pull request. `./scripts/check.sh rules` runs only one part;
-the script lists them all.
-
-To build the downloads of the current commit into `build/release/`:
-
-```bash
-./scripts/release.sh
-```
-
-Versions have no numbers: each one is a commit, named by the first seven characters of its hash. A release has the tag
-`build-` and this hash.
-
-To publish the newest commit of `master`, open [Release](https://github.com/szymor/triumph-online/actions/workflows/release.yml)
-on GitHub and press "Run workflow". If all checks pass, this makes the release and removes the older ones.
-
-## Where things are
-
-- [`assets/`](assets): graphics, sounds and levels exported from the original, and their file formats
-- [`docs/hosting.md`](docs/hosting.md): how to run a server, and [`deploy/`](deploy) the files for it
-- [`docs/implementation-plan.md`](docs/implementation-plan.md): what is built and what comes next
-- [`docs/original-rules.md`](docs/original-rules.md): how the original game behaves
-- [`docs/skirmish-rules.md`](docs/skirmish-rules.md): the rules of the skirmish modes
-- [`internal/sim/ai/`](internal/sim/ai): the Lua scripts that decide what soldiers and bugs do
-- [`tools/extract/`](tools/extract): the exporter. It needs the original game, which is not included here
-
-## Licence
-
-The code is licensed under the [GNU GPL, version 3](LICENSE). Assets from the original game are not covered by it; see
+The code is licensed under the [GNU GPL, version 3](LICENSE). The original's assets are not covered by it; see
 [CREDITS.md](CREDITS.md).
+
+To build the game or change it, start with [Development](docs/development.md).

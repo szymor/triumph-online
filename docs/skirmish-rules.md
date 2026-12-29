@@ -1,7 +1,7 @@
 # Skirmish rules
 
 The original only has the campaign. These rules are new. Everything not listed here works as in the
-[original rules](original-rules.md). The code is in `internal/sim/modes.go`.
+[campaign](original-rules.md). The code is in `internal/sim/modes.go`.
 
 ## All modes
 
@@ -30,6 +30,7 @@ The original only has the campaign. These rules are new. Everything not listed h
 
 ## Army vs Army
 
+- Not on Inside 1st level: its long corridors keep the armies apart, so most matches ran into sudden death.
 - No bugs, eggs, growplants or trucks. All doors start open and unlocked.
 - Each commander starts with 8 troops at a corner of the level. Chance decides which corner. Teammates get neighbouring ones.
 - **Health in hits:** troops 4, commanders 6. A suit takes 3 more. Tanks, ground bots and cannons are as in the campaign.
