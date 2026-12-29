@@ -77,7 +77,7 @@ func (g *Game) supply() {
 		g.sound.play("joint4")
 		g.screen = briefed
 	}
-	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: items, chosen: len(items) - 1, apart: true}
+	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: items, chosen: len(items) - 1, apart: 1}
 	g.screen = supplied
 }
 
@@ -96,7 +96,7 @@ func (g *Game) shopMenu() {
 		g.roomMenu()
 	}
 	g.setItems(append(items, item{label: "Back", act: func() { g.back() }}))
-	g.menu.apart = true
+	g.menu.apart = 1
 }
 
 // roomCampaign returns what a room says about its campaign.

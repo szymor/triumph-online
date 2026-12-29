@@ -113,36 +113,40 @@ func spread(lines []line, face *text.GoTextFace, x, y, width float64) ([]word, f
 func (g *Game) title() {
 	g.screen, g.fighting = titled, false
 	g.sound.playMusic("ncar-mix", true)
-	saved := g.store.campaign()
-	m := menu{top: 322, left: titleLeft, width: 440}
-	if saved != nil {
-		label := fmt.Sprintf("Continue: mission %d", saved.Mission)
-		if saved.Finished() {
-			label = "Continue: the ending"
-		}
-		m.items = append(m.items, item{label: label, act: func() {
+	var items []item
+	if saved := g.store.campaign(); saved != nil {
+		items = append(items, item{label: "Continue", below: g.whereabouts(saved), act: func() {
 			g.campaign = *saved
 			g.resume()
 		}})
 	}
-	m.items = append(m.items, item{label: "New campaign", act: func() {
-		if saved == nil {
-			g.newCampaign()
-			return
-		}
-		g.menu = menu{top: 322, left: titleLeft, width: 440, chosen: 1, items: []item{
-			{label: "Give up the saved campaign", act: g.newCampaign}, {label: "Back", act: g.title}}}
-	}},
-		item{label: "Skirmish", act: g.setup},
-		item{label: "Online", act: g.online},
-		item{label: fmt.Sprintf("Players: %d", g.settings.Players), act: func() { g.choosePlayers(g.title) }},
-		item{label: "Options", act: func() { g.options(g.title) }},
-		item{label: "How to play", act: g.help},
-		item{label: "About", act: g.about})
-	if !inBrowser { // the browser closes the page
-		m.items = append(m.items, item{label: "Quit", act: func() { g.quit = true }})
+	// Who comes back from a page finds its line chosen.
+	page := func(label string, open func()) item {
+		return item{label: label, act: func() { g.place = label; open() }}
 	}
-	g.menu = m
+	items = append(items, page("New campaign", g.plan), page("Skirmish", g.setup), page("Online", g.online),
+		page("Options", func() { g.options(g.title) }), page("How to play", g.help), page("About", g.about))
+	apart := 1
+	if !inBrowser { // the browser closes the page
+		items = append(items, item{label: "Quit", act: func() { g.quit = true }})
+		apart++
+	}
+	g.menu = menu{top: 300, left: titleLeft, width: 440, tall: 40, apart: apart, items: items}
+	for n, i := range items {
+		if i.label == g.place {
+			g.menu.chosen = n
+		}
+	}
+	g.place = ""
+}
+
+// whereabouts describes a saved campaign in a line.
+func (g *Game) whereabouts(s *campaign.State) string {
+	where := "The ending"
+	if !s.Finished() {
+		where = fmt.Sprintf("Mission %d: %s", s.Mission, g.levelName(s.Mission))
+	}
+	return fmt.Sprintf("%s, %s, %d merits", where, difficultyNames[s.Difficulty-1], s.Merits)
 }
 
 const titleLeft = 64
@@ -157,6 +161,7 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 	// The picture has the shape of an old screen. The camera shows its upper part, where the faces are.
 	g.camera(dst, g.image("ui/background.png"), daylight, 1, 1.36+0.02*math.Sin(t*0.2), 512, 300+14*math.Sin(t*0.13))
 	g.ramp(dst, 0, 0, 760, ScreenHeight, faded(color.RGBA{4, 10, 24, 255}, 0.94))
+	g.ramp(dst, 0, 0, 620, ScreenHeight, faded(color.RGBA{4, 10, 24, 255}, 0.8)) // the text has to be easy to read
 	daylight.drift(dst, t, 0.8)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(titleLeft-20, 56)
@@ -164,12 +169,14 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 	if g.screen == starting {
 		fadeAt(dst, "Press any key", g.text.menu, titleLeft+18, 352, text.AlignStart, yellow, 0.65+0.35*math.Sin(t*4))
 	} else {
-		g.drawMenu(dst, &g.menu)
+		g.drawArriving(dst, &g.menu)
 	}
-	pen(dst, "Remake by Szymon Morawski, after Triumph! War 2099 by Anthony Lopes, 2001", g.text.small, ScreenWidth-24, ScreenHeight-32, text.AlignEnd, grey)
+	pen(dst, "Remake by Szymon Morawski", g.text.small, titleLeft+18, ScreenHeight-50, text.AlignStart, grey)
+	pen(dst, "After Triumph! War 2099 by Anthony Lopes, 2001", g.text.small, titleLeft+18, ScreenHeight-30, text.AlignStart, grey)
 }
 
 func (g *Game) newCampaign() {
+	g.place = "" // from now on, there is a campaign to continue
 	g.campaign = campaign.New(g.settings.Difficulty, g.settings.Cap)
 	g.resume()
 }
@@ -227,8 +234,6 @@ func (g *Game) options(back func()) {
 		}}
 	}
 	again := func() { g.options(back) }
-	difficulty := number("Difficulty", &s.Difficulty, 1, campaign.MinDifficulty, campaign.MaxDifficulty)
-	difficulty.value = func() string { return difficultyNames[s.Difficulty-1] }
 	hinted := func(i item, hint string) item {
 		i.hint = hint
 		return i
@@ -240,9 +245,6 @@ func (g *Game) options(back func()) {
 		back()
 	}
 	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: []item{
-		hinted(difficulty, "How dangerous the bugs are. It counts from the next new campaign. A skirmish has its own."),
-		hinted(number("Army size (craze-o-meter)", &s.Cap, 5, campaign.MinCap, campaign.MaxCap),
-			"How many units may fight at the same time. It counts from the next new campaign. A skirmish has its own."),
 		number("Sound volume", &s.Sound, 1, 0, maxVolume),
 		number("Music volume", &s.Music, 1, 0, maxVolume),
 		{label: "Players and controls", value: func() string { return fmt.Sprint(len(g.playing())) },
@@ -277,7 +279,7 @@ func (g *Game) drawOptions(dst *ebiten.Image) {
 
 // Most of the instructions are the original's, with corrected language, in assets/help.txt.
 
-const controlsHelp = `These are the first keys of player 1. "Players" in the title menu changes them, and adds up to three more players at the same computer, with keys of their own, a mouse or gamepads.
+const controlsHelp = `These are the first keys of player 1. "Players and controls" in the options changes them, and adds up to three more players at the same computer, with keys of their own, a mouse or gamepads.
 
 W A S D or arrow keys: move.
 V: fire. Hold it to keep firing.

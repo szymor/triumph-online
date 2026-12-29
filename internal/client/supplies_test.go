@@ -108,7 +108,7 @@ func TestSuppliesOfRoom(t *testing.T) {
 			t.Errorf("reserve squads: %q", s)
 		}
 		g.back()
-		if g.shopping || g.menu.apart {
+		if g.shopping || g.menu.apart != 0 {
 			t.Error("the page is still open")
 		}
 		g.choose(t, "Supplies")

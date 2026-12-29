@@ -178,6 +178,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 	g.applySettings()
 	g.title()
 	g.choose(t, "New campaign")
+	g.choose(t, "Begin")
 	if g.screen != briefed || g.level.Name != "Desert Canyon" {
 		t.Fatalf("screen %d, level %q", g.screen, g.level.Name)
 	}
@@ -194,6 +195,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 
 	// Every mission has a briefing that leaves room for the results.
 	g.choose(t, "New campaign")
+	g.choose(t, "Begin")
 	for n := 1; n <= campaign.Missions; n++ {
 		if g.screen != briefed || g.campaign.Mission != n || g.level.Number != n {
 			t.Fatalf("screen %d, mission %d, level %d; want mission %d", g.screen, g.campaign.Mission, g.level.Number, n)
@@ -208,7 +210,7 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 			// Another program run continues where this one stopped.
 			g = newTestGame(t, files)
 			g.title()
-			g.choose(t, "Continue: mission 5")
+			g.choose(t, "Continue")
 			g.finish(t)
 			g.choose(t, "Yes")
 			if g.campaign.Merits != 4*50*4-100 {

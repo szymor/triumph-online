@@ -135,6 +135,7 @@ func (g *Game) Draw(dst *ebiten.Image) {
 		g.drawIntro(dst)
 	} else {
 		g.draw(dst, g.screen)
+		g.fadeIn(dst)
 	}
 }
 
@@ -150,6 +151,8 @@ func (g *Game) draw(dst *ebiten.Image, s screen) {
 		g.drawAbout(dst)
 	case helped:
 		g.drawHelp(dst)
+	case planned:
+		g.drawPlan(dst)
 	case arranged:
 		g.drawSetup(dst)
 	case reported:

@@ -147,6 +147,7 @@ func TestChangingKeys(t *testing.T) {
 	g.settings.Muted = true
 	g.applySettings()
 	g.title()
+	g.choose(t, "Options")
 	g.choose(t, "Players")
 	g.change(t, "Players at this computer", "3")
 	if w := g.warnings(); len(w) != 0 {
@@ -183,7 +184,8 @@ func TestChangingKeys(t *testing.T) {
 		t.Errorf("reset to %+v", c)
 	}
 	g.choose(t, "Back")
-	if g.choose(t, "Back"); g.screen != titled {
+	g.choose(t, "Back")
+	if g.choose(t, "Back"); g.screen != titled || g.menu.items[g.menu.chosen].label != "Options" {
 		t.Errorf("screen %d", g.screen)
 	}
 }

@@ -37,6 +37,7 @@ const (
 	starting screen = iota // waits for a key, because browsers allow no sound before that
 	titled
 	optioned
+	planned // the setup of a new campaign
 	helped
 	aboutShown
 	tuned // the players at this computer and their keys
@@ -92,6 +93,11 @@ type Game struct {
 	shopping   bool // the supplies of a room
 	turned     int  // ticks on the way from the briefing to the supplies
 	layer      *ebiten.Image
+	place      string // the line of the title's menu whose page is open
+	givenUp    string // the saved campaign that a new one replaces
+	before     screen // the last one
+	seen       screen // the one whose time is counted
+	entered    int    // ticks since it has opened
 	levelNames map[int]string
 	test       *session.Conn
 	tested     string // what came out
@@ -236,7 +242,7 @@ func (g *Game) Update() error {
 		}
 	case titled, failed, reported:
 		g.menu.update()
-	case optioned, arranged, supplied:
+	case optioned, planned, arranged, supplied:
 		if escape {
 			g.back()
 		} else {
@@ -279,6 +285,7 @@ func (g *Game) Update() error {
 	case prompted:
 		g.prompt.update(g)
 	}
+	g.follow()
 	if g.err != nil {
 		return g.err
 	}

@@ -79,10 +79,7 @@ func (g *Game) suppliesLabel() string {
 // drawTurn draws the way between the two pages. t is the time of the briefing.
 func (g *Game) drawTurn(dst *ebiten.Image, t, turn float64) {
 	g.space(dst, orbit, seconds())
-	if g.layer == nil {
-		g.layer = ebiten.NewImage(ScreenWidth, ScreenHeight)
-	}
-	g.layer.Clear()
+	g.blank()
 	carry := !g.shopping
 	if turn < turnHalf {
 		gone := part(turn, 0, turnHalf)

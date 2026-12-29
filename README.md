@@ -42,8 +42,8 @@ These are the first keys of player 1:
 
 ### Several players at one computer
 
-Up to four people can play the campaign and skirmishes together on one screen. "Players" in the title menu sets how many,
-and who uses the keyboard, the mouse (one player) or a gamepad. All keys and buttons can be changed there.
+Up to four people can play the campaign and skirmishes together on one screen. "Players and controls" in the options
+sets how many, and who uses the keyboard, the mouse (one player) or a gamepad. All keys and buttons can be changed there.
 
 | Player | Move | Fire | Orders |
 |---|---|---|---|

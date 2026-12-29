@@ -439,6 +439,7 @@ func (g *Game) setItems(items []item) {
 		}
 	}
 	g.menu.items, g.menu.top, g.menu.left, g.menu.width, g.menu.dense = items, pageTop, pageLeft, mainWidth, true
+	g.menu.tall, g.menu.apart = 0, 0
 	g.menu.chosen = min(chosen, len(items)-1)
 }
 

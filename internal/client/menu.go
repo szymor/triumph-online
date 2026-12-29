@@ -17,6 +17,7 @@ type item struct {
 	change func(by int)
 	hint   string // explains the line, in the options
 	note   string // in grey, between the label and the value
+	below  string // in small letters, under the label
 }
 
 type menu struct {
@@ -26,7 +27,8 @@ type menu struct {
 	left   int
 	width  int
 	dense  bool // smaller lines, for long menus
-	apart  bool // some space above the last line
+	apart  int  // how many of the last lines stand apart from the others
+	tall   int  // the height of a line, if it is not the usual one
 	mx, my int
 	opened bool // a pointer that rests on a new menu chooses nothing
 }
@@ -36,12 +38,25 @@ func (m *menu) rect(i int) image.Rectangle {
 	if m.dense {
 		height = 38
 	}
+	if m.tall > 0 {
+		height = m.tall
+	}
 	y := m.top + i*height
-	if m.apart && i >= len(m.items)-1 {
+	for n := range m.items[:min(i, len(m.items))] {
+		if m.items[n].below != "" {
+			y += belowHeight
+		}
+	}
+	if m.apart > 0 && i >= len(m.items)-m.apart {
 		y += 18
+	}
+	if i < len(m.items) && m.items[i].below != "" {
+		height += belowHeight
 	}
 	return image.Rect(m.left, y, m.left+m.width, y+height-4)
 }
+
+const belowHeight = 24
 
 // bottom is the position below the last line.
 func (m *menu) bottom() int { return m.rect(len(m.items)).Min.Y }
@@ -95,6 +110,10 @@ func (g *Game) drawMenu(dst *ebiten.Image, m *menu) {
 			c, v = white, yellow
 			g.ramp(dst, x, y, w, h, faded(friend, 0.38))
 			vector.FillRect(dst, float32(x), float32(y), 4, float32(h), yellow, false)
+		}
+		if i.below != "" {
+			h -= belowHeight
+			pen(dst, fit(i.below, g.text.small, w-32), g.text.small, x+18, y+h-3, text.AlignStart, v)
 		}
 		y += (h - face.Size*1.25) / 2
 		pen(dst, i.label, face, x+18, y, text.AlignStart, c)
