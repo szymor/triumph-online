@@ -46,6 +46,7 @@ func (m *mission) adapt(mode Mode) {
 		return
 	}
 	m.goals, m.alarm, m.siege, m.siegeKrates, m.siegeAdvanced, m.crystal = nil, 0, 0, 0, 0, false
+	m.firm = false
 	if mode == Extermination {
 		return
 	}

@@ -171,7 +171,7 @@ commander.
 | Chemical tank | 7 | A grenade explosion does 5. Leaves slime |
 | Fire, slime | – | 1 damage to bugs every 0.4 s |
 | Door | none in 3–4, 15 in 5, 5 in 6–9 | Only bugs damage doors |
-| Breakable wall, glass | 5 | Only bugs damage them |
+| Breakable wall, glass | 5 | Only bugs damage them. The walls of mission 4 never break |
 | Crystal | 7 | Only bugs damage it |
 
 A big explosion does 10 to eggs and Advanced Krates, and kills Krates.
@@ -285,6 +285,7 @@ part in the game.
 | Tank, ground bot | Turn transparent in 1.01 s, under the explosion (measured) |
 | Slime | Turns transparent in 1.13 s |
 | Shield | Zooms away in 0.56 s. That it shrinks to its centre is a **guess** |
+| Dust of a broken wall or glass | Three puffs. From mission 5 on, they fly in random directions and are gone when they stop, after 0.18 s (measured). Before, they stay where they are |
 | Tractor beam | Opens from its middle in 2 s and closes in 2 s |
 | Mission Complete, Mission Failed | Appear in squares of 8 pixels in 1.01 s and vanish in 2 s (measured) |
 
@@ -310,6 +311,8 @@ The mission's music starts when the level begins to open, but nothing moves and 
 - **Supplies:** the original spends merits only on another try. Here they also buy grenades, troops, armour, a plasma gun, a
   tank and reserve squads before a mission. Who buys nothing plays by the original's rules.
 - **SMAC suit:** it takes every kind of hit for its commander.
+- **Broken walls:** their dust always disappears. In mission 3 of the original, nothing removes it. The walls of Retake Base
+  hold in the campaign, as in the original, but can break in skirmishes.
 - **Doors:** a door does not close on a unit. In the original the unit gets stuck.
 - **Arrivals:** troops from a zipline, bugs that arrive during a siege and jumping bugs never land inside a wall, where
   nobody could reach them.

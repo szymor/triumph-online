@@ -121,11 +121,11 @@ func (w *World) structures() {
 	}
 	for _, k := range [...]Kind{BreakableWall, Glass} {
 		for _, b := range w.units[k] {
-			if b.damage < 5 {
+			if b.damage < 5 || k == BreakableWall && w.mission.firm {
 				continue
 			}
 			w.say(soundShatter)
-			w.shoot(Dust, b)
+			w.shoot(Dust, b).Dir = uint8(w.rand.IntN(32))
 			w.add(Dust, b.px()-1, b.py()+31)
 			w.add(Dust, b.px(), b.py()+58)
 			w.kill(b)

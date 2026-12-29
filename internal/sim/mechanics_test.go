@@ -1,6 +1,9 @@
 package sim
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // cleared is a mission without any units, items or eggs, but with its doors and terminals.
 func cleared(t *testing.T, number int) *World {
@@ -120,6 +123,48 @@ func TestSpitBreaksWallsAndDoors(t *testing.T) {
 	}
 	if !b.gone || w.solid.At(x, y) {
 		t.Errorf("the wall survived with %d damage", b.damage)
+	}
+}
+
+func TestWallsOfRetakeBase(t *testing.T) {
+	for _, mode := range []Mode{Campaign, Extermination, Survival, Versus} {
+		w := missionWorld(t, 4, Config{Mode: mode, Players: 2, Teams: [MaxPlayers]int{0, 1}})
+		b := w.units[BreakableWall][0]
+		b.damage = 5
+		w.run(2, Input{})
+		if b.gone != (mode != Campaign) {
+			t.Errorf("mode %v: a wall with 5 damage is gone: %v", mode, b.gone)
+		}
+	}
+}
+
+func TestDust(t *testing.T) {
+	for number, most := range map[int]int{3: 12, 5: 9, 9: 9} {
+		w := cleared(t, number)
+		directions := map[uint8]bool{}
+		for _, b := range slices.Clone(w.units[BreakableWall]) {
+			b.damage = 5
+			w.Step([]Input{{}})
+			ticks, frame := 0, uint8(0)
+			for ; w.count(Dust)+len(w.added) > 0; ticks++ {
+				for i, d := range w.units[Dust] {
+					if d.frame < frame && i == 0 {
+						t.Fatalf("mission %d: the dust starts again", number)
+					}
+					if i == 0 {
+						frame = d.frame
+						directions[d.Dir] = true
+					}
+				}
+				w.Step([]Input{{}})
+			}
+			if ticks < most-1 || ticks > most+1 {
+				t.Errorf("mission %d: the dust stayed for %d ticks, want about %d", number, ticks, most)
+			}
+		}
+		if number > 4 && len(directions) < 3 {
+			t.Errorf("mission %d: the first dust flies only in %d directions", number, len(directions))
+		}
 	}
 }
 

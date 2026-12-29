@@ -932,7 +932,8 @@ func (w *World) effects() {
 	}
 	for _, k := range [...]Kind{PlasmaFlash, BigExplosion, Smoke, Splat, Blood, Bite, Shield, DeadGunner, Dust, Blaze, Slime} {
 		for _, e := range w.units[k] {
-			if e.finished {
+			// The dust of missions 5 to 9 flies, and is gone when it stops.
+			if e.finished || k == Dust && e.speed == 0 && e.def.object.Speed > 0 {
 				w.kill(e)
 			}
 		}

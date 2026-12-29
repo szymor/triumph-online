@@ -21,6 +21,7 @@ type mission struct {
 	fires    bool // burnt-out drums leave a fire
 	jumpers  int  // the most jumping bugs at one time
 	crushing bool // bugs that stop inside a wall die
+	firm     bool // nothing destroys breakable walls
 
 	alarm                 int // seconds
 	siege                 int // when bugs start to arrive, in seconds
@@ -52,7 +53,7 @@ func missionFor(number int) mission {
 		m.unlockedItems = [2]int{705, 243}
 	case 4:
 		m.locked, m.unlocker = []uint8{2, 4, 5}, 1
-		m.fires, m.removeAdvanced = true, true
+		m.fires, m.removeAdvanced, m.firm = true, true, true
 		m.keepOut, m.unlockedItems = [2]int{675, 272}, [2]int{705, 243}
 	case 5:
 		m.earliestWin, m.alarm, m.siege, m.siegeKrates = 30, 22, 25, 200
