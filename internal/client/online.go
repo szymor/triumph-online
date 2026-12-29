@@ -248,7 +248,7 @@ func (g *Game) hear(r *protocol.Reply) {
 	n := g.net
 	switch r.Type {
 	case protocol.Welcome:
-		if release.Newer(r.Release, release.Version) {
+		if release.Newer(r.Release, r.Released) {
 			n.newer = r.Release
 		}
 		same := r.Token == n.token // a server that was restarted begins again with the same IDs
@@ -266,7 +266,7 @@ func (g *Game) hear(r *protocol.Reply) {
 		if !n.welcome {
 			g.disconnect()
 			why := r.Error
-			if release.Newer(r.Release, release.Version) {
+			if release.Newer(r.Release, r.Released) {
 				why += " Get version " + r.Release + " at " + release.Page + "."
 			}
 			g.trouble(fmt.Errorf("%w: %s", errRefused, why))

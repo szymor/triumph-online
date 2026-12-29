@@ -49,7 +49,7 @@ A small one is enough: 512 MB of memory and one processor. Each player receives 
    curl https://play.example.org/status
    ```
 
-   It should answer with something like `{"version":"0.1.0","protocol":6,"players":0,"rooms":0}`.
+   It should answer with something like `{"version":"684605f","protocol":6,"players":0,"rooms":0}`.
 
 Players enter only the name, `play.example.org`.
 
@@ -94,7 +94,7 @@ variables, and variables win over the file.
 | `rooms` | Most rooms at one time | 50 |
 | `behind-proxy` | Take the players' addresses from `X-Forwarded-For` | false |
 
-`-config` names the file, and `-version` prints the version.
+`-config` names the file, and `-version` prints the version, which is a commit of this repository.
 
 ## Updates
 

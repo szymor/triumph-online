@@ -3,9 +3,12 @@
 A top-down game of armies against alien bugs, a remake of *Triumph! War 2099*.
 You lead a squad of AI troops through a campaign, skirmishes and online matches.
 
-**Status:** early development. The campaign, skirmishes and online play work. There is no official server yet, so online
-games need your own (see below). The browser version has no music.
+**Status:** early development. The campaign, skirmishes and online play work. The game uses the official server unless you
+choose another one; its connections are not encrypted yet. The browser version has no music.
 See the [implementation plan](docs/implementation-plan.md).
+
+**Download** the game for Linux or Windows from the [releases](https://github.com/szymor/triumph-online/releases), unpack it
+and start `triumph` or `triumph.exe`. Windows may warn about an unknown publisher, because the program is not signed.
 
 ## About
 
@@ -103,11 +106,14 @@ Before committing, run all checks and build every platform into `build/`. This a
 ./scripts/check.sh
 ```
 
-To build the downloads of a version into `build/release/`:
+To build the downloads of the current commit into `build/release/`:
 
 ```bash
-./scripts/release.sh 0.1.0
+./scripts/release.sh
 ```
+
+Versions have no numbers: each one is a commit, named by the first seven characters of its hash. A release has the tag
+`build-` and this hash.
 
 ## Where things are
 

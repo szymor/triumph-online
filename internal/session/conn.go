@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	DefaultServer = "vps-c44a76f3.vps.ovh.net"
+	DefaultServer = "vps-c44a76f3.vps.ovh.net:2099" // not encrypted yet
 	defaultPort   = "2099"
 
 	dialTimeout  = 10 * time.Second

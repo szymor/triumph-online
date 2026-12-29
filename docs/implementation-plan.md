@@ -16,7 +16,7 @@ Single-player comes first, then online play.
 | Online | Nicknames only, public rooms, private rooms with join codes, lobby and match chat |
 | Hosting and CI | GitHub, with GitHub Actions added after the first release (M7) |
 | Code licence | GPL-3.0; it does not cover the original assets |
-| Default server | `vps-c44a76f3.vps.ovh.net`, changeable in settings; anyone can host their own |
+| Default server | `vps-c44a76f3.vps.ovh.net:2099`, changeable in settings; anyone can host their own |
 | Assets | Committed to this repo with credit to Anthony Lopes; music kept separate so it can be replaced |
 
 Not in the first release: accounts, rankings, playable bugs, a level editor, new maps.
@@ -215,18 +215,22 @@ reconnecting. They run on one computer, so a match between people on separate ma
 **Done when** a new player can download the game, join the official server and play, and someone else can host a server
 using only the guide.
 
-**So far:** the server settings, encryption, the systemd unit, the [hosting guide](hosting.md), the version check and
+**Result:** the server settings, encryption, the systemd unit, the [hosting guide](hosting.md), the version check and
 `scripts/release.sh` are done. The packed Linux game and the Windows game under Wine were tried with the packed server.
 In a Debian 12 container, the server was installed by the guide, got its certificate from a local test service
-(Pebble), and was played on over encryption, also behind nginx, and through a crash. Still open: the deployment to the
-VPS, where nginx already uses port 80, the licence of the SoundFont behind the music, and publishing the downloads.
+(Pebble), and was played on over encryption, also behind nginx, and through a crash. The server
+runs on the VPS as the guide describes, without encryption on port 2099, and two players shared a match there over the
+internet. The music stays as it is, although its SoundFont names no licence; [CREDITS.md](../CREDITS.md) says so. The
+downloads are on the [releases page](https://github.com/szymor/triumph-online/releases).
 
 - An address without a port is encrypted if it is a name on the internet, and goes to port 443.
+- The official server is not encrypted for now. M8 needs a certificate, and port 2099 has to stay open then for older
+  copies of the game.
 - The version check only asks the server that the player has chosen, and no one else.
 
 ### M7: Automated builds
 - GitHub Actions runs the check script on every push and pull request.
-- Tagged versions build and publish the Linux, Windows and server downloads.
+- Tags such as `build-684605f` build and publish the Linux, Windows and server downloads.
 
 **Done when** a pushed tag produces a complete release without manual steps.
 

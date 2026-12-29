@@ -45,7 +45,7 @@ const (
 
 // What servers answer.
 const (
-	Welcome = "welcome" // ID, Token, Release
+	Welcome = "welcome" // ID, Token, Release, Released
 	Rooms   = "rooms"   // Rooms
 	InRoom  = "room"    // Room
 	Left    = "left"    // the room. Error says why if it was not the player's own wish
@@ -81,7 +81,8 @@ type Reply struct {
 	Chat  *Chat      `json:"chat,omitempty"`
 	Error string     `json:"error,omitempty"`
 
-	Release string `json:"release,omitempty"` // the server's version of the game, with Welcome and Refused
+	Release  string `json:"release,omitempty"`  // the server's version of the game, with Welcome and Refused
+	Released int64  `json:"released,omitempty"` // when it was made, in seconds since 1970
 }
 
 // Settings are what the host of a room chooses.

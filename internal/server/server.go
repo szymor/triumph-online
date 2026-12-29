@@ -333,7 +333,7 @@ func (s *Server) hello(c *client, q *protocol.Request) bool {
 		if q.Version < protocol.Version {
 			why = "This server needs a newer version of the game."
 		}
-		c.reply(protocol.Reply{Type: protocol.Refused, Error: why, Release: release.Version})
+		c.reply(protocol.Reply{Type: protocol.Refused, Error: why, Release: release.Version, Released: release.Date})
 		return false
 	}
 	c.name = protocol.Clean(q.Name, protocol.MaxName)
@@ -352,7 +352,7 @@ func (s *Server) hello(c *client, q *protocol.Request) bool {
 		c.id, c.token = s.lastID, rand.Text()
 	}
 	s.clients[c] = true
-	c.reply(protocol.Reply{Type: protocol.Welcome, ID: c.id, Token: c.token, Release: release.Version})
+	c.reply(protocol.Reply{Type: protocol.Welcome, ID: c.id, Token: c.token, Release: release.Version, Released: release.Date})
 	if old != nil {
 		s.back(c, old)
 	} else {

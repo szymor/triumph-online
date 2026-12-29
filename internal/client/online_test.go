@@ -180,11 +180,16 @@ func TestBrokenServerAnswers(t *testing.T) {
 		}
 	}
 	// Only a newer version is worth a notice.
-	release.Version = "0.2.0"
-	defer func() { release.Version = "" }()
-	for out, want := range map[string]string{"0.1.0": "", "0.2.0": "", "buy this": "", "0.3.0": "0.3.0"} {
+	version, date := release.Version, release.Date
+	release.Version, release.Date = "684605f", 1000
+	defer func() { release.Version, release.Date = version, date }()
+	for out, date := range map[string]int64{"684605f": 1000, "0fbd7db": 999, "buy it!": 2000, "4bcd272": 1001} {
+		want := ""
+		if out == "4bcd272" {
+			want = out
+		}
 		g.net.newer = ""
-		if g.hear(&protocol.Reply{Type: protocol.Welcome, ID: 1, Release: out}); g.net.newer != want {
+		if g.hear(&protocol.Reply{Type: protocol.Welcome, ID: 1, Release: out, Released: date}); g.net.newer != want {
 			t.Errorf("a server with version %q: %q is out", out, g.net.newer)
 		}
 	}
