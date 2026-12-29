@@ -6,6 +6,7 @@ require (
 	github.com/coder/websocket v1.8.17
 	github.com/hajimehoshi/ebiten/v2 v2.10.7
 	github.com/yuin/gopher-lua v1.1.2
+	golang.org/x/crypto v0.62.0
 	golang.org/x/image v0.49.0
 )
 
@@ -19,6 +20,7 @@ require (
 	github.com/jfreymuth/pulse v0.1.3 // indirect
 	github.com/jfreymuth/vorbis v1.0.2 // indirect
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect

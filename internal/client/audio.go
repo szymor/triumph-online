@@ -18,7 +18,7 @@ const (
 )
 
 type sound struct {
-	ctx    *audio.Context
+	ctx    *audio.Context // nil without sound
 	pcm    map[string][]byte
 	voices []*audio.Player
 	music  *audio.Player
@@ -27,7 +27,10 @@ type sound struct {
 	tunes  float64
 }
 
-func newSound() *sound {
+func newSound(silent bool) *sound {
+	if silent {
+		return &sound{}
+	}
 	ctx := audio.CurrentContext() // there can only be one
 	if ctx == nil {
 		ctx = audio.NewContext(sampleRate)
@@ -37,6 +40,9 @@ func newSound() *sound {
 
 // play starts a sound effect. A sound that cannot be read is logged once and then ignored.
 func (s *sound) play(name string) {
+	if s.ctx == nil {
+		return
+	}
 	pcm, known := s.pcm[name]
 	if !known {
 		var err error
@@ -75,6 +81,9 @@ func decode(name string) ([]byte, error) {
 
 // playMusic replaces the current music, unless it is the same. The browser version has none.
 func (s *sound) playMusic(name string, loop bool) {
+	if s.ctx == nil {
+		return
+	}
 	if s.music != nil && s.tune == name {
 		s.music.Play()
 		return

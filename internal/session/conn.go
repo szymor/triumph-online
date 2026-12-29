@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"strings"
 	"sync"
@@ -24,13 +25,19 @@ const (
 	silence      = 5 * time.Second // without an answer, the connection is dead, and a new one works sooner
 )
 
-// Address turns what a player has typed into the URL of a server. The port and the scheme may be left out.
+// Address turns what a player has typed into the URL of a server. The port and the scheme may be left out:
+// a name on the internet stands for an encrypted server, and anything else for one without encryption, such
+// as a friend's computer.
 func Address(s string) (string, error) {
 	s = strings.TrimSpace(s)
-	if !strings.Contains(s, "://") {
+	guess := !strings.Contains(s, "://")
+	if guess {
 		s = "ws://" + s
 	}
 	u, err := url.Parse(s)
+	if err == nil && guess && u.Port() == "" && public(u.Hostname()) {
+		u.Scheme = "wss"
+	}
 	if err != nil || u.Hostname() == "" || u.Scheme != "ws" && u.Scheme != "wss" || u.User != nil || u.RawQuery != "" {
 		return "", errors.New("this is not a server address")
 	}
@@ -39,6 +46,12 @@ func Address(s string) (string, error) {
 	}
 	u.Path = strings.TrimSuffix(u.Path, "/") + protocol.Path
 	return u.String(), nil
+}
+
+// public reports whether this is a name on the internet.
+func public(host string) bool {
+	return strings.Contains(host, ".") && net.ParseIP(host) == nil && !strings.HasSuffix(host, ".local") &&
+		!strings.HasSuffix(host, ".lan")
 }
 
 // Event is something that a server has sent: a reply, or a packed frame.

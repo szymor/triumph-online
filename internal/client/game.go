@@ -113,12 +113,12 @@ type Game struct {
 }
 
 // New loads the game. A mission other than 0 starts a new campaign there, for testing.
-func New(files storage.Storage, mission int) (*Game, error) {
+func New(files storage.Storage, mission int, silent bool) (*Game, error) {
 	a, err := level.LoadAssets(assets.FS)
 	if err != nil {
 		return nil, err
 	}
-	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(),
+	g := &Game{assets: a, rules: sim.NewRules(a), store: store{files}, sound: newSound(silent),
 		pictures: map[*level.Image]*ebiten.Image{}, scenes: map[string]*ebiten.Image{}, wrapped: map[string][]line{},
 		previews: map[int]*ebiten.Image{}, letters: map[casting][]letter{},
 		uniforms: map[uniform]*ebiten.Image{}, muted: map[int]bool{}, levelNames: map[int]string{}, records: map[string]int{}, skirmish: defaultSkirmish()}

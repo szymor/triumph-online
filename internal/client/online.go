@@ -16,6 +16,7 @@ import (
 	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/campaign"
 	"github.com/szymor/triumph-online/internal/protocol"
+	"github.com/szymor/triumph-online/internal/release"
 	"github.com/szymor/triumph-online/internal/session"
 	"github.com/szymor/triumph-online/internal/sim"
 )
@@ -50,6 +51,7 @@ type online struct {
 	back    bool      // the server has just taken the player back
 	lost    time.Time // when the connection broke, or zero
 	tried   time.Time
+	newer   string // a version that is out, or ""
 	notice  string // an error to show
 	noticed time.Time
 }
@@ -246,7 +248,10 @@ func (g *Game) hear(r *protocol.Reply) {
 	n := g.net
 	switch r.Type {
 	case protocol.Welcome:
-		same := r.ID == n.id
+		if release.Newer(r.Release, release.Version) {
+			n.newer = r.Release
+		}
+		same := r.Token == n.token // a server that was restarted begins again with the same IDs
 		n.id, n.token, n.welcome, n.lost = r.ID, r.Token, true, time.Time{}
 		if !same {
 			missed := n.room != nil
@@ -260,7 +265,11 @@ func (g *Game) hear(r *protocol.Reply) {
 	case protocol.Refused:
 		if !n.welcome {
 			g.disconnect()
-			g.trouble(fmt.Errorf("%w: %s", errRefused, r.Error))
+			why := r.Error
+			if release.Newer(r.Release, release.Version) {
+				why += " Get version " + r.Release + " at " + release.Page + "."
+			}
+			g.trouble(fmt.Errorf("%w: %s", errRefused, why))
 			return
 		}
 		n.tell(r.Error)
@@ -519,6 +528,8 @@ func (g *Game) drawLobby(dst *ebiten.Image) {
 func (g *Game) drawFoot(dst *ebiten.Image, keys string) {
 	if n := g.net; n.notice != "" && time.Since(n.noticed) < 6*time.Second {
 		pen(dst, fit(n.notice, g.text.body, mainWidth), g.text.body, pageLeft, pageBottom-26, text.AlignStart, yellow)
+	} else if n.newer != "" {
+		pen(dst, "Version "+n.newer+" is out: "+release.Page, g.text.body, pageLeft, pageBottom-26, text.AlignStart, yellow)
 	}
 	if g.chat.open {
 		keys = "Enter: send     Esc: cancel"

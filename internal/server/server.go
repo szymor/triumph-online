@@ -19,6 +19,7 @@ import (
 	"github.com/szymor/triumph-online/internal/campaign"
 	"github.com/szymor/triumph-online/internal/level"
 	"github.com/szymor/triumph-online/internal/protocol"
+	"github.com/szymor/triumph-online/internal/release"
 	"github.com/szymor/triumph-online/internal/sim"
 )
 
@@ -63,9 +64,10 @@ type Server struct {
 
 // Status is what a server reports about itself.
 type Status struct {
-	Protocol int `json:"protocol"`
-	Players  int `json:"players"`
-	Rooms    int `json:"rooms"`
+	Version  string `json:"version"`
+	Protocol int    `json:"protocol"`
+	Players  int    `json:"players"`
+	Rooms    int    `json:"rooms"`
 }
 
 func New(cfg Config) (*Server, error) {
@@ -105,7 +107,7 @@ func (s *Server) Close() {
 
 func (s *Server) status(w http.ResponseWriter, _ *http.Request) {
 	s.mu.Lock()
-	v := Status{Protocol: protocol.Version, Players: len(s.clients), Rooms: len(s.rooms)}
+	v := Status{Version: release.Version, Protocol: protocol.Version, Players: len(s.clients), Rooms: len(s.rooms)}
 	s.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	// An error here means the client has gone away.
@@ -331,7 +333,7 @@ func (s *Server) hello(c *client, q *protocol.Request) bool {
 		if q.Version < protocol.Version {
 			why = "This server needs a newer version of the game."
 		}
-		c.refuse(why)
+		c.reply(protocol.Reply{Type: protocol.Refused, Error: why, Release: release.Version})
 		return false
 	}
 	c.name = protocol.Clean(q.Name, protocol.MaxName)
@@ -350,7 +352,7 @@ func (s *Server) hello(c *client, q *protocol.Request) bool {
 		c.id, c.token = s.lastID, rand.Text()
 	}
 	s.clients[c] = true
-	c.reply(protocol.Reply{Type: protocol.Welcome, ID: c.id, Token: c.token})
+	c.reply(protocol.Reply{Type: protocol.Welcome, ID: c.id, Token: c.token, Release: release.Version})
 	if old != nil {
 		s.back(c, old)
 	} else {

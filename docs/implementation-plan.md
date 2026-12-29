@@ -200,7 +200,6 @@ reconnecting. They run on one computer, so a match between people on separate ma
   jitter, loss, freezes and slow lines.
 - **Shots** come from the server, so they appear after the delay, a little behind a running commander.
 - **Campaign:** merits belong to the room and are gone with it. The host can choose any mission to go on from.
-- **Not encrypted** until M6 adds TLS.
 
 ### Remarks before the release (done)
 - Dying bugs burn away, and tanks, shields, slime, the tractor beam and the mission's result have the original's transitions.
@@ -215,6 +214,15 @@ reconnecting. They run on one computer, so a match between people on separate ma
 
 **Done when** a new player can download the game, join the official server and play, and someone else can host a server
 using only the guide.
+
+**So far:** the server settings, encryption, the systemd unit, the [hosting guide](hosting.md), the version check and
+`scripts/release.sh` are done. The packed Linux game and the Windows game under Wine were tried with the packed server.
+In a Debian 12 container, the server was installed by the guide, got its certificate from a local test service
+(Pebble), and was played on over encryption, also behind nginx, and through a crash. Still open: the deployment to the
+VPS, where nginx already uses port 80, the licence of the SoundFont behind the music, and publishing the downloads.
+
+- An address without a port is encrypted if it is a name on the internet, and goes to port 443.
+- The version check only asks the server that the player has chosen, and no one else.
 
 ### M7: Automated builds
 - GitHub Actions runs the check script on every push and pull request.

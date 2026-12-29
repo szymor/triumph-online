@@ -42,7 +42,7 @@ func TestChatText(t *testing.T) {
 
 func newTestGame(t *testing.T, files storage.Storage) *Game {
 	t.Helper()
-	g, err := New(files, 0)
+	g, err := New(files, 0, false)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,7 +19,9 @@ import (
 
 func TestAddress(t *testing.T) {
 	for in, want := range map[string]string{
-		"example.org": "ws://example.org:2099/play", " 10.0.0.1:80 ": "ws://10.0.0.1:80/play",
+		"example.org": "wss://example.org/play", "example.org:2099": "ws://example.org:2099/play",
+		"ws://example.org": "ws://example.org:2099/play", "localhost": "ws://localhost:2099/play", "10.0.0.1": "ws://10.0.0.1:2099/play",
+		"pc.local": "ws://pc.local:2099/play", " 10.0.0.1:80 ": "ws://10.0.0.1:80/play",
 		"wss://example.org/": "wss://example.org/play", "[::1]": "ws://[::1]:2099/play",
 		"": "", "http://example.org": "", "ws://": "", "a b": "", "me:secret@example.org": "",
 	} {

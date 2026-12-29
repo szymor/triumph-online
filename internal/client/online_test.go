@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/szymor/triumph-online/internal/protocol"
+	"github.com/szymor/triumph-online/internal/release"
 	"github.com/szymor/triumph-online/internal/server"
 	"github.com/szymor/triumph-online/internal/session"
 	"github.com/szymor/triumph-online/internal/sim"
@@ -178,10 +179,26 @@ func TestBrokenServerAnswers(t *testing.T) {
 			i.value()
 		}
 	}
+	// Only a newer version is worth a notice.
+	release.Version = "0.2.0"
+	defer func() { release.Version = "" }()
+	for out, want := range map[string]string{"0.1.0": "", "0.2.0": "", "buy this": "", "0.3.0": "0.3.0"} {
+		g.net.newer = ""
+		if g.hear(&protocol.Reply{Type: protocol.Welcome, ID: 1, Release: out}); g.net.newer != want {
+			t.Errorf("a server with version %q: %q is out", out, g.net.newer)
+		}
+	}
 	room := protocol.Room{Settings: protocol.Settings{Level: 99, Difficulty: 40}, Seats: []protocol.Seat{{ID: 3, Team: 12}}}
 	g.hear(&protocol.Reply{Type: protocol.InRoom, Room: &room})
 	if g.net.room != nil {
 		t.Error("accepted a room with impossible settings")
+	}
+
+	// A server that was restarted does not know the room any more, even if it gives out the same ID again.
+	g.net.id, g.net.token, g.net.room, g.screen = 1, "old", &protocol.Room{}, playing
+	g.hear(&protocol.Reply{Type: protocol.Welcome, ID: 1, Token: "new"})
+	if g.net.room != nil || g.screen != lobbied || g.net.notice == "" {
+		t.Errorf("still waits for a game that is gone: screen %d, %q", g.screen, g.net.notice)
 	}
 	g.disconnect()
 }

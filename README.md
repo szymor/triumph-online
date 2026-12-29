@@ -75,13 +75,7 @@ Up to four players share a room, which is either public or needs its code. The h
 the level and the bots. Bots also take over for players who lose their connection. They have a minute to come back.
 `/mute` and a name hides what somebody writes.
 
-To host games, run the server and let the others enter your address under Options, Server. It listens on TCP port 2099:
-
-```bash
-go run ./cmd/triumph-server
-```
-
-`-help` lists its limits. Connections are not encrypted yet; that comes with the first release.
+Anyone can host a server, at home for friends or on the internet with encryption: see [Hosting a server](docs/hosting.md).
 
 ## Building
 
@@ -109,9 +103,16 @@ Before committing, run all checks and build every platform into `build/`. This a
 ./scripts/check.sh
 ```
 
+To build the downloads of a version into `build/release/`:
+
+```bash
+./scripts/release.sh 0.1.0
+```
+
 ## Where things are
 
 - [`assets/`](assets): graphics, sounds and levels exported from the original, and their file formats
+- [`docs/hosting.md`](docs/hosting.md): how to run a server, and [`deploy/`](deploy) the files for it
 - [`docs/implementation-plan.md`](docs/implementation-plan.md): what is built and what comes next
 - [`docs/original-rules.md`](docs/original-rules.md): how the original game behaves
 - [`docs/skirmish-rules.md`](docs/skirmish-rules.md): the rules of the skirmish modes

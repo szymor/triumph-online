@@ -5,6 +5,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
+
+	"github.com/szymor/triumph-online/internal/release"
 )
 
 const aboutOriginal = `Triumph! War 2099 is a game from 2001 about full-scale war between man and alien. One to four commanders shared a computer and led an army that did most of the fighting, through nine missions against the Kratte bugs.
@@ -20,7 +22,7 @@ The code is free software under the GNU GPL, version 3. The original's material 
 // aboutColumns are the two halves of the page.
 var aboutColumns = [...]struct{ label, name, author, role, text string }{
 	{"THE ORIGINAL", "Triumph! War 2099", "Anthony Lopes", "Darksun Games, 2001", aboutOriginal},
-	{"THE REMAKE", "Triumph Online", "Szymon Morawski", "Unofficial fan project", aboutRemake},
+	{"THE REMAKE", "Triumph Online", "Szymon Morawski", "Unofficial fan project, " + release.Name(), aboutRemake},
 }
 
 const (
