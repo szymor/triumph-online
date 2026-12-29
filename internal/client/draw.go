@@ -127,6 +127,10 @@ func (g *Game) first(object, animation string) *level.Image {
 }
 
 func (g *Game) Draw(dst *ebiten.Image) {
+	if !g.started {
+		g.started = true
+		defer tellStarted()
+	}
 	if g.screen == opening {
 		g.drawIntro(dst)
 	} else {

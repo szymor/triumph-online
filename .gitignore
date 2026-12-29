@@ -3,3 +3,7 @@
 
 /build/
 __pycache__/
+
+# The browser version, which scripts/web.sh builds.
+/internal/web/game/*
+!/internal/web/game/README.md

@@ -6,7 +6,6 @@ import (
 
 	"github.com/szymor/triumph-online/internal/campaign"
 	"github.com/szymor/triumph-online/internal/protocol"
-	"github.com/szymor/triumph-online/internal/session"
 	"github.com/szymor/triumph-online/internal/sim"
 	"github.com/szymor/triumph-online/internal/storage"
 )
@@ -29,7 +28,7 @@ type settings struct {
 }
 
 func defaults() settings {
-	return settings{Difficulty: 3, Cap: 50, Sound: 5, Music: 4, Server: session.DefaultServer,
+	return settings{Difficulty: 3, Cap: 50, Sound: 5, Music: 4, Server: homeServer(),
 		Players: 1, Controls: defaultControls()}
 }
 

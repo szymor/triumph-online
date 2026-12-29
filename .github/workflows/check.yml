@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false # so that one run shows everything that is wrong
       matrix:
-        part: [style, builds, extraction, rules, client, others]
+        part: [style, builds, extraction, rules, client, browser, others]
     env:
       CGO_ENABLED: 0
     steps:

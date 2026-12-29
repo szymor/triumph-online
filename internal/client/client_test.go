@@ -4,6 +4,7 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 
@@ -361,5 +362,29 @@ func TestSetupOffersOnlySuitableLevels(t *testing.T) {
 	s.Level = 7
 	if s.check(); s.Level == 7 {
 		t.Error("kept a level that does not suit the mode")
+	}
+}
+
+// TestSoundsAreReadyEarly checks that no sound has to be unpacked during a battle.
+func TestSoundsAreReadyEarly(t *testing.T) {
+	newTestGame(t, storage.Memory{})
+	names := soundNames()
+	if len(names) < 50 {
+		t.Fatalf("only %d sounds", len(names))
+	}
+	ready := func() (n int) {
+		effects.mu.Lock()
+		defer effects.mu.Unlock()
+		for _, name := range names {
+			if len(effects.pcm[name]) > 0 {
+				n++
+			}
+		}
+		return n
+	}
+	for limit := time.Now().Add(30 * time.Second); ready() < len(names); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(limit) {
+			t.Fatalf("%d of %d sounds are ready", ready(), len(names))
+		}
 	}
 }

@@ -5,6 +5,9 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"path"
+	"strings"
+	"sync"
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
 	"github.com/hajimehoshi/ebiten/v2/audio/vorbis"
@@ -19,7 +22,6 @@ const (
 
 type sound struct {
 	ctx    *audio.Context // nil without sound
-	pcm    map[string][]byte
 	voices []*audio.Player
 	music  *audio.Player
 	tune   string  // the name of the music
@@ -35,7 +37,50 @@ func newSound(silent bool) *sound {
 	if ctx == nil {
 		ctx = audio.NewContext(sampleRate)
 	}
-	return &sound{ctx: ctx, pcm: map[string][]byte{}}
+	effects.start.Do(func() { go unpackSounds() })
+	return &sound{ctx: ctx}
+}
+
+// effects are the unpacked sounds. Unpacking takes so long that a battle would stand still for it, especially in a
+// browser, so all of it happens in the background as soon as the program starts.
+var effects struct {
+	start sync.Once
+	mu    sync.Mutex
+	pcm   map[string][]byte
+}
+
+// effect returns a sound. If it is not ready yet, or unpacking it in the background has failed, that happens now.
+func effect(name string) []byte {
+	effects.mu.Lock()
+	pcm, known := effects.pcm[name]
+	effects.mu.Unlock()
+	if known {
+		return pcm
+	}
+	pcm, err := decode(name)
+	if err != nil {
+		log.Printf("sound %s: %v", name, err)
+	}
+	keepEffect(name, pcm)
+	return pcm
+}
+
+func keepEffect(name string, pcm []byte) {
+	effects.mu.Lock()
+	defer effects.mu.Unlock()
+	if effects.pcm == nil {
+		effects.pcm = map[string][]byte{}
+	}
+	effects.pcm[name] = pcm
+}
+
+func soundNames() []string {
+	files, _ := fs.Glob(assets.Sounds, "sounds/*.ogg") // the pattern is right, so there is no error
+	names := make([]string, len(files))
+	for i, f := range files {
+		names[i] = strings.TrimSuffix(path.Base(f), ".ogg")
+	}
+	return names
 }
 
 // play starts a sound effect. A sound that cannot be read is logged once and then ignored.
@@ -43,14 +88,7 @@ func (s *sound) play(name string) {
 	if s.ctx == nil {
 		return
 	}
-	pcm, known := s.pcm[name]
-	if !known {
-		var err error
-		if pcm, err = decode(name); err != nil {
-			log.Printf("sound %s: %v", name, err)
-		}
-		s.pcm[name] = pcm
-	}
+	pcm := effect(name)
 	live := s.voices[:0]
 	for _, v := range s.voices {
 		if v.IsPlaying() {

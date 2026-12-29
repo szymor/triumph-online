@@ -4,7 +4,7 @@ A top-down game of armies against alien bugs, a remake of *Triumph! War 2099*.
 You lead a squad of AI troops through a campaign, skirmishes and online matches.
 
 **Status:** early development. The campaign, skirmishes and online play work. The game uses the official server unless you
-choose another one; its connections are not encrypted yet. The browser version has no music.
+choose another one; its connections are not encrypted yet. A server also hands out a browser version, which has no music.
 See the [implementation plan](docs/implementation-plan.md).
 
 **Download** the game for Linux or Windows from the [releases](https://github.com/szymor/triumph-online/releases), unpack it
@@ -100,7 +100,15 @@ To see how many full rooms this computer can run at once, without graphics:
 go run ./cmd/triumph-load
 ```
 
-Before committing, run all checks and build every platform into `build/`. This also needs Python 3 with numpy and Pillow:
+The browser version is part of the server. To try it, build both and open <http://localhost:2099>:
+
+```bash
+./scripts/web.sh
+go run ./cmd/triumph-server
+```
+
+Before committing, run all checks and build every platform into `build/`. This also needs Python 3 with numpy and Pillow, and
+Chromium or Chrome:
 
 ```bash
 ./scripts/check.sh

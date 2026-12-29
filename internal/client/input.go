@@ -58,7 +58,10 @@ func aim(dx, dy float64) uint8 {
 // repeats turns the time for which something has been held into a first push, and then more of them.
 func repeats(held int) bool { return held == 1 || held > 20 && held%2 == 0 }
 
-func repeating(k ebiten.Key) bool { return repeats(inpututil.KeyPressDuration(k)) }
+// repeating also notices a key that is already up again, as a quick tap can be shorter than a tick.
+func repeating(k ebiten.Key) bool {
+	return inpututil.IsKeyJustPressed(k) || repeats(inpututil.KeyPressDuration(k))
+}
 
 // steered reports a step in a menu. a is one of the four directions.
 func steered(a action) bool {

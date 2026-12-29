@@ -139,7 +139,7 @@ func (g *Game) title() {
 		item{label: "Options", act: func() { g.options(g.title) }},
 		item{label: "How to play", act: g.help},
 		item{label: "About", act: g.about})
-	if canQuit {
+	if !inBrowser { // the browser closes the page
 		m.items = append(m.items, item{label: "Quit", act: func() { g.quit = true }})
 	}
 	g.menu = m

@@ -14,23 +14,6 @@ rm -rf "$out"
 mkdir -p "$out"
 flags="-s -w"
 
-# notices FOLDER PACKAGE: the licences of everything that is built into the program
-notices() {
-	{
-		echo "This program contains the following libraries."
-		go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' "$2" | sort -u |
-			while read -r path number dir; do
-				files=$(find "$dir" -maxdepth 1 -iname 'licen[sc]e*' -o -maxdepth 1 -iname 'copying*' -o -maxdepth 1 -iname 'notice*' | sort)
-				[ -n "$files" ] || fail "$path has no licence file"
-				printf '\n================ %s %s\n\n' "$path" "$number"
-				while read -r f; do cat "$f"; echo; done <<<"$files"
-			done
-		printf '\n================ Go\n\n'
-		# Some Linux distributions keep it in another place.
-		cat "$(go env GOROOT)/LICENSE" 2>/dev/null || cat /usr/share/licenses/go/LICENSE
-	} >"$1/LIBRARIES.txt"
-}
-
 # pack NAME OS ARCH PACKAGE PROGRAM EXTRA_FLAGS FILES...
 pack() {
 	local name=triumph-online-$1 os=$2 arch=$3 package=$4 program=$5 extra=$6
@@ -40,7 +23,7 @@ pack() {
 	# Without cgo, the program does not depend on the C library of this computer.
 	env GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -buildvcs=true -trimpath -ldflags="$flags $extra" -o "$dir/$program" "$package"
 	cp LICENSE CREDITS.md "$@" "$dir/"
-	GOOS=$os GOARCH=$arch CGO_ENABLED=0 notices "$dir" "$package"
+	GOOS=$os GOARCH=$arch CGO_ENABLED=0 scripts/notices.sh "$package" >"$dir/LIBRARIES.txt"
 	if [ "$os" = windows ]; then
 		python3 -m zipfile -c "$out/$name.zip" "$dir"
 	else
@@ -49,6 +32,9 @@ pack() {
 	rm -r "$dir"
 	echo "built $name"
 }
+
+# The server contains the browser version.
+scripts/web.sh
 
 pack "$version-linux-amd64" linux amd64 ./cmd/triumph triumph "" README.md
 pack "$version-windows-amd64" windows amd64 ./cmd/triumph triumph.exe -H=windowsgui README.md
