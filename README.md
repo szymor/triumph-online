@@ -106,6 +106,9 @@ Before committing, run all checks and build every platform into `build/`. This a
 ./scripts/check.sh
 ```
 
+GitHub runs the same checks on every push to `master` and on every pull request. `./scripts/check.sh rules` runs only one part;
+the script lists them all.
+
 To build the downloads of the current commit into `build/release/`:
 
 ```bash
@@ -114,6 +117,9 @@ To build the downloads of the current commit into `build/release/`:
 
 Versions have no numbers: each one is a commit, named by the first seven characters of its hash. A release has the tag
 `build-` and this hash.
+
+To publish the newest commit of `master`, open [Release](https://github.com/szymor/triumph-online/actions/workflows/release.yml)
+on GitHub and press "Run workflow". If all checks pass, this makes the release and removes the older ones.
 
 ## Where things are
 

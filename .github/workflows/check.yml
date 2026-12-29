@@ -1,0 +1,38 @@
+name: Check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_call: # by the release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false # so that one run shows everything that is wrong
+      matrix:
+        part: [style, builds, extraction, rules, client, others]
+    env:
+      CGO_ENABLED: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: matrix.part != 'extraction'
+        with:
+          go-version-file: go.mod
+      - name: Install the libraries of the extraction
+        if: matrix.part == 'extraction'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends python3-numpy python3-pil
+      - run: scripts/check.sh ${{ matrix.part }}

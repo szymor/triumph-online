@@ -230,9 +230,13 @@ downloads are on the [releases page](https://github.com/szymor/triumph-online/re
 
 ### M7: Automated builds
 - GitHub Actions runs the check script on every push and pull request.
-- Tags such as `build-684605f` build and publish the Linux, Windows and server downloads.
+- A button on GitHub builds and publishes the Linux, Windows and server downloads of the newest commit, and then removes
+  the older releases.
 
-**Done when** a pushed tag produces a complete release without manual steps.
+**Done when** the button produces a complete release without other manual steps.
+
+The VPS is updated by hand, as the [hosting guide](hosting.md) says: GitHub has no access to it, and every update ends the
+running games.
 
 ### M8: Browser version
 - Loading screen, smaller asset downloads, browser storage, performance tuning.
