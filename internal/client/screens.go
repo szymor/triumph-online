@@ -288,7 +288,7 @@ On a gamepad, the left stick moves, the right stick aims, the right trigger fire
 
 M: mouse on or off. Enter: chat. Esc: pause. N: mute. F11: full screen.
 
-Troops near you obey an order until you give another one.
+Troops near you obey an order until you give another one. They step aside when you walk through them, but small bugs slow you down.
 
 To open and close doors and to use computer terminals, walk up to them and press fire. You must touch a terminal, but a door opens from a distance.
 

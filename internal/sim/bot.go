@@ -126,12 +126,18 @@ func (b *Bot) plan(c *Entity) {
 	w := b.w
 	b.ground = w.survey()
 	b.free = append(b.free[:0], b.ground.free...)
-	for _, k := range [...]Kind{Drum, Canister, Chemical, Egg} {
+	for _, k := range commanderBlockers {
 		for _, e := range w.units[k] {
+			if !blocks(e) {
+				continue
+			}
 			x, y := w.middle(e)
-			for dy := -20; dy <= 20; dy += cell {
-				for dx := -20; dx <= 20; dx += cell {
-					b.free[b.ground.at(x+dx, y+dy)] = false
+			for dy := -72; dy <= 72; dy += cell {
+				for dx := -72; dx <= 72; dx += cell {
+					i := b.ground.at(x+dx, y+dy)
+					if cx, cy := b.ground.centre(i); w.meets(cx, cy, e) {
+						b.free[i] = false
+					}
 				}
 			}
 		}

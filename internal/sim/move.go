@@ -1,6 +1,11 @@
 package sim
 
-import "math"
+import (
+	"math"
+	"slices"
+
+	"github.com/szymor/triumph-online/internal/level"
+)
 
 func (w *World) overlapAt(e *Entity, x, y int, o *Entity) bool {
 	a, b := w.image(e), w.image(o)
@@ -41,11 +46,14 @@ func (w *World) advance(e *Entity) {
 	}
 }
 
+// blocks reports whether an obstacle is one at the moment.
+func blocks(o *Entity) bool { return !o.gone && !o.open && !(o.Kind == Advanced && o.is(crouching)) }
+
 // obstacle returns the first blocker that the entity would touch at (x, y).
 func (w *World) obstacle(e *Entity, x, y int, blockers []Kind) *Entity {
 	for _, k := range blockers {
 		for _, o := range w.units[k] {
-			if o != e && !o.gone && !o.open && !(k == Advanced && o.is(crouching)) && w.overlapAt(e, x, y, o) {
+			if o != e && blocks(o) && w.overlapAt(e, x, y, o) {
 				return o
 			}
 		}
@@ -134,10 +142,42 @@ func (e *Entity) turn(x, y int) {
 	}
 }
 
-// blockedAt reports whether a wall or the level's edge stops a commander at (x, y). It uses one
-// picture for every direction, so that turning cannot push the commander into a wall.
+// outline is the one picture with which commanders bump into things, whatever they do. Turning and
+// walking change the visible picture, which must not push them into a wall or an obstacle.
+func (w *World) outline() *level.Image { return w.defs[Commander].anims[stopped][8].Images[0] }
+
+// meets reports whether a commander at (x, y) bumps into an entity.
+func (w *World) meets(x, y int, o *Entity) bool {
+	a, b := w.outline(), w.image(o)
+	return a.Mask.Overlap(&b.Mask, o.px()-b.HotX-x+a.HotX, o.py()-b.HotY-y+a.HotY)
+}
+
+// barred reports whether an obstacle keeps a commander from moving by (dx, dy). Something can also have
+// moved onto the commander, who may only get away from its middle then.
+func (w *World) barred(c *Entity, dx, dy int32, blockers []Kind) bool {
+	x, y := int((c.x+dx)>>16), int((c.y+dy)>>16)
+	for _, k := range blockers {
+		for _, o := range w.units[k] {
+			if !blocks(o) || !w.meets(x, y, o) {
+				continue
+			}
+			if !w.meets(c.px(), c.py(), o) {
+				return true
+			}
+			i := w.outline()
+			ox, oy := w.middle(o)
+			fromX, fromY := c.px()-i.HotX+i.Mask.W/2-ox, c.py()-i.HotY+i.Mask.H/2-oy
+			if float64(fromX)*float64(dx)+float64(fromY)*float64(dy) < 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// blockedAt reports whether a wall or the level's edge stops a commander at (x, y).
 func (w *World) blockedAt(x, y int) bool {
-	i := w.defs[Commander].anims[stopped][8].Images[0]
+	i := w.outline()
 	x, y = x-i.HotX, y-i.HotY
 	return x < 0 || y < 0 || x+i.Mask.W > w.level.W || y+i.Mask.H > w.level.H || w.solid.Overlap(&i.Mask, x, y)
 }
@@ -155,21 +195,87 @@ func (w *World) steer(e *Entity, dir int, blockers []Kind) {
 		return
 	}
 	step := float64(e.speed) / 256 / 8 * one
+	if w.hindered(e) {
+		step *= slow
+	}
 	dx, dy := int32(cos[e.heading]*step), -int32(sin[e.heading]*step)
-	free := func(x, y int32) bool {
-		px, py := int(x>>16), int(y>>16)
-		if o := w.obstacle(e, px, py, blockers); o != nil && !w.overlapAt(e, e.px(), e.py(), o) {
-			return false
-		}
-		return !w.blockedAt(px, py)
+	free := func(dx, dy int32) bool {
+		return !w.blockedAt(int((e.x+dx)>>16), int((e.y+dy)>>16)) && !w.barred(e, dx, dy, blockers)
 	}
 	switch {
-	case free(e.x+dx, e.y+dy):
+	case free(dx, dy):
 		e.x, e.y = e.x+dx, e.y+dy
-	case dx != 0 && free(e.x+dx, e.y):
+	case dx != 0 && free(dx, 0):
 		e.x += dx
-	case dy != 0 && free(e.x, e.y+dy):
+	case dy != 0 && free(0, dy):
 		e.y += dy
+	}
+}
+
+// Small bugs do not block a commander, who could never leave a swarm then. They are only in the way.
+var hinderers = []Kind{Krate}
+
+const slow = 0.7 // of the usual speed
+
+func (w *World) hindered(c *Entity) bool {
+	for _, k := range hinderers {
+		if slices.ContainsFunc(w.units[k], func(o *Entity) bool { return !o.gone && !o.leaving && w.meets(c.px(), c.py(), o) }) {
+			return true
+		}
+	}
+	return false
+}
+
+// aside returns the direction that leads away from the line on which something moves.
+func aside(from, e *Entity, dir uint8) uint8 {
+	dx, dy := float64(e.x-from.x), float64(e.y-from.y)
+	if cos[dir]*dy+sin[dir]*dx > 0 { // y points down, so this is the right-hand side
+		return turned(dir, -8)
+	}
+	return turned(dir, 8)
+}
+
+// nudge moves a soldier without turning them, if there is room.
+func (w *World) nudge(e *Entity, dir uint8, pixels float64) bool {
+	dx, dy := int32(cos[dir]*pixels*one), -int32(sin[dir]*pixels*one)
+	x, y := int((e.x+dx)>>16), int((e.y+dy)>>16)
+	if e.Kind == Commander {
+		if w.blockedAt(x, y) || w.barred(e, dx, dy, commanderBlockers) {
+			return false
+		}
+	} else if w.wallAt(e, x, y) || w.crossesEdgeAt(e, x, y) || w.obstacle(e, x, y, troopBlockers) != nil {
+		return false
+	}
+	e.x, e.y = e.x+dx, e.y+dy
+	return true
+}
+
+// part makes the soldiers of a commander's own team step aside while the commander walks through them.
+// They never block the way.
+func (w *World) part(c *Entity) {
+	if c.x == c.prevX && c.y == c.prevY {
+		return
+	}
+	for _, t := range w.units[Troop] {
+		if t.Team == c.Team && !t.gone && !t.leaving && !t.is(appearing) && w.overlap(c, t) {
+			w.nudge(t, aside(c, t, c.heading), 1)
+		}
+	}
+}
+
+// shove moves commanders out of the way of a carrier, which never stops for them: to the side, or
+// along with it where there is no room.
+func (w *World) shove(e *Entity) {
+	if e.x == e.prevX && e.y == e.prevY {
+		return
+	}
+	for _, c := range w.units[Commander] {
+		if c.gone || c.leaving || !w.meets(c.px(), c.py(), e) {
+			continue
+		}
+		if !w.nudge(c, aside(e, c, e.Dir), 2) {
+			w.nudge(c, e.Dir, float64(e.speed)/256/8+1)
+		}
 	}
 }
 

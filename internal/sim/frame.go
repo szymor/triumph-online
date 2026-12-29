@@ -118,7 +118,7 @@ func NewPredictor(r *Rules, l *level.Level) *Predictor {
 
 // See takes over walls and obstacles from a frame.
 func (p *Predictor) See(f *Frame) {
-	for _, k := range commanderBlockers {
+	for k := range p.w.units {
 		p.w.units[k] = p.w.units[k][:0]
 	}
 	var walls []uint32
@@ -128,7 +128,7 @@ func (p *Predictor) See(f *Frame) {
 		case !s.Solid:
 		case slices.Contains(barriers[:], s.Kind):
 			walls = append(walls, s.ID)
-		case slices.Contains(commanderBlockers, s.Kind):
+		default:
 			p.w.units[s.Kind] = append(p.w.units[s.Kind], &Entity{Kind: s.Kind, picture: s.Image, x: int32(s.X * one),
 				y: int32(s.Y * one)})
 		}

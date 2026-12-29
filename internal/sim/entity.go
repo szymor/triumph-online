@@ -336,7 +336,7 @@ type Sprite struct {
 	Kind         Kind
 	Team         int8
 	Image        *level.Image
-	Solid        bool // blocks commanders
+	Solid        bool // blocks commanders, or slows them down
 	Opacity      float64
 	Effect       level.Effect // how it appears or disappears at the moment
 	Shown        float64      // how far it has appeared, from 0 to 1
@@ -360,7 +360,8 @@ func solid(e *Entity) bool {
 	if e.gone || e.leaving || e.open || e.Kind == Advanced && e.is(crouching) {
 		return false
 	}
-	return slices.Contains(barriers[:], e.Kind) || slices.Contains(commanderBlockers, e.Kind)
+	return slices.Contains(barriers[:], e.Kind) || slices.Contains(commanderBlockers, e.Kind) ||
+		slices.Contains(hinderers, e.Kind)
 }
 
 // Valid reports whether there is such a kind.

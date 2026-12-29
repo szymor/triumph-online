@@ -48,7 +48,8 @@ func heading(b Buttons) int {
 	return int(direction(float64(x), float64(y)))
 }
 
-var commanderBlockers = []Kind{Drum, Canister, Advanced, Tank, Egg, Chemical}
+// The original's commanders walk through ground bots and carriers.
+var commanderBlockers = []Kind{Drum, Canister, Advanced, Tank, Egg, Chemical, GroundBot, Carrier}
 
 // lead turns and moves a commander.
 func (w *World) lead(e *Entity, in Input) {
@@ -72,6 +73,7 @@ func (w *World) control(n int, in Input) {
 		return
 	}
 	w.lead(e, in)
+	w.part(e)
 	if pressed&Shoot != 0 {
 		w.use(e)
 	}
@@ -182,6 +184,7 @@ func (w *World) move() {
 func (w *World) drive(e *Entity) {
 	before := e.step
 	arrived := w.follow(e)
+	w.shove(e)
 	if !e.flag {
 		e.flag = true
 		w.say(soundTruckComes)

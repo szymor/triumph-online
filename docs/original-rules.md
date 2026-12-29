@@ -311,5 +311,9 @@ The mission's music starts when the level begins to open, but nothing moves and 
   announcement of another game.
 - **Craze o' meter:** starts at 50, as the missions' own counter does.
 - **Next try:** the briefing is shown again before a mission is repeated. The original starts it at once.
+- **Commander and units:** ground bots and Troop Carriers block commanders, as tanks do. In the original commanders walk
+  through them. A moving carrier pushes commanders aside. The soldiers of a commander's own team step aside, and small bugs
+  slow a commander down to 70 % of the usual speed. Commanders never block each other. If something moves onto a commander,
+  the only way is away from it.
 - **Commander and walls:** a commander slides along walls. How the original handles this has not been checked, so it is a
   **guess**. So is the way units bounce.

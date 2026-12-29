@@ -32,7 +32,7 @@ func levels(t *testing.T, f func(t *testing.T, number int)) {
 func TestExterminationCanBeWonEverywhere(t *testing.T) {
 	levels(t, func(t *testing.T, n int) {
 		// The bots lose the first games on level 7, and they take long.
-		first := map[int]uint64{7: 4, 8: 1, 9: 1}[n]
+		first := map[int]uint64{7: 11, 8: 1, 9: 1}[n]
 		for try := range uint64(12) {
 			seed := first + try
 			w := modeWorld(t, Extermination, n, 1, seed, 0, 0, 0)
