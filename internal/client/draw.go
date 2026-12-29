@@ -26,7 +26,7 @@ var (
 	shade  = color.RGBA{0, 0, 0, 170}
 )
 
-type fonts struct{ small, body, normal, menu, large, number, title *text.GoTextFace }
+type fonts struct{ tiny, small, body, normal, menu, large, number, title *text.GoTextFace }
 
 func loadFonts() (fonts, error) {
 	src, err := text.NewGoTextFaceSource(bytes.NewReader(gobold.TTF))
@@ -34,7 +34,7 @@ func loadFonts() (fonts, error) {
 		return fonts{}, err
 	}
 	face := func(size float64) *text.GoTextFace { return &text.GoTextFace{Source: src, Size: size} }
-	return fonts{face(16), face(18), face(22), face(30), face(48), face(40), face(74)}, nil
+	return fonts{face(13), face(16), face(18), face(22), face(30), face(48), face(40), face(74)}, nil
 }
 
 func write(dst *ebiten.Image, s string, face *text.GoTextFace, x, y float64, align text.Align, c color.Color) {
@@ -217,7 +217,11 @@ func (g *Game) field() *ebiten.Image {
 				}
 			}
 			if g.net != nil && n < len(g.net.names) {
-				write(dst, g.net.names[n], g.text.small, x, y+22, text.AlignCenter, white)
+				top := y - float64(heads[s.Kind])
+				if _, talking := bubbles[p.Bubble]; talking {
+					top = min(top, y-32) // the bubble needs the space
+				}
+				g.drawName(dst, g.net.names[n], x, top)
 			}
 		}
 	}
@@ -272,6 +276,20 @@ func drawAim(dst *ebiten.Image, x, y float64, aim uint8) {
 	}
 }
 
+// heads are the heights of the bodies that players have.
+var heads = map[sim.Kind]int{sim.Commander: 18, sim.Tank: 20, sim.Cannon: 20}
+
+// drawName writes a name above a head, or below the feet if there is no space above.
+func (g *Game) drawName(dst *ebiten.Image, name string, x, top float64) {
+	half := text.Advance(name, g.text.tiny)/2 + 3
+	y := top - 17
+	if y < 2 {
+		y = top + 40
+	}
+	write(dst, name, g.text.tiny, min(max(x, half), FieldWidth-half), y, text.AlignCenter, white)
+}
+
+// labels are the signs P1 to P4, which tell the players at one computer apart. Online, everyone has a name.
 var labels = [sim.MaxPlayers]string{"P1", "P 2", "P 3", "P 4 (2)"}
 
 // bubbles are the animations of the order bubble.
@@ -280,7 +298,9 @@ var bubbles = map[sim.Bubble]string{sim.Asking: "stopped", sim.Told + sim.Bubble
 	sim.Told + sim.Bubble(sim.Defend): "crouch down"}
 
 func (g *Game) commanderSigns(dst *ebiten.Image, n int, bubble sim.Bubble, x, y float64) {
-	g.put(dst, g.first(labels[n], "stopped"), x, y, 1)
+	if g.net == nil {
+		g.put(dst, g.first(labels[n], "stopped"), x, y, 1)
+	}
 	if name, ok := bubbles[bubble]; ok {
 		g.put(dst, g.first("Word Bubble P1", name), x+10, y-15, 1)
 	}

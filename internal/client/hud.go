@@ -199,11 +199,14 @@ func (g *Game) drawCommander(c *column, n int) {
 	if p.Commander == 0 {
 		name, colour = name+" (down)", grey
 	}
-	sign := g.first(labels[n], "stopped")
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(c.x, c.y)
-	c.dst.DrawImage(g.picture(sign), op)
-	indent := float64(sign.Rect.Dx()) + 8
+	indent := 0.0
+	if g.net == nil {
+		sign := g.first(labels[n], "stopped")
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Translate(c.x, c.y)
+		c.dst.DrawImage(g.picture(sign), op)
+		indent = float64(sign.Rect.Dx()) + 8
+	}
 	pen(c.dst, fit(name, g.text.small, panelInside-indent), g.text.small, c.x+indent, c.y-2, text.AlignStart, colour)
 	c.y += 24
 	if p.Ride != 0 {
