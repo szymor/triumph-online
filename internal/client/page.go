@@ -89,14 +89,19 @@ type casting struct {
 // frame draws what all screens with text have in common.
 func (g *Game) frame(dst *ebiten.Image, label, title string, l *look) {
 	g.space(dst, l, seconds())
+	pen(dst, label, g.text.body, pageLeft, 84, text.AlignStart, l.label)
+	drawLetters(dst, g.lettering(title, l), pageLeft-2, 102, 3, 10, 1)
+	vector.FillRect(dst, pageLeft, 170, pageWidth, 2, l.bottom, false)
+	g.brand(dst, 1)
+}
+
+// lettering returns the letters of a page's title.
+func (g *Game) lettering(title string, l *look) []letter {
 	key := casting{title, l}
 	if g.letters[key] == nil {
 		g.letters[key] = cast(title, l, g.text.large)
 	}
-	pen(dst, label, g.text.body, pageLeft, 84, text.AlignStart, l.label)
-	drawLetters(dst, g.letters[key], pageLeft-2, 102, 3, 10, 1)
-	vector.FillRect(dst, pageLeft, 170, pageWidth, 2, l.bottom, false)
-	g.brand(dst, 1)
+	return g.letters[key]
 }
 
 // foot writes the keys into the lower bar.

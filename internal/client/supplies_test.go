@@ -127,3 +127,48 @@ func TestSuppliesOfRoom(t *testing.T) {
 		}
 	}
 }
+
+// TestTurn checks the way from the briefing to the supplies and back.
+func TestTurn(t *testing.T) {
+	g := newTestGame(t, storage.Memory{})
+	g.settings.Muted = true
+	g.newCampaign()
+	g.campaign.Win(sim.Score{Kills: 60}, 0)
+	g.resume()
+	pass := func(ticks int) {
+		for range ticks {
+			g.updateTurn()
+		}
+	}
+	g.sheet.ticks = 500
+	pass(5)
+	if g.turned != 0 {
+		t.Errorf("the briefing is at %d", g.turned)
+	}
+	g.supply()
+	pass(turnTicks / 2)
+	if g.turned != turnTicks/2 {
+		t.Errorf("half way is %d", g.turned)
+	}
+	g.back() // turns round at once, and the briefing does not start again
+	pass(5)
+	if g.turned != turnTicks/2-5 || g.sheet.ticks < 500 {
+		t.Errorf("on the way back at %d, the briefing at %d", g.turned, g.sheet.ticks)
+	}
+	g.supply()
+	pass(2 * turnTicks)
+	if g.turned != turnTicks {
+		t.Errorf("the supplies are at %d", g.turned)
+	}
+	g.back()
+	g.supply()
+	pass(3)
+	g.choose(t, "Begin") // nobody has to wait
+	if g.screen != opening {
+		t.Errorf("screen %d after beginning early", g.screen)
+	}
+	g.brief()
+	if g.turned != 0 {
+		t.Error("a new briefing begins in the middle")
+	}
+}

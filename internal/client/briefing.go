@@ -5,15 +5,11 @@ import (
 	"image/color"
 	"math"
 	"strings"
-	"time"
 	"unicode"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
-
-	"github.com/szymor/triumph-online/internal/campaign"
-	"github.com/szymor/triumph-online/internal/sim"
 )
 
 // The briefing before a mission: the orders on the left and a map with the goals and the last results on the right.
@@ -32,6 +28,7 @@ type sheet struct {
 	goals   []string
 	marks   []mark
 	letters []letter
+	total   float64 // where the total of the merits is
 }
 
 // mark is a unit on the map.
@@ -111,26 +108,12 @@ func (g *Game) newSheet() sheet {
 	return s
 }
 
-func (g *Game) drawBriefing(dst *ebiten.Image) {
+// briefingText draws the contents of the briefing. While the page turns, the total of the merits is drawn on its own.
+func (g *Game) briefingText(dst *ebiten.Image, t float64, total bool) {
 	s := &g.sheet
-	t := float64(s.ticks) / sim.TicksPerSecond
-	if g.screen == briefed {
-		t += min(1.0/sim.TicksPerSecond, time.Since(g.updated).Seconds())
-	}
-	g.space(dst, orbit, t)
-	g.brand(dst, part(t, 0, 0.5))
-
-	// The title
-	if s.letters == nil {
-		s.letters = cast(strings.ToUpper(g.level.Name), orbit, g.text.large)
-	}
 	write := func(s string, face *text.GoTextFace, x, y float64, align text.Align, c color.RGBA, at float64) {
 		fadeAt(dst, s, face, x, y, align, c, part(t, at, at+0.3))
 	}
-	write(fmt.Sprintf("MISSION %d OF %d", g.campaign.Mission, campaign.Missions), g.text.body, pageLeft, 84, text.AlignStart, orbit.label, 0)
-	gap := 3 + 10*(1-ease(part(t, 0.1, 1.2)))
-	drawLetters(dst, s.letters, pageLeft-2, 102, gap, t-0.1, 1)
-	vector.FillRect(dst, pageLeft, 170, float32(pageWidth*ease(part(t, 0.2, 1))), 2, orbit.bottom, false)
 
 	// The orders
 	for _, w := range s.words {
@@ -167,6 +150,9 @@ func (g *Game) drawBriefing(dst *ebiten.Image) {
 				y += 5
 				vector.FillRect(dst, mapLeft, float32(y-3), mapWidth*float32(ease(part(t, at, at+0.4))), 1, orbit.bottom, false)
 				c = yellow
+				if s.total = y; !total {
+					break
+				}
 			}
 			value := math.Round(float64(r.value) * ease(part(t, at, at+0.6)))
 			write(r.label, g.text.body, mapLeft, y, text.AlignStart, c, at)
@@ -175,7 +161,6 @@ func (g *Game) drawBriefing(dst *ebiten.Image) {
 		}
 	}
 	write(fmt.Sprintf("Press any key to begin     P: players (%d)     Esc: title", g.settings.Players), g.text.small, ScreenWidth/2, ScreenHeight-40, text.AlignCenter, grey, 1)
-	vector.FillRect(dst, 0, 0, ScreenWidth, ScreenHeight, faded(color.RGBA{A: 255}, 1-part(t, 0, 0.35)), false)
 }
 
 // drawMap draws the level from above with the known units and returns the position below it.

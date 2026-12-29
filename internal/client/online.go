@@ -707,6 +707,7 @@ func (g *Game) roomMenu() {
 		if s := g.roomCampaign(); s.CanShop() {
 			items = append(items, item{label: "Supplies", value: func() string { return bought(r.Supplies) }, act: func() {
 				g.shopping, g.menu = true, menu{}
+				g.turned = turnHalf * sim.TicksPerSecond // there is no briefing to leave
 				g.roomMenu()
 			}})
 		}

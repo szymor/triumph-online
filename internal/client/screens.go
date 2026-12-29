@@ -518,7 +518,7 @@ func (g *Game) brief() {
 		g.fail(err)
 		return
 	}
-	g.sheet = g.newSheet()
+	g.sheet, g.turned = g.newSheet(), 0
 	g.screen, g.fighting = briefed, false
 	g.sound.playMusic("thewait-3", true)
 }

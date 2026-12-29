@@ -90,6 +90,8 @@ type Game struct {
 	prompt     prompt
 	reading    bool // the briefing of a room
 	shopping   bool // the supplies of a room
+	turned     int  // ticks on the way from the briefing to the supplies
+	layer      *ebiten.Image
 	levelNames map[int]string
 	test       *session.Conn
 	tested     string // what came out
@@ -220,6 +222,7 @@ func (g *Game) Update() error {
 		}
 	}
 	g.updated = time.Now()
+	g.updateTurn()
 	g.updateTest()
 	if g.net != nil {
 		g.updateOnline()

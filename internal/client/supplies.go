@@ -75,7 +75,7 @@ func (g *Game) supply() {
 	}})
 	g.back = func() {
 		g.sound.play("joint4")
-		g.brief()
+		g.screen = briefed
 	}
 	g.menu = menu{top: pageTop, left: pageLeft, width: mainWidth, dense: true, items: items, chosen: len(items) - 1, apart: true}
 	g.screen = supplied
@@ -123,18 +123,17 @@ func bought(v sim.Supplies) string {
 	return fmt.Sprintf("%d bought", n)
 }
 
-func (g *Game) drawSupplies(dst *ebiten.Image) {
-	s, label, keys := g.campaign, "", "Up, Down: choose     Right: buy     Left: give back     Enter: go     Esc: back"
+const meritsTop = pageTop + helpPicture + 50
+
+// suppliesText draws the contents of the page. While it turns, the merits are drawn on their own.
+func (g *Game) suppliesText(dst *ebiten.Image, merits bool) {
+	s, keys := g.campaign, "Up, Down: choose     Right: buy     Left: give back     Enter: go     Esc: back"
 	if g.shopping {
 		s = g.roomCampaign()
-		label = "ROOM " + g.net.room.Code
 		if !g.isHost() {
 			keys = "The host buys the supplies     Esc: back"
 		}
-	} else {
-		label = fmt.Sprintf("MISSION %d OF %d", s.Mission, campaign.Missions)
 	}
-	g.frame(dst, label, "SUPPLIES", orbit)
 	g.drawMenu(dst, &g.menu)
 
 	y := float64(pageTop)
@@ -147,8 +146,9 @@ func (g *Game) drawSupplies(dst *ebiten.Image) {
 	} else {
 		g.paragraph(dst, "Supplies are for the whole team. What you do not spend stays yours.", g.text.body, sideLeft, y, sideWidth)
 	}
-	y += helpPicture + 50
-	y = g.table(dst, []number{{"Merits", s.Merits}}, sideLeft, y, sideWidth) + 4
+	if y = meritsTop + 44; merits {
+		g.table(dst, []number{{"Merits", s.Merits}}, sideLeft, meritsTop, sideWidth)
+	}
 	switch {
 	case s.Failed:
 		g.paragraph(dst, fmt.Sprintf("The next try costs %d merits. They are not for sale.", campaign.RetryCost), g.text.body, sideLeft, y, sideWidth)
