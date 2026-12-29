@@ -273,7 +273,7 @@ func (s *Server) create(c *client, q *protocol.Request) string {
 	if len(s.rooms) >= s.cfg.Rooms {
 		return "The server is full. Try again later."
 	}
-	v := protocol.Settings{Mode: sim.Extermination, Level: 1, Difficulty: 3, Cap: 50}
+	v := protocol.Settings{Mode: sim.Extermination, Level: 1, Difficulty: 3, Cap: campaign.DefaultCap}
 	if q.Settings != nil && q.Settings.Valid() {
 		v = *q.Settings
 	}

@@ -319,7 +319,6 @@ The mission's music starts when the level begins to open, but nothing moves and 
 - **Endings:** difficulties 1 and 2 show the unused "cheeze end", which asks the player to try a harder level. From 3 on, the
   full ending is shown. The credits name the remake's author too, and leave out the links to websites that are gone and the
   announcement of another game.
-- **Craze o' meter:** starts at 50, as the missions' own counter does.
 - **Next try:** the briefing is shown again before a mission is repeated. The original starts it at once.
 - **Commander and units:** ground bots and Troop Carriers block commanders, as tanks do. In the original commanders walk
   through them. A moving carrier pushes commanders aside. The soldiers of a commander's own team step aside, and small bugs

@@ -27,7 +27,7 @@ type skirmish struct {
 }
 
 func defaultSkirmish() skirmish {
-	return skirmish{Mode: sim.Extermination, Level: 1, Difficulty: 3, Cap: 50, Rivals: [...]int{2, 0, 0}}
+	return skirmish{Mode: sim.Extermination, Level: 1, Difficulty: 3, Cap: campaign.DefaultCap, Rivals: [...]int{2, 0, 0}}
 }
 
 // check repairs a choice that was read from a file or that does not go together.

@@ -9,6 +9,7 @@ const (
 
 	MinDifficulty, MaxDifficulty = 1, 5
 	MinCap, MaxCap               = 10, 50
+	DefaultCap                   = 25 // as in the options of the original
 
 	// RealEnding is the lowest difficulty that shows the full ending.
 	RealEnding = 3
