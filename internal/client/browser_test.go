@@ -384,7 +384,8 @@ func TestBrowserPlaysWithDesktop(t *testing.T) {
 	}
 	b.call("", "Target.activateTarget", map[string]any{"targetId": p.target}, nil)
 	p.wait("the page in front", "!document.hidden")
-	if !walk('a', 15*time.Second) {
+	// To the right, because the left edge of the level may be too near.
+	if !walk('d', 15*time.Second) {
 		t.Error("the game does not go on after the other tab")
 	}
 	if ann.net.room.Seats[1].Offline {
