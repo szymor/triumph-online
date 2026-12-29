@@ -20,8 +20,8 @@ const (
 	defaultPort   = "2099"
 
 	dialTimeout  = 10 * time.Second
-	pingInterval = 3 * time.Second
-	silence      = 15 * time.Second // without an answer, the connection is dead
+	pingInterval = time.Second
+	silence      = 5 * time.Second // without an answer, the connection is dead, and a new one works sooner
 )
 
 // Address turns what a player has typed into the URL of a server. The port and the scheme may be left out.

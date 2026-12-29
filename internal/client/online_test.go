@@ -125,6 +125,18 @@ func TestOnline(t *testing.T) {
 		t.Errorf("slots %d and %d, names %v", ann.game.Slot(), bob.game.Slot(), bob.net.names)
 	}
 
+	// While nothing arrives, the player gets to know it.
+	if bob.quiet() {
+		t.Error("a good connection looks bad")
+	}
+	for range 2 * sim.TicksPerSecond {
+		bob.game.Step(sim.Input{})
+	}
+	if !bob.quiet() {
+		t.Error("nobody has told Bob about the silence")
+	}
+	together(t, "Bob hears the server", func() bool { return !bob.quiet() }, both...)
+
 	// The menu does not stop the game, and a broken connection comes back.
 	ann.pause()
 	bob.net.tried = time.Now() // so that he stays away long enough to be seen offline

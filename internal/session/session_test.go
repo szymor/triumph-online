@@ -3,7 +3,13 @@ package session
 import (
 	"math"
 	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/coder/websocket"
 
 	"github.com/szymor/triumph-online/assets"
 	"github.com/szymor/triumph-online/internal/level"
@@ -114,11 +120,11 @@ func overNetwork(t *testing.T, pilot func(f *sim.Frame) (sim.Input, bool)) {
 	in := sim.Input{}
 	for now = range 60 * sim.TicksPerSecond {
 		for b := pop(&up, now); b != nil; b = pop(&up, now) {
-			_, more, err := protocol.DecodeInputs(b)
+			v, err := protocol.DecodeInputs(b)
 			if err != nil {
 				t.Fatal(err)
 			}
-			waiting = append(waiting, more...)
+			waiting = append(waiting, v.List...)
 		}
 		if len(waiting) > 0 {
 			last, waiting = waiting[0], waiting[1:]
@@ -178,5 +184,28 @@ func overNetwork(t *testing.T, pilot func(f *sim.Frame) (sim.Input, bool)) {
 	}
 	if wrongImages > 0 {
 		t.Errorf("%d frames without a picture of the commander", wrongImages)
+	}
+}
+
+// TestSilentServer notices a connection that is dead although nobody has closed it.
+func TestSilentServer(t *testing.T) {
+	t.Parallel()
+	h := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer c.CloseNow()
+		time.Sleep(3 * silence)
+	}))
+	defer h.Close()
+	c := Dial(strings.Replace(h.URL, "http", "ws", 1), "Ann", "")
+	defer c.Close()
+	began := time.Now()
+	for c.Err() == nil && time.Since(began) < 2*silence {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if took := time.Since(began); c.Err() == nil || took < silence-time.Second || took > silence+time.Second {
+		t.Errorf("noticed after %v: %v", took, c.Err())
 	}
 }

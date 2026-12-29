@@ -303,7 +303,7 @@ func (s *Server) handle(c *client, kind websocket.MessageType, data []byte) (ok 
 }
 
 func (s *Server) input(c *client, data []byte) bool {
-	first, inputs, err := protocol.DecodeInputs(data)
+	v, err := protocol.DecodeInputs(data)
 	if err != nil {
 		return false
 	}
@@ -313,14 +313,14 @@ func (s *Server) input(c *client, data []byte) bool {
 	if c.seat != nil {
 		g, slot = c.seat.room.game, c.seat.slot
 	}
-	for _, in := range inputs {
+	for _, in := range v.List {
 		if in.Buttons != 0 {
 			c.active = time.Now()
 		}
 	}
 	s.mu.Unlock()
 	if g != nil {
-		g.input(slot, c, first, inputs)
+		g.input(slot, c, v)
 	}
 	return true
 }

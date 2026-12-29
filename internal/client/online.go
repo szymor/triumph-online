@@ -32,7 +32,7 @@ The host chooses the mode, the level and the bots, and starts the game when ever
 
 T opens the chat in the lobby and in a room, and Enter does during a game. In Army vs Army, Tab switches between everyone and your own team. To hide what somebody writes, choose them in the room, or write /mute and their name. /unmute shows it again.
 
-If your connection breaks, a bot leads your troops while the game tries to reconnect for up to a minute.
+If your connection is bad, the game says so and catches up as soon as it can. If it breaks, a bot leads your troops while the game tries to reconnect for up to a minute.
 
 You can change the server and your name in the options. Anyone can run a server.`
 
@@ -218,6 +218,12 @@ func (g *Game) reconnect(err error) {
 		n.tried = now
 		n.conn = session.Dial(g.settings.Server, g.settings.Name, n.token)
 	}
+}
+
+// quiet reports whether the battle stands still because nothing arrives.
+func (g *Game) quiet() bool {
+	n := g.net
+	return n != nil && n.game != nil && g.game == session.Game(n.game) && n.game.Quiet()
 }
 
 // trouble says why there is no connection.
@@ -521,9 +527,16 @@ func (g *Game) drawFoot(dst *ebiten.Image, keys string) {
 	g.drawTrouble(dst)
 }
 
-// drawTrouble says that the connection is broken.
+// drawTrouble says that the connection is bad or broken.
 func (g *Game) drawTrouble(dst *ebiten.Image) {
-	if g.net == nil || g.net.alive() {
+	if g.net == nil {
+		return
+	}
+	if g.net.alive() {
+		if g.quiet() {
+			vector.FillRect(dst, 0, 330, ScreenWidth, 60, shade, false)
+			write(dst, "Bad connection. Waiting for the server…", g.text.normal, ScreenWidth/2, 350, text.AlignCenter, yellow)
+		}
 		return
 	}
 	vector.FillRect(dst, 0, 330, ScreenWidth, 90, shade, false)

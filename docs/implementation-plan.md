@@ -193,6 +193,11 @@ reconnecting. They run on one computer, so a match between people on separate ma
 - **Traffic:** about 5 to 7 kB/s to each player. The server sends 25 frames a second, and only what has changed.
 - **Prediction:** the client runs the real movement rules for its own commander. In the test, the server's answer moves it
   by less than 0.1 pixels on average. Everything else is shown at least 60 ms late, so that it moves evenly.
+- **Bad connections:** the client confirms every frame, and the server leaves some out while the confirmations are late.
+  In a simulation, the picture on a line with 4 kB/s is 0.5 s old on average, and was 9.8 s old without this. After a
+  gap, the game catches up at up to three times the speed. The player is told after a second without news, and a
+  connection that is silent for 5 seconds is replaced by a new one. `internal/server/network_test.go` measures delay,
+  jitter, loss, freezes and slow lines.
 - **Shots** come from the server, so they appear after the delay, a little behind a running commander.
 - **Campaign:** merits belong to the room and are gone with it. The host can choose any mission to go on from.
 - **Not encrypted** until M6 adds TLS.

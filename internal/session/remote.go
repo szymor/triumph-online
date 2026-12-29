@@ -14,7 +14,12 @@ const (
 	maxPending       = 250 // inputs without an answer
 	minBuffer        = 3   // ticks that the picture is behind the newest frame
 	maxBuffer        = 15
-	jump             = 30 // pixels per tick. Whatever moves farther was teleported
+	growth           = 5     // how much one gap can add to the buffer
+	shrinking        = 0.012 // of the buffer per tick, while all goes well
+	soon             = 10    // ticks behind that are made up for without being noticed
+	hopeless         = 150   // ticks behind after which the game jumps to the present
+	alone            = 50    // ticks without a frame before the player's own commander waits too
+	jump             = 30    // pixels per tick. Whatever moves farther was teleported
 	correction       = 0.85
 )
 
@@ -32,6 +37,7 @@ type Remote struct {
 	updates []*protocol.Update // the one on the screen, and later ones
 	fresh   []sim.Sound        // of updates that were reached in this tick
 	playing float64            // the tick on the screen
+	grown   float64            // what the current gap has added to the buffer
 	buffer  float64            // how far that should be behind the newest update
 	frame   sim.Frame
 	shown   map[uint32]point // positions in the last frame
@@ -42,6 +48,8 @@ type Remote struct {
 	pending   []sim.Input // that the server has not used yet
 	sent      uint32      // the number of the last input in pending
 	unsent    int         // how many of them are not sent yet
+	newest    int         // the tick of the last frame that has arrived
+	silence   int         // ticks since then
 	off       point       // from the predicted place to the one on the screen. It shrinks quickly
 }
 
@@ -71,6 +79,7 @@ func (r *Remote) Receive(data []byte) error {
 		return errSlot
 	}
 	first := !r.Ready()
+	r.newest, r.silence = u.Frame.Tick, 0
 	r.updates = append(r.updates, u)
 	r.predict(u)
 	if first {
@@ -114,8 +123,11 @@ func (r *Remote) Step(inputs ...sim.Input) {
 	}
 	if r.unsent++; r.unsent >= inputsPerMessage {
 		first := r.sent - uint32(r.unsent) + 1
-		r.send(protocol.EncodeInputs(first, r.pending[len(r.pending)-r.unsent:]))
+		r.send(protocol.Inputs{First: first, Seen: r.newest, List: r.pending[len(r.pending)-r.unsent:]}.Encode())
 		r.unsent = 0
+	}
+	if r.silence++; r.silence > alone {
+		in = sim.Input{} // the server has not heard of it either, most likely
 	}
 	if r.alive {
 		r.predictor.Move(in)
@@ -129,21 +141,33 @@ func (r *Remote) Step(inputs ...sim.Input) {
 	}
 }
 
-// advance moves the clock on by one tick, a little more or less to stay near the newest update.
+// Quiet reports whether the server has not been heard for so long that the player should know.
+func (r *Remote) Quiet() bool { return r.silence > alone && !r.frame.Over }
+
+// advance moves the clock on by one tick, a little more or less to stay near the newest update. After
+// a gap, the game runs up to three times as fast for a moment.
 func (r *Remote) advance() {
 	newest := float64(r.updates[len(r.updates)-1].Frame.Tick)
 	target := newest - r.buffer
 	switch late := target - r.playing; {
-	case late > 100:
+	case late > hopeless:
 		r.playing = target
+	case late > soon:
+		r.playing += min(3, 1.5+(late-soon)*0.1)
 	default:
 		r.playing += 1 + max(-0.2, min(late*0.05, 0.5))
 	}
-	r.buffer = max(minBuffer, r.buffer-0.002)
 	if r.playing > newest {
-		// Nothing has arrived in time. A larger buffer makes this less likely.
+		// Nothing has arrived in time. A larger buffer makes this less likely, but no buffer is large
+		// enough for a long gap, and everything is shown later with it.
 		r.playing = newest
-		r.buffer = min(maxBuffer, r.buffer+0.5)
+		if more := min(0.5, growth-r.grown, maxBuffer-r.buffer); more > 0 {
+			r.buffer += more
+			r.grown += more
+		}
+	} else {
+		r.buffer = max(minBuffer, r.buffer-shrinking)
+		r.grown = max(0, r.grown-0.1)
 	}
 	for len(r.updates) > 1 && float64(r.updates[1].Frame.Tick) <= r.playing {
 		r.updates = r.updates[1:]

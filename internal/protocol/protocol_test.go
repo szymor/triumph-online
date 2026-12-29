@@ -84,12 +84,13 @@ func TestFramesSurviveTheTrip(t *testing.T) {
 
 func TestInputs(t *testing.T) {
 	want := []sim.Input{{Buttons: sim.Up | sim.Shoot, Aim: 32}, {}, {Buttons: 63}}
-	first, got, err := DecodeInputs(EncodeInputs(70000, want))
-	if err != nil || first != 70000 || !reflect.DeepEqual(got, want) {
-		t.Errorf("got %d, %v, %v", first, got, err)
+	sent := Inputs{70000, 1234, want}
+	got, err := DecodeInputs(sent.Encode())
+	if err != nil || !reflect.DeepEqual(got, sent) {
+		t.Errorf("got %v, %v", got, err)
 	}
-	for _, bad := range [][]byte{{}, {1, 64, 0}, {1, 0, 33}, {1, 0}, make([]byte, 200), {255}} {
-		if _, _, err := DecodeInputs(bad); err == nil {
+	for _, bad := range [][]byte{{}, {1}, {1, 1, 64, 0}, {1, 1, 0, 33}, {1, 1, 0}, make([]byte, 200), {255}, {1, 255}} {
+		if _, err := DecodeInputs(bad); err == nil {
 			t.Errorf("accepted %v", bad)
 		}
 	}
@@ -151,14 +152,14 @@ func FuzzDecode(f *testing.F) {
 }
 
 func FuzzInputs(f *testing.F) {
-	f.Add(EncodeInputs(5, []sim.Input{{Buttons: 3, Aim: 4}}))
+	f.Add(Inputs{5, 9, []sim.Input{{Buttons: 3, Aim: 4}}}.Encode())
 	f.Fuzz(func(t *testing.T, m []byte) {
-		first, in, err := DecodeInputs(m)
+		v, err := DecodeInputs(m)
 		if err != nil {
 			return
 		}
-		if again, back, err := DecodeInputs(EncodeInputs(first, in)); err != nil || again != first || len(back) != len(in) {
-			t.Errorf("%v became %v, %v", in, back, err)
+		if back, err := DecodeInputs(v.Encode()); err != nil || !reflect.DeepEqual(back, v) {
+			t.Errorf("%v became %v, %v", v, back, err)
 		}
 	})
 }

@@ -21,31 +21,35 @@ const (
 
 var errBroken = errors.New("broken message")
 
-// EncodeInputs packs inputs for consecutive ticks. first is the number of the first one.
-func EncodeInputs(first uint32, inputs []sim.Input) []byte {
-	b := binary.AppendUvarint(nil, uint64(first))
-	for _, in := range inputs {
+// Inputs is what a player sends during a game.
+type Inputs struct {
+	First uint32      // the number of the first input. They are for consecutive ticks
+	Seen  int         // the tick of the newest frame that has arrived
+	List  []sim.Input // no more than maxInputs
+}
+
+func (v Inputs) Encode() []byte {
+	b := binary.AppendUvarint(nil, uint64(v.First))
+	b = binary.AppendUvarint(b, uint64(v.Seen))
+	for _, in := range v.List {
 		b = append(b, byte(in.Buttons), in.Aim)
 	}
 	return b
 }
 
-func DecodeInputs(b []byte) (first uint32, inputs []sim.Input, err error) {
-	v, n := binary.Uvarint(b)
-	if n <= 0 || v > math.MaxUint32 {
-		return 0, nil, errBroken
+func DecodeInputs(b []byte) (v Inputs, err error) {
+	r := &reader{b: b}
+	v.First, v.Seen = uint32(r.uint(math.MaxUint32)), r.number()
+	if r.broken || len(r.b)%2 != 0 || len(r.b) > 2*maxInputs {
+		return Inputs{}, errBroken
 	}
-	b = b[n:]
-	if len(b)%2 != 0 || len(b) > 2*maxInputs {
-		return 0, nil, errBroken
-	}
-	for i := 0; i < len(b); i += 2 {
-		if b[i] >= 64 || b[i+1] > level.Directions {
-			return 0, nil, errBroken
+	for i := 0; i < len(r.b); i += 2 {
+		if r.b[i] >= 64 || r.b[i+1] > level.Directions {
+			return Inputs{}, errBroken
 		}
-		inputs = append(inputs, sim.Input{Buttons: sim.Buttons(b[i]), Aim: b[i+1]})
+		v.List = append(v.List, sim.Input{Buttons: sim.Buttons(r.b[i]), Aim: r.b[i+1]})
 	}
-	return uint32(v), inputs, nil
+	return v, nil
 }
 
 // Update is what a server sends to one player.

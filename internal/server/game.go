@@ -41,6 +41,7 @@ type slot struct {
 	client   *client // nil while the bot plays
 	loaded   bool
 	encoder  *protocol.Encoder
+	pace     pace
 	sounds   []sim.Sound // since the last frame
 	inputs   []sim.Input // that wait to be used
 	last     sim.Input
@@ -93,13 +94,15 @@ func (g *game) loaded(n int, c *client) {
 	g.wake()
 }
 
-func (g *game) input(n int, c *client, first uint32, inputs []sim.Input) {
+func (g *game) input(n int, c *client, v protocol.Inputs) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	s := g.slots[n]
-	if s.client != c || !s.loaded || first != s.received+1 {
+	if s.client != c || !s.loaded || v.First != s.received+1 {
 		return
 	}
+	s.pace.confirm(v.Seen, g.world.Tick())
+	inputs := v.List
 	// A client that sends far too much only loses its own inputs.
 	if len(s.inputs) > 100 {
 		inputs = nil
@@ -224,9 +227,10 @@ func (g *game) step() bool {
 	g.world.Frame(&g.frame)
 	for i, s := range g.slots {
 		// The last frame has to arrive. Others may be left out, because the next one makes up for them.
-		if !s.loaded || len(s.client.out) > maxWaiting && !g.world.Over {
+		if !s.loaded || (len(s.client.out) > maxWaiting || !s.pace.ready(g.world.Tick())) && !g.world.Over {
 			continue
 		}
+		s.pace.add(g.world.Tick())
 		u := protocol.Update{Frame: g.frame, Own: g.world.Own(i), Ack: s.used}
 		u.Frame.Sounds = s.sounds
 		s.client.send(websocket.MessageBinary, s.encoder.Encode(&u))
