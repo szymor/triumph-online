@@ -1,6 +1,7 @@
 package client
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math"
@@ -39,6 +40,7 @@ You can change the server and your name in the options. Anyone can run a server.
 
 // online is what the client knows about its server.
 type online struct {
+	server  string // where the player comes back to
 	conn    *session.Conn
 	id      int
 	token   string
@@ -218,7 +220,10 @@ func (g *Game) reconnect(err error) {
 	}
 	if now.Sub(n.tried) > retryEvery {
 		n.tried = now
-		n.conn = session.Dial(g.settings.Server, g.settings.Name, n.token)
+		if s := n.conn.Server(); s != "" {
+			n.server = s
+		}
+		n.conn = session.Dial(cmp.Or(n.server, g.settings.Server), g.settings.Name, n.token)
 	}
 }
 

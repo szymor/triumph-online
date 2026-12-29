@@ -11,6 +11,10 @@ your server in the game, under Options, Server.
 4. For players elsewhere, forward TCP port 2099 in your router to your computer. They enter your address on the internet
    with the port, such as `203.0.113.7:2099`.
 
+The port may be left out. The game then uses 2099 for an address made of numbers. For a name on the internet, it first tries an
+encrypted connection on port 443, and then one without encryption on port 2099. With `wss://` in front of the name, it only
+accepts an encrypted one.
+
 Players can also open `http://192.168.1.5:2099` in a browser and play there, without a download. The browser version has no
 music. It needs a keyboard or a gamepad, and a browser with WebGL 2, such as a current Chrome, Edge or Firefox.
 
@@ -122,7 +126,7 @@ A restart ends all running games.
 
 - **See what the server says:** `journalctl -u triumph-online -e`. It never records names or chat, but failed
   connections can show addresses.
-- **"no answer" in the game:** the port is closed. Check the firewall of the server, and the one of your hosting company.
+- **"no answer" in the game:** the port is closed, or it is not the usual one and is missing in the address. Check the firewall of the server, and the one of your hosting company.
 - **No certificate:** the name has to lead to this server, also over IPv6 if it has an AAAA record. Let's Encrypt has to reach
   port 443.
 - **"This server was built without the browser version":** you built it yourself. Run `scripts/web.sh` before `go build`.

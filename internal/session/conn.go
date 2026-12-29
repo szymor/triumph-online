@@ -21,6 +21,7 @@ const (
 	defaultPort   = "2099"
 
 	dialTimeout  = 10 * time.Second
+	firstTimeout = 5 * time.Second // when there is another place to try
 	pingInterval = time.Second
 	silence      = 5 * time.Second // without an answer, the connection is dead, and a new one works sooner
 )
@@ -46,6 +47,21 @@ func Address(s string) (string, error) {
 	}
 	u.Path = strings.TrimSuffix(u.Path, "/") + protocol.Path
 	return u.String(), nil
+}
+
+// choices returns the URLs to try for what a player has typed. A name on the internet without a port may also belong to a
+// server without encryption, on the usual port.
+func choices(s string) ([]string, error) {
+	where, err := Address(s)
+	if err != nil {
+		return nil, err
+	}
+	all := []string{where}
+	if u, err := url.Parse(where); err == nil && u.Scheme == "wss" && !strings.Contains(s, "://") {
+		u.Scheme, u.Host = "ws", u.Host+":"+defaultPort
+		all = append(all, u.String())
+	}
+	return all, nil
 }
 
 // OfPage returns the server that a page with the game came from, as short as Address allows.
@@ -87,6 +103,7 @@ type Conn struct {
 	wake   chan struct{}
 
 	mu     sync.Mutex
+	server string // the address that has answered
 	events []Event
 	out    []outgoing
 	err    error
@@ -115,17 +132,18 @@ func Dial(address, name, token string) *Conn {
 }
 
 func (c *Conn) run(ctx context.Context, address string) error {
-	where, err := Address(address)
+	places, err := choices(address)
 	if err != nil {
 		return err
 	}
-	dialing, done := context.WithTimeout(ctx, dialTimeout)
-	ws, _, err := websocket.Dial(dialing, where, nil)
-	done()
+	ws, where, err := connect(ctx, places)
 	if err != nil {
 		return fmt.Errorf("no answer from the server: %w", err)
 	}
 	defer ws.CloseNow()
+	c.mu.Lock()
+	c.server = strings.TrimSuffix(where, protocol.Path)
+	c.mu.Unlock()
 	ws.SetReadLimit(protocol.MaxReply)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -147,6 +165,33 @@ func (c *Conn) run(ctx context.Context, address string) error {
 			return err
 		}
 	}
+}
+
+// connect returns a connection to the first place that answers.
+func connect(ctx context.Context, places []string) (*websocket.Conn, string, error) {
+	var problems []error
+	for i, where := range places {
+		patience := dialTimeout
+		if i < len(places)-1 {
+			patience = firstTimeout
+		}
+		dialing, done := context.WithTimeout(ctx, patience)
+		ws, _, err := websocket.Dial(dialing, where, nil)
+		done()
+		if err == nil {
+			return ws, where, nil
+		}
+		problems = append(problems, err)
+	}
+	return nil, "", errors.Join(problems...)
+}
+
+// Server returns the exact address of the server that has answered, or nothing. Who comes back to a game has to use it,
+// so that they neither end up elsewhere nor lose the encryption.
+func (c *Conn) Server() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.server
 }
 
 func (c *Conn) receive(kind websocket.MessageType, data []byte) error {

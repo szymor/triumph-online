@@ -229,3 +229,44 @@ func TestSilentServer(t *testing.T) {
 		t.Errorf("noticed after %v: %v", took, c.Err())
 	}
 }
+
+func TestChoices(t *testing.T) {
+	for in, want := range map[string]string{
+		"example.org":      "wss://example.org/play ws://example.org:2099/play",
+		"example.org/war":  "wss://example.org/war/play ws://example.org:2099/war/play",
+		"example.org:2099": "ws://example.org:2099/play", "wss://example.org": "wss://example.org/play",
+		"ws://example.org": "ws://example.org:2099/play", "10.0.0.1": "ws://10.0.0.1:2099/play", "a b": "",
+	} {
+		got, _ := choices(in)
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("choices(%q) = %q, want %q", in, s, want)
+		}
+		for _, where := range got {
+			// Coming back leads to exactly the same place.
+			if again, err := choices(strings.TrimSuffix(where, protocol.Path)); err != nil || len(again) != 1 || again[0] != where {
+				t.Errorf("back to %q: %q, %v", where, again, err)
+			}
+		}
+	}
+}
+
+func TestSecondPlace(t *testing.T) {
+	h := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if ws, err := websocket.Accept(w, r, nil); err == nil {
+			ws.CloseNow()
+		}
+	}))
+	defer h.Close()
+	open := strings.Replace(h.URL, "http", "ws", 1)
+	// Nothing listens at the first place, or something without encryption.
+	for _, first := range []string{"wss://127.0.0.1:1", strings.Replace(open, "ws", "wss", 1)} {
+		ws, where, err := connect(t.Context(), []string{first, open})
+		if err != nil || where != open {
+			t.Fatalf("connected to %q: %v", where, err)
+		}
+		ws.CloseNow()
+	}
+	if _, _, err := connect(t.Context(), []string{"ws://127.0.0.1:1", "ws://127.0.0.1:1"}); err == nil {
+		t.Error("connected to nothing")
+	}
+}
