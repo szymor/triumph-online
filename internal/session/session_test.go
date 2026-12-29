@@ -50,16 +50,18 @@ func TestServerOfPage(t *testing.T) {
 	}
 }
 
+var skirmish = sim.Config{Mode: sim.Extermination, Players: 2, Difficulty: 1, Cap: 50, Seed: 3}
+
 // TestRemoteIsSmooth plays over a simulated network with 150 ms of delay. The player's own commander
 // has to answer at once and must not jump, and the others have to move evenly.
 func TestRemoteIsSmooth(t *testing.T) {
-	overNetwork(t, func(*sim.Frame) (sim.Input, bool) { return sim.Input{}, false })
+	overNetwork(t, skirmish, func(*sim.Frame) (sim.Input, bool) { return sim.Input{}, false })
 }
 
 // TestRemoteDrivesSmoothly is the same in a tank.
 func TestRemoteDrivesSmoothly(t *testing.T) {
 	driven := 0
-	overNetwork(t, func(f *sim.Frame) (sim.Input, bool) {
+	overNetwork(t, skirmish, func(f *sim.Frame) (sim.Input, bool) {
 		p, me := &f.Players[0], f.Body(0)
 		switch {
 		case me == nil || p.Ride != 0:
@@ -93,8 +95,34 @@ func TestRemoteDrivesSmoothly(t *testing.T) {
 	}
 }
 
+// TestSuitSticks wears armour, which has to be where the commander is on the screen, and look the same way.
+func TestSuitSticks(t *testing.T) {
+	cfg := skirmish
+	cfg.Mode, cfg.Supplies = sim.Campaign, sim.Supplies{sim.StartingSuit: 1}
+	worn, moved, turned := 0, 0, map[*level.Image]bool{}
+	overNetwork(t, cfg, func(f *sim.Frame) (sim.Input, bool) {
+		c, suit := f.Find(f.Players[0].Commander), f.Find(f.Players[0].Suit)
+		if c == nil || suit == nil {
+			return sim.Input{}, false
+		}
+		worn++
+		turned[suit.Image] = true
+		if c.X != c.PrevX || c.Y != c.PrevY {
+			moved++
+		}
+		if suit.X != c.X || suit.Y != c.Y || suit.PrevX != c.PrevX || suit.PrevY != c.PrevY {
+			t.Fatalf("the suit is at (%.1f, %.1f) and its commander at (%.1f, %.1f)", suit.X, suit.Y, c.X, c.Y)
+		}
+		return sim.Input{}, false
+	})
+	t.Logf("%d ticks in the suit, %d of them moving, %d pictures", worn, moved, len(turned))
+	if moved < 2*sim.TicksPerSecond || len(turned) < 8 {
+		t.Error("hardly tried")
+	}
+}
+
 // overNetwork plays at random, unless the pilot has a better idea.
-func overNetwork(t *testing.T, pilot func(f *sim.Frame) (sim.Input, bool)) {
+func overNetwork(t *testing.T, cfg sim.Config, pilot func(f *sim.Frame) (sim.Input, bool)) {
 	a, err := level.LoadAssets(assets.FS)
 	if err != nil {
 		t.Fatal(err)
@@ -104,7 +132,7 @@ func overNetwork(t *testing.T, pilot func(f *sim.Frame) (sim.Input, bool)) {
 		t.Fatal(err)
 	}
 	rules := sim.NewRules(a)
-	w := sim.New(rules, l, sim.Config{Mode: sim.Extermination, Players: 2, Difficulty: 1, Cap: 50, Seed: 3})
+	w := sim.New(rules, l, cfg)
 	bot := sim.NewBot(w, 1)
 	r := rand.New(rand.NewPCG(1, 1))
 

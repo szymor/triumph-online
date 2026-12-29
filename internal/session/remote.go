@@ -214,4 +214,16 @@ func (r *Remote) show() {
 		sprites = append(sprites, s)
 	}
 	r.frame.Sprites, r.shown = sprites, shown
+	r.dress()
+}
+
+// dress puts the armour of the player's own commander where the commander is now.
+func (r *Remote) dress() {
+	p := &r.frame.Players[r.slot]
+	c, suit := r.frame.Find(p.Commander), r.frame.Find(p.Suit)
+	if !r.alive || r.body != p.Commander || c == nil || suit == nil {
+		return
+	}
+	suit.X, suit.Y, suit.PrevX, suit.PrevY, suit.Image = c.X, c.Y, c.PrevX, c.PrevY, r.predictor.Suit(suit.Image)
+	r.shown[suit.ID] = point{c.X, c.Y}
 }

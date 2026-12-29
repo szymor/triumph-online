@@ -132,7 +132,7 @@ type Predictor struct {
 func NewPredictor(r *Rules, l *level.Level) *Predictor {
 	solid := l.Solid.Clone()
 	w := &World{level: l, solid: &solid}
-	for _, k := range [...]Kind{Commander, Tank, Cannon} {
+	for _, k := range [...]Kind{Commander, Tank, Cannon, Suit} {
 		w.defs[k] = r.defs[objectNames[k]]
 	}
 	return &Predictor{w: w, e: &Entity{Kind: Commander, def: w.defs[Commander]}}
@@ -186,4 +186,15 @@ func (p *Predictor) Animate() { p.w.animate(p.e) }
 // Place returns where the commander is, and its picture.
 func (p *Predictor) Place() (x, y float64, i *level.Image) {
 	return float64(p.e.x) / one, float64(p.e.y) / one, p.w.image(p.e)
+}
+
+// Suit turns a picture of the commander's armour to where the commander looks.
+func (p *Predictor) Suit(i *level.Image) *level.Image {
+	a := p.w.defs[Suit].anims[stopped]
+	for _, s := range a {
+		if n := slices.Index(s.Images, i); n >= 0 {
+			return a[p.e.Dir].Images[n]
+		}
+	}
+	return i
 }
