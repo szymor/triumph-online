@@ -67,8 +67,13 @@ func (g *Game) conclude() {
 	if won {
 		e.look, e.title = victorious, "MISSION COMPLETE"
 	}
-	e.numbers = []number{{"BUG KILLS", f.Score.Kills}, {"TROOPS LOST", f.Score.TroopsLost}, {"MERITS", f.Score.Merits()}}
+	e.numbers = []number{{"BUG KILLS", f.Score.Kills}, {"TROOPS LOST", f.Score.TroopsLost},
+		{"COMMANDERS LOST", f.Score.CommandersLost}}
 	switch f.Mode {
+	case sim.Campaign:
+		if won { // a lost mission earns nothing
+			e.numbers[2] = number{"MERITS", f.Score.Merits()}
+		}
 	case sim.Survival:
 		e.numbers[2] = number{"WAVE", f.Wave}
 	case sim.Versus:

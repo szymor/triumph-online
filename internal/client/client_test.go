@@ -188,6 +188,11 @@ func TestCampaignFromStartToEnd(t *testing.T) {
 	if g.screen != failed || !g.campaign.Failed {
 		t.Fatalf("screen %d after an idle game: %+v", g.screen, g.campaign)
 	}
+	for _, n := range g.finale.numbers {
+		if n.label == "MERITS" {
+			t.Errorf("the lost mission shows %d merits, which nobody gets", n.value)
+		}
+	}
 	g.choose(t, "Mission aborted")
 	if g.store.campaign() != nil {
 		t.Fatal("the lost campaign is still saved")
@@ -270,6 +275,9 @@ func TestPlayedWinCounts(t *testing.T) {
 		}
 		if s := g.campaign; g.screen != briefed || s.Mission != 2 || s.Last.Kills == 0 || s.Merits != s.Last.Merits() {
 			t.Errorf("screen %d after a win: %+v", g.screen, s)
+		}
+		if n := g.finale.numbers[2]; n.label != "MERITS" || n.value != g.campaign.Merits {
+			t.Errorf("the result shows %+v, want %d merits", n, g.campaign.Merits)
 		}
 		if saved := g.store.campaign(); saved == nil || *saved != g.campaign {
 			t.Errorf("saved %+v, want %+v", saved, g.campaign)

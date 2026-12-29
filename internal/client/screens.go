@@ -525,10 +525,9 @@ func (g *Game) brief() {
 	g.sound.playMusic("thewait-3", true)
 }
 
-// scored lists the numbers of a mission.
+// scored lists the numbers of a game against bugs.
 func scored(s sim.Score) []number {
-	return []number{{"Bug kills", s.Kills}, {"Troops lost", s.TroopsLost}, {"Commanders lost", s.CommandersLost},
-		{"Merits", s.Merits()}}
+	return []number{{"Bug kills", s.Kills}, {"Troops lost", s.TroopsLost}, {"Commanders lost", s.CommandersLost}}
 }
 
 // After a lost mission.

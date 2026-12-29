@@ -223,7 +223,7 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 		g.paragraph(dst, credits[page], g.text.body, left, pageTop, width)
 	}
 	if n := (now-3600)/50 + 1; now >= 3600 {
-		rows := append(scored(g.campaign.Last), number{"Total merits", g.campaign.Merits})
+		rows := append(scored(g.campaign.Last), number{"Merits", g.campaign.Last.Merits()}, number{"Total merits", g.campaign.Merits})
 		g.table(dst, rows[:min(n, len(rows))], left, 430, width)
 	}
 	if now >= creditsRead {

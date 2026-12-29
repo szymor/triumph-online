@@ -148,7 +148,9 @@ func (g *Game) drawPanels(dst *ebiten.Image, push float64) {
 	} else {
 		c.row("Bug kills", sprint(f.Score.Kills), grey)
 		c.row("Troops lost", sprint(f.Score.TroopsLost), grey)
-		c.row("Merits", sprint(f.Score.Merits()), grey)
+		if f.Mode == sim.Campaign {
+			c.row("Merits", sprint(f.Score.Merits()), grey)
+		}
 	}
 
 	var keys [][2]string
